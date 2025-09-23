@@ -215,6 +215,7 @@ fun DiscoveryScreen(navController: NavController) {
                     }
                 }
             }
+
             Spacer(modifier = Modifier.height(16.dp)) // Add spacer before buttons
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
