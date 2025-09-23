@@ -12,6 +12,7 @@ import com.example.rednexa.messaging.MessageRouter
 import com.example.rednexa.network.ConnectionManager
 import com.example.rednexa.network.ConnectionType
 import com.example.rednexa.network.DataReceiver
+import com.example.rednexa.network.NetworkMessage
 import com.example.rednexa.network.NetworkPacket
 import com.example.rednexa.storage.NexaDatabase
 import com.example.rednexa.utils.MemoryManager
@@ -83,8 +84,14 @@ class NexaApplication : Application(), DataReceiver {
             try {
                 val packetJson = String(data, StandardCharsets.UTF_8)
                 val networkPacket = Json.decodeFromString<NetworkPacket>(packetJson)
-                Log.d("NexaApplication", "Received packet from $fromPeerId: ${networkPacket.type}")
-                messageRouter.receiveMessage(networkPacket, fromPeerId)
+                Log.d("NexaApplication", "Received packet from $fromPeerId of type ${networkPacket.type}")
+
+                if (networkPacket.type == NetworkMessage.DiscoveryAnnouncement::class.simpleName) {
+                    val announcement = Json.decodeFromString<NetworkMessage.DiscoveryAnnouncement>(networkPacket.payload)
+                    discoveryManager.handleDiscoveryAnnouncement(announcement, fromPeerId, connectionType)
+                } else {
+                    messageRouter.receiveMessage(networkPacket, fromPeerId)
+                }
             } catch (e: Exception) {
                 Log.e("NexaApplication", "Error processing received data: ${e.message}", e)
             }

@@ -56,9 +56,15 @@ class CoreMessagingTest {
         override fun sendPacket(data: ByteArray, peerId: String) {
             otherMessageRouter?.let {
                 runBlocking {
-                    it.receiveMessage(Json.decodeFromString<NetworkPacket>(String(data)), "mock_peer_id")
+                    it.receiveMessage(Json.decodeFromString<NetworkPacket>(String(data)), peerId)
                 }
             }
+        }
+
+        override fun getAvailablePeerIds(): List<String> {
+            return otherMessageRouter?.let { router ->
+                runBlocking { router.getUserId()?.let { listOf(it) } ?: emptyList() }
+            } ?: emptyList()
         }
     }
 

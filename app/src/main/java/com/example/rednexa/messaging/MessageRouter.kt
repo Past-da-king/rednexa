@@ -21,8 +21,11 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
+import com.example.rednexa.network.DataReceiver
+
 interface MessageSender {
     fun sendPacket(data: ByteArray, peerId: String)
+    fun getAvailablePeerIds(): List<String>
 }
 
 class MessageRouter(
@@ -33,7 +36,7 @@ class MessageRouter(
     private val messageSender: MessageSender, // Changed from ConnectionManager
     private val memoryManager: com.example.rednexa.utils.MemoryManager,
     private val scope: CoroutineScope
-) {
+) : DataReceiver { // Implement DataReceiver
 
     private val seenMessages = ConcurrentHashMap<String, Long>() // messageId to timestamp
     private val MESSAGE_SEEN_DURATION_MS = TimeUnit.MINUTES.toMillis(30)
@@ -52,6 +55,21 @@ class MessageRouter(
     private fun cleanupSeenMessages() {
         val currentTime = System.currentTimeMillis()
         seenMessages.entries.removeIf { it.value < currentTime - MESSAGE_SEEN_DURATION_MS }
+    }
+
+    fun clearSeenMessages() {
+        seenMessages.clear()
+    }
+
+    suspend fun getUserId(): String? {
+        return userDao.getUser()?.id
+    }
+
+    override fun onDataReceived(data: ByteArray, fromPeerId: String, connectionType: com.example.rednexa.network.ConnectionType) {
+        scope.launch {
+            val networkPacket = Json.decodeFromString<NetworkPacket>(String(data))
+            receiveMessage(networkPacket, fromPeerId)
+        }
     }
 
     suspend fun receiveMessage(networkPacket: NetworkPacket, fromPeerId: String) {
@@ -74,11 +92,7 @@ class MessageRouter(
                     val receipt = Json.decodeFromString<NetworkMessage.DeliveryReceipt>(networkPacket.payload)
                     handleDeliveryReceipt(receipt, currentUser.id)
                 }
-                NetworkMessage.DiscoveryAnnouncement::class.simpleName -> {
-                    val announcement = Json.decodeFromString<NetworkMessage.DiscoveryAnnouncement>(networkPacket.payload)
-                    // DiscoveryManager will handle this
-                    Log.d("MessageRouter", "DiscoveryAnnouncement received, deferring to DiscoveryManager.")
-                }
+
                 NetworkMessage.ChannelAnnouncement::class.simpleName -> {
                     val channelAnnouncement = Json.decodeFromString<NetworkMessage.ChannelAnnouncement>(networkPacket.payload)
                     // ChannelManager will handle this
@@ -192,6 +206,7 @@ class MessageRouter(
     }
 
     private suspend fun forwardMessage(chatMessage: NetworkMessage.ChatMessage, currentUserId: String) {
+        Log.d("MessageRouter", "Forwarding message ${chatMessage.messageId} from ${chatMessage.senderId} to ${chatMessage.recipientId} with hop count ${chatMessage.hops + 1}")
         val nextHopMessage = chatMessage.copy(hops = chatMessage.hops + 1)
         val networkPacket = NetworkPacket(
             type = NetworkMessage.ChatMessage::class.simpleName!!,
@@ -259,8 +274,9 @@ class MessageRouter(
 
     suspend fun retryPendingMessages() {
         val pendingMessages = messageDao.getAllPendingMessages()
+        Log.d("MessageRouter", "Retrying ${pendingMessages.size} pending messages.")
         for (messageEntity in pendingMessages) {
-            Log.d("MessageRouter", "Retrying message: \${messageEntity.id}")
+            Log.d("MessageRouter", "Retrying message: \${messageEntity.id} to ${messageEntity.recipientId}")
             // Re-attempt sending the message
             // Note: This will re-encrypt and re-sign, which is fine for retry.
             sendMessage(messageEntity)
@@ -285,12 +301,17 @@ class MessageRouter(
     }
 
     private suspend fun handleDeliveryReceipt(receipt: NetworkMessage.DeliveryReceipt, currentUserId: String) {
+        Log.d("MessageRouter", "Handling delivery receipt for message ${receipt.messageId}. Current user: $currentUserId, Receipt recipient: ${receipt.recipientId}")
         if (receipt.recipientId == currentUserId) {
             messageDao.markMessageDelivered(receipt.messageId)
-            Log.d("MessageRouter", "Message \${receipt.messageId} marked as delivered.")
+            Log.d("MessageRouter", "Message \${receipt.messageId} marked as delivered for user $currentUserId.")
         } else {
             // Forward the delivery receipt if it's not for us
-            val currentUser = userDao.getUser() ?: return
+            Log.d("MessageRouter", "Forwarding delivery receipt for message ${receipt.messageId} from $currentUserId to ${receipt.recipientId}")
+            val currentUser = userDao.getUser() ?: run {
+                Log.e("MessageRouter", "Cannot forward receipt, current user is null.")
+                return
+            }
             val networkPacket = NetworkPacket(
                 type = NetworkMessage.DeliveryReceipt::class.simpleName!!,
                 payload = Json.encodeToString(receipt),
@@ -298,7 +319,7 @@ class MessageRouter(
                 timestamp = System.currentTimeMillis()
             )
             messageSender.sendPacket(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8), currentUser.id)
-            Log.d("MessageRouter", "Delivery receipt for \${receipt.messageId} forwarded to network.")
+            Log.d("MessageRouter", "Delivery receipt for \${receipt.messageId} forwarded to network by $currentUserId.")
         }
     }
 

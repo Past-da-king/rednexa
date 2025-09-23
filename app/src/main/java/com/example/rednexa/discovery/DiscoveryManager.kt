@@ -82,6 +82,7 @@ class DiscoveryManager(
         addAction(WifiP2pManager.WIFI_P2P_THIS_DEVICE_CHANGED_ACTION)
         addAction(BluetoothDevice.ACTION_FOUND)
         addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED)
+        addAction(BluetoothDevice.ACTION_UUID) // For SDP results
     }
 
     private val wifiP2pReceiver = object : BroadcastReceiver() {
@@ -110,19 +111,33 @@ class DiscoveryManager(
                     }
                     device?.let { btDevice ->
                         try {
-                            val deviceName = if (context?.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED) {
-                                btDevice.name
-                            } else {
-                                "Unknown Device"
+                            if (context?.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED) {
+                                Log.d("DiscoveryManager", "Found BT device: ${btDevice.name} (${btDevice.address})")
+                                // Fetch services to see if it's a Nexa peer
+                                btDevice.fetchUuidsWithSdp()
                             }
-                            val deviceAddress = if (context?.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED) {
-                                btDevice.address
-                            } else {
-                                "Unknown Address"
-                            }
-                            Log.d("DiscoveryManager", "Found BT device: $deviceName ($deviceAddress)")
                         } catch (e: SecurityException) {
-                            Log.e("DiscoveryManager", "Insufficient permissions to access Bluetooth device information", e)
+                            Log.e("DiscoveryManager", "Permission error on ACTION_FOUND: ${e.message}")
+                        }
+                    }
+                }
+                BluetoothDevice.ACTION_UUID -> {
+                    val device: BluetoothDevice? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
+                    } else {
+                        @Suppress("DEPRECATION")
+                        intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
+                    }
+                    val uuids = intent.getParcelableArrayExtra(BluetoothDevice.EXTRA_UUID)
+                    device?.let { btDevice ->
+                        uuids?.let { parcelableUuids ->
+                            for (parcelableUuid in parcelableUuids) {
+                                if ((parcelableUuid as android.os.ParcelUuid).uuid == com.example.rednexa.network.ConnectionManager.NEXA_SERVICE_UUID) {
+                                    Log.d("DiscoveryManager", "Found Nexa peer with service: ${btDevice.address}. Attempting to connect.")
+                                    connectionManager.connectToPeer(btDevice.address, ConnectionType.BLUETOOTH)
+                                    break // Found our service, no need to check other UUIDs
+                                }
+                            }
                         }
                     }
                 }
@@ -249,7 +264,7 @@ class DiscoveryManager(
         }
     }
 
-    fun handleDiscoveryAnnouncement(announcement: NetworkMessage.DiscoveryAnnouncement) {
+    fun handleDiscoveryAnnouncement(announcement: NetworkMessage.DiscoveryAnnouncement, fromPeerId: String, connectionType: ConnectionType) {
         scope.launch {
             val existingContact = contactDao.getContactById(announcement.userId)
             if (existingContact == null) {
@@ -273,8 +288,18 @@ class DiscoveryManager(
                 ))
                 Log.d("DiscoveryManager", "Updated existing contact from discovery: ${announcement.username}")
             }
-            // Update nearby peers list (PeerInfo might need deviceAddress)
-            // For now, we'll rely on the contact list for discovered users.
+            // Update nearby peers list
+            val peerInfo = PeerInfo(
+                userId = announcement.userId,
+                username = announcement.username,
+                publicKey = announcement.publicKey,
+                signingPublicKey = announcement.signingPublicKey,
+                connectionType = connectionType,
+                signal = 0, // Signal strength is not available here
+                lastSeen = System.currentTimeMillis(),
+                deviceAddress = fromPeerId
+            )
+            _nearbyPeers.value = _nearbyPeers.value + (fromPeerId to peerInfo)
         }
     }
 

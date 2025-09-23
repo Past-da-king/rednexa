@@ -44,42 +44,19 @@ interface DataReceiver {
 
 class ConnectionManager(private val context: Context, private val dataReceiver: DataReceiver) {
 
+    companion object {
+        val NEXA_SERVICE_UUID: UUID = UUID.fromString("f8b34c8d-954c-4a7b-915c-f1f34340b045") // Unique Nexa Service UUID
+    }
+
     private val bluetoothAdapter: BluetoothAdapter? = BluetoothAdapter.getDefaultAdapter()
     private val wifiP2pManager: WifiP2pManager? = context.getSystemService(Context.WIFI_P2P_SERVICE) as WifiP2pManager
     private val wifiP2pChannel: WifiP2pManager.Channel? = wifiP2pManager?.initialize(context, Looper.getMainLooper(), null)
 
     private val activeConnections = ConcurrentHashMap<String, Connection>()
-    private val serviceUUID: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB") // Standard SPP UUID
+    private val serviceUUID: UUID = NEXA_SERVICE_UUID
 
     private var bluetoothAcceptThread: AcceptThread? = null
     private var wifiP2pDiscoveryJob: Job? = null
-
-    private val bluetoothReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) {
-            when (intent?.action) {
-                BluetoothDevice.ACTION_FOUND -> {
-                    val device: BluetoothDevice? = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
-                    device?.let {
-                        if (ContextCompat.checkSelfPermission(context!!, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED) {
-                            Log.d("ConnectionManager", "Found BT device: ${it.name} (${it.address})")
-                        } else {
-                            Log.d("ConnectionManager", "Found BT device: ${it.name} (Address hidden due to missing BLUETOOTH_CONNECT permission)")
-                        }
-                    }
-                    // Handle found device, potentially initiate connection
-                }
-                BluetoothAdapter.ACTION_DISCOVERY_FINISHED -> {
-                    Log.d("ConnectionManager", "Bluetooth discovery finished")
-                }
-            }
-        }
-    }
-
-    init {
-        val filter = IntentFilter(BluetoothDevice.ACTION_FOUND)
-        filter.addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED)
-        context.registerReceiver(bluetoothReceiver, filter)
-    }
 
     fun startAdvertising() {
         startBluetoothAdvertising()
