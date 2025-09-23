@@ -24,6 +24,8 @@ import java.nio.charset.StandardCharsets
 
 import com.example.rednexa.discovery.DiscoveryManager
 
+import com.example.rednexa.network.ConnectionManagerMessageSender
+
 class NexaApplication : Application(), DataReceiver {
 
     private val applicationScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -53,12 +55,13 @@ class NexaApplication : Application(), DataReceiver {
         memoryManager = MemoryManager(this, messageRepository, applicationScope)
 
         connectionManager = ConnectionManager(this, this)
+        val connectionManagerMessageSender = ConnectionManagerMessageSender(connectionManager)
         messageRouter = MessageRouter(
             userDao = database.userDao(),
             messageDao = database.messageDao(),
             contactDao = database.contactDao(),
             cryptoManager = cryptoManager,
-            connectionManager = connectionManager,
+            messageSender = connectionManagerMessageSender, // Changed to use MessageSender
             memoryManager = memoryManager,
             scope = applicationScope
         )

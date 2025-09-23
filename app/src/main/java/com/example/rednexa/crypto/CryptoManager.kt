@@ -8,7 +8,7 @@ import org.libsodium.jni.Sodium
 import org.libsodium.jni.SodiumConstants
 import java.nio.charset.StandardCharsets
 
-class CryptoManager(private val context: Context) {
+class CryptoManager(private val context: Context, private val prefsName: String = "secure_prefs") {
 
     private val masterKeyAlias = MasterKey.Builder(context)
         .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
@@ -18,7 +18,7 @@ class CryptoManager(private val context: Context) {
     init {
         sharedPreferences = EncryptedSharedPreferences.create(
             context,
-            "secure_prefs",
+            prefsName, // Use the provided preference file name
             masterKeyAlias,
             EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
             EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM

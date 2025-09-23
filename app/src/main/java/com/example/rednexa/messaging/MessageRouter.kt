@@ -21,12 +21,16 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
+interface MessageSender {
+    fun sendPacket(data: ByteArray, peerId: String)
+}
+
 class MessageRouter(
     private val userDao: UserDao,
     private val messageDao: MessageDao,
     private val contactDao: ContactDao,
     private val cryptoManager: CryptoManager,
-    private val connectionManager: ConnectionManager,
+    private val messageSender: MessageSender, // Changed from ConnectionManager
     private val memoryManager: com.example.rednexa.utils.MemoryManager,
     private val scope: CoroutineScope
 ) {
@@ -195,7 +199,7 @@ class MessageRouter(
             senderId = currentUserId, // Our ID as the forwarder
             timestamp = System.currentTimeMillis()
         )
-        connectionManager.broadcastToAllPeers(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8))
+        messageSender.sendPacket(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8), currentUserId)
         Log.d("MessageRouter", "Message \${chatMessage.messageId} forwarded.")
     }
 
@@ -249,7 +253,7 @@ class MessageRouter(
         messageDao.insertMessage(messageEntity.copy(isDelivered = false, signature = signature))
 
         // Try to send via network
-        connectionManager.broadcastToAllPeers(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8))
+        messageSender.sendPacket(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8), currentUser.id)
         Log.d("MessageRouter", "Message ${messageEntity.id} sent to network.")
     }
 
@@ -276,7 +280,7 @@ class MessageRouter(
             senderId = currentUser.id,
             timestamp = System.currentTimeMillis()
         )
-        connectionManager.broadcastToAllPeers(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8))
+        messageSender.sendPacket(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8), currentUser.id)
         Log.d("MessageRouter", "Delivery receipt for \$messageId sent to \$originalSenderId.")
     }
 
@@ -293,7 +297,7 @@ class MessageRouter(
                 senderId = currentUser.id, // Our ID as the forwarder
                 timestamp = System.currentTimeMillis()
             )
-            connectionManager.broadcastToAllPeers(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8))
+            messageSender.sendPacket(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8), currentUser.id)
             Log.d("MessageRouter", "Delivery receipt for \${receipt.messageId} forwarded to network.")
         }
     }
@@ -314,7 +318,7 @@ class MessageRouter(
                 timestamp = System.currentTimeMillis()
             )
             // Send directly back to the peer who requested it
-            connectionManager.sendToPeer(fromPeerId, Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8))
+            messageSender.sendPacket(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8), fromPeerId)
             Log.d("MessageRouter", "Sent UserInfoResponse to \$fromPeerId.")
         }
     }
