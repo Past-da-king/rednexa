@@ -1,0 +1,343 @@
+package com.example.rednexa.discovery
+
+import android.Manifest
+import android.bluetooth.BluetoothManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.net.wifi.p2p.WifiP2pDevice
+import android.net.wifi.p2p.WifiP2pManager
+import android.net.wifi.p2p.WifiP2pManager.PeerListListener
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
+import android.graphics.Bitmap
+import android.os.Build
+import android.util.Log
+import com.example.rednexa.data.ChannelRepository
+import com.example.rednexa.messaging.MessageRouter
+import com.example.rednexa.network.ConnectionManager
+import com.example.rednexa.network.ConnectionType
+import com.example.rednexa.network.NetworkMessage
+import com.example.rednexa.network.NetworkPacket
+import com.example.rednexa.storage.ContactDao
+import com.example.rednexa.storage.ContactEntity
+import com.example.rednexa.storage.UserDao
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.qrcode.QRCodeWriter
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import java.nio.charset.StandardCharsets
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
+
+data class PeerInfo(
+    val userId: String,
+    val username: String,
+    val publicKey: String,
+    val signingPublicKey: String,
+    val connectionType: ConnectionType,
+    val signal: Int = 0, // Signal strength, if available
+    val lastSeen: Long,
+    val deviceAddress: String // Bluetooth MAC or Wi-Fi P2P Device Address
+)
+
+class DiscoveryManager(
+    private val context: Context,
+    private val userDao: UserDao,
+    private val contactDao: ContactDao,
+    private val channelRepository: ChannelRepository,
+    val connectionManager: ConnectionManager,
+    private val messageRouter: MessageRouter,
+    private val scope: CoroutineScope
+) {
+
+    private val bluetoothAdapter: BluetoothAdapter? by lazy {
+        context.getSystemService(BluetoothManager::class.java)?.adapter
+    }
+    private val wifiP2pManager: WifiP2pManager? = context.getSystemService(Context.WIFI_P2P_SERVICE) as WifiP2pManager
+    private val wifiP2pChannel: WifiP2pManager.Channel? = wifiP2pManager?.initialize(context, context.mainLooper, null)
+
+    private val _nearbyPeers = MutableStateFlow<Map<String, PeerInfo>>(ConcurrentHashMap())
+    val nearbyPeers: StateFlow<List<PeerInfo>> = _nearbyPeers.map { it.values.toList() }.stateIn(scope, SharingStarted.WhileSubscribed(), emptyList())
+
+    private var discoveryJob: Job? = null
+
+    private val intentFilter = IntentFilter().apply {
+        addAction(WifiP2pManager.WIFI_P2P_STATE_CHANGED_ACTION)
+        addAction(WifiP2pManager.WIFI_P2P_PEERS_CHANGED_ACTION)
+        addAction(WifiP2pManager.WIFI_P2P_CONNECTION_CHANGED_ACTION)
+        addAction(WifiP2pManager.WIFI_P2P_THIS_DEVICE_CHANGED_ACTION)
+        addAction(BluetoothDevice.ACTION_FOUND)
+        addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED)
+    }
+
+    private val wifiP2pReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            when (intent?.action) {
+                WifiP2pManager.WIFI_P2P_PEERS_CHANGED_ACTION -> {
+                    try {
+                        wifiP2pManager?.requestPeers(wifiP2pChannel, peerListListener)
+                    } catch (e: SecurityException) {
+                        Log.e("DiscoveryManager", "Insufficient permissions to request Wi-Fi Direct peers", e)
+                    }
+                }
+            }
+        }
+    }
+
+    private val bluetoothReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            when (intent?.action) {
+                BluetoothDevice.ACTION_FOUND -> {
+                    val device: BluetoothDevice? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
+                    } else {
+                        @Suppress("DEPRECATION")
+                        intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
+                    }
+                    device?.let { btDevice ->
+                        try {
+                            val deviceName = if (context?.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED) {
+                                btDevice.name
+                            } else {
+                                "Unknown Device"
+                            }
+                            val deviceAddress = if (context?.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED) {
+                                btDevice.address
+                            } else {
+                                "Unknown Address"
+                            }
+                            Log.d("DiscoveryManager", "Found BT device: $deviceName ($deviceAddress)")
+                        } catch (e: SecurityException) {
+                            Log.e("DiscoveryManager", "Insufficient permissions to access Bluetooth device information", e)
+                        }
+                    }
+                }
+                BluetoothAdapter.ACTION_DISCOVERY_FINISHED -> {
+                    Log.d("DiscoveryManager", "Bluetooth discovery finished. Restarting...")
+                    startBluetoothDiscovery()
+                }
+            }
+        }
+    }
+
+    init {
+        context.registerReceiver(wifiP2pReceiver, intentFilter)
+        context.registerReceiver(bluetoothReceiver, intentFilter)
+    }
+
+    fun startDiscovery() {
+        startBluetoothDiscovery()
+        startWifiDirectDiscovery()
+        startPeriodicAnnouncement()
+    }
+
+    fun stopDiscovery() {
+        stopBluetoothDiscovery()
+        stopWifiDirectDiscovery()
+        discoveryJob?.cancel()
+    }
+
+    private fun startBluetoothDiscovery() {
+        bluetoothAdapter?.let {
+            adapter ->
+            if (!adapter.isEnabled) {
+                Log.w("DiscoveryManager", "Bluetooth is not enabled.")
+                return
+            }
+            try {
+                if (adapter.isDiscovering) {
+                    adapter.cancelDiscovery()
+                }
+                adapter.startDiscovery()
+                Log.d("DiscoveryManager", "Bluetooth scanning started.")
+            } catch (e: SecurityException) {
+                Log.e("DiscoveryManager", "Insufficient permissions to start Bluetooth discovery", e)
+            }
+        }
+    }
+
+    private fun stopBluetoothDiscovery() {
+        try {
+            bluetoothAdapter?.cancelDiscovery()
+            Log.d("DiscoveryManager", "Bluetooth scanning stopped.")
+        } catch (e: SecurityException) {
+            Log.e("DiscoveryManager", "Insufficient permissions to stop Bluetooth discovery", e)
+        }
+    }
+
+    private fun startWifiDirectDiscovery() {
+        wifiP2pManager?.let { manager ->
+            wifiP2pChannel?.let { channel ->
+                try {
+                    manager.discoverPeers(channel, object : WifiP2pManager.ActionListener {
+                        override fun onSuccess() {
+                            Log.d("DiscoveryManager", "Wi-Fi Direct discovery initiated.")
+                        }
+
+                        override fun onFailure(reasonCode: Int) {
+                            Log.e("DiscoveryManager", "Wi-Fi Direct discovery failed: $reasonCode")
+                        }
+                    })
+                } catch (e: SecurityException) {
+                    Log.e("DiscoveryManager", "Insufficient permissions to start Wi-Fi Direct discovery", e)
+                }
+            }
+        }
+    }
+
+    private fun stopWifiDirectDiscovery() {
+        wifiP2pManager?.let { manager ->
+            wifiP2pChannel?.let { channel ->
+                manager.stopPeerDiscovery(channel, object : WifiP2pManager.ActionListener {
+                    override fun onSuccess() {
+                        Log.d("DiscoveryManager", "Wi-Fi Direct discovery stopped.")
+                    }
+
+                    override fun onFailure(reasonCode: Int) {
+                        Log.e("DiscoveryManager", "Wi-Fi Direct stop discovery failed: $reasonCode")
+                    }
+                })
+            }
+        }
+    }
+
+    private val peerListListener = PeerListListener {
+        peers ->
+        peers.deviceList.forEach { device ->
+            Log.d("DiscoveryManager", "Found Wi-Fi Direct device: ${device.deviceName} (${device.deviceAddress})")
+        }
+    }
+
+    private fun startPeriodicAnnouncement() {
+        discoveryJob = scope.launch {
+            while (true) {
+                val currentUser = userDao.getUser()
+                if (currentUser != null) {
+                    val availableChannels = channelRepository.getAllChannels().first().map { it.id }
+                    val announcement = NetworkMessage.DiscoveryAnnouncement(
+                        userId = currentUser.id,
+                        username = currentUser.username,
+                        publicKey = currentUser.publicKey,
+                        signingPublicKey = currentUser.signingPublicKey,
+                        availableChannels = availableChannels
+                    )
+                    val networkPacket = NetworkPacket(
+                        type = NetworkMessage.DiscoveryAnnouncement::class.simpleName!!,
+                        payload = Json.encodeToString(announcement),
+                        senderId = currentUser.id,
+                        timestamp = System.currentTimeMillis()
+                    )
+                    connectionManager.broadcastToAllPeers(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8))
+                    Log.d("DiscoveryManager", "Sent periodic DiscoveryAnnouncement.")
+                }
+                delay(TimeUnit.SECONDS.toMillis(30)) // Announce every 30 seconds
+            }
+        }
+    }
+
+    fun handleDiscoveryAnnouncement(announcement: NetworkMessage.DiscoveryAnnouncement) {
+        scope.launch {
+            val existingContact = contactDao.getContactById(announcement.userId)
+            if (existingContact == null) {
+                val newContact = ContactEntity(
+                    userId = announcement.userId,
+                    username = announcement.username,
+                    publicKey = announcement.publicKey,
+                    signingPublicKey = announcement.signingPublicKey,
+                    lastSeen = System.currentTimeMillis(),
+                    isTrusted = false // Newly discovered, not yet trusted via QR
+                )
+                contactDao.insertContact(newContact)
+                Log.d("DiscoveryManager", "Added new contact from discovery: ${announcement.username}")
+            } else {
+                // Update last seen and potentially other info
+                contactDao.updateContact(existingContact.copy(
+                    username = announcement.username,
+                    publicKey = announcement.publicKey,
+                    signingPublicKey = announcement.signingPublicKey,
+                    lastSeen = System.currentTimeMillis()
+                ))
+                Log.d("DiscoveryManager", "Updated existing contact from discovery: ${announcement.username}")
+            }
+            // Update nearby peers list (PeerInfo might need deviceAddress)
+            // For now, we'll rely on the contact list for discovered users.
+        }
+    }
+
+    fun getNearbyPeersCount(): Int {
+        return _nearbyPeers.value.size
+    }
+
+    fun getNearbyPeers(): List<PeerInfo> {
+        return _nearbyPeers.value.values.toList()
+    }
+
+    // --- QR Code Functionality ---
+
+    fun generateConnectionQR(userId: String, username: String, publicKey: String, signingPublicKey: String, size: Int = 512): Bitmap {
+        val connectionInfo = Json.encodeToString(
+            mapOf(
+                "userId" to userId,
+                "username" to username,
+                "publicKey" to publicKey,
+                "signingPublicKey" to signingPublicKey,
+                "timestamp" to System.currentTimeMillis().toString()
+            )
+        )
+        return generateQRCodeBitmap(connectionInfo, size)
+    }
+
+    private fun generateQRCodeBitmap(content: String, size: Int): Bitmap {
+        val writer = QRCodeWriter()
+        val bitMatrix = writer.encode(content, BarcodeFormat.QR_CODE, size, size)
+        val width = bitMatrix.width
+        val height = bitMatrix.height
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.RGB_565)
+
+        for (x in 0 until width) {
+            for (y in 0 until height) {
+                bitmap.setPixel(x, y, if (bitMatrix[x, y]) android.graphics.Color.BLACK else android.graphics.Color.WHITE)
+            }
+        }
+        return bitmap
+    }
+
+    suspend fun processQRCode(qrContent: String): ContactEntity? {
+        return try {
+            val connectionData = Json.decodeFromString<Map<String, String>>(qrContent)
+
+            val userId = connectionData["userId"] ?: return null
+            val username = connectionData["username"] ?: return null
+            val publicKey = connectionData["publicKey"] ?: return null
+            val signingPublicKey = connectionData["signingPublicKey"] ?: return null
+
+            val contact = ContactEntity(
+                userId = userId,
+                username = username,
+                publicKey = publicKey,
+                signingPublicKey = signingPublicKey,
+                lastSeen = System.currentTimeMillis(),
+                isTrusted = true // QR codes create trusted connections
+            )
+            contactDao.insertContact(contact)
+            contact
+        } catch (e: Exception) {
+            Log.e("DiscoveryManager", "Error processing QR code: ${e.message}", e)
+            null
+        }
+    }
+}

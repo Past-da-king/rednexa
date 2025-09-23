@@ -1,0 +1,54 @@
+025-09-23 08:18:43.927 10801-10801 CompatChangeReporter    com.example.rednexa                  D  Compat change id reported: 242716250; UID 10613; state: ENABLED
+2025-09-23 08:18:43.941 10801-10801 ziparchive              com.example.rednexa                  W  Unable to open '/data/app/~~Z0qMSSGNaG9DyEDSUdKVLA==/com.example.rednexa-_9C64W2feLRqbqbTwz9lbg==/base.dm': No such file or directory
+2025-09-23 08:18:43.941 10801-10801 ziparchive              com.example.rednexa                  W  Unable to open '/data/app/~~Z0qMSSGNaG9DyEDSUdKVLA==/com.example.rednexa-_9C64W2feLRqbqbTwz9lbg==/base.dm': No such file or directory
+2025-09-23 08:18:44.392 10801-10801 nativeloader            com.example.rednexa                  D  Configuring clns-7 for other apk /data/app/~~Z0qMSSGNaG9DyEDSUdKVLA==/com.example.rednexa-_9C64W2feLRqbqbTwz9lbg==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~Z0qMSSGNaG9DyEDSUdKVLA==/com.example.rednexa-_9C64W2feLRqbqbTwz9lbg==/lib/arm64:/data/app/~~Z0qMSSGNaG9DyEDSUdKVLA==/com.example.rednexa-_9C64W2feLRqbqbTwz9lbg==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/com.example.rednexa
+2025-09-23 08:18:44.403 10801-10801 GraphicsEnvironment     com.example.rednexa                  V  Currently set values for:
+2025-09-23 08:18:44.403 10801-10801 GraphicsEnvironment     com.example.rednexa                  V    angle_gl_driver_selection_pkgs=[]
+2025-09-23 08:18:44.403 10801-10801 GraphicsEnvironment     com.example.rednexa                  V    angle_gl_driver_selection_values=[]
+2025-09-23 08:18:44.403 10801-10801 GraphicsEnvironment     com.example.rednexa                  V  Global.Settings values are invalid: number of packages: 0, number of values: 0
+2025-09-23 08:18:44.403 10801-10801 GraphicsEnvironment     com.example.rednexa                  V  Neither updatable production driver nor prerelease driver is supported.
+2025-09-23 08:18:44.484 10801-10801 NexaApplication         com.example.rednexa                  D  Application onCreate
+2025-09-23 08:18:44.640 10801-10801 nativeloader            com.example.rednexa                  D  Load /data/app/~~Z0qMSSGNaG9DyEDSUdKVLA==/com.example.rednexa-_9C64W2feLRqbqbTwz9lbg==/base.apk!/lib/arm64-v8a/libsodiumjni.so using ns clns-7 from class loader (caller=/data/app/~~Z0qMSSGNaG9DyEDSUdKVLA==/com.example.rednexa-_9C64W2feLRqbqbTwz9lbg==/base.apk!classes5.dex): ok
+2025-09-23 08:18:44.649 10801-10801 BluetoothAdapter        com.example.rednexa                  I  BluetoothAdapter() : com.example.rednexa
+2025-09-23 08:18:44.653 10801-10801 CompatChangeReporter    com.example.rednexa                  D  Compat change id reported: 263076149; UID 10613; state: ENABLED
+2025-09-23 08:18:44.688 10801-10801 AndroidRuntime          com.example.rednexa                  D  Shutting down VM
+2025-09-23 08:18:44.689 10801-10801 AndroidRuntime          com.example.rednexa                  E  FATAL EXCEPTION: main (Ask Gemini)
+                                                                                                    Process: com.example.rednexa, PID: 10801
+                                                                                                    java.lang.RuntimeException: Unable to create application com.example.rednexa.NexaApplication: android.app.ForegroundServiceStartNotAllowedException: startForegroundService() not allowed due to mAllowStartForeground false: service com.example.rednexa/.background.NexaBackgroundService
+                                                                                                    	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:8387)
+                                                                                                    	at android.app.ActivityThread.-$$Nest$mhandleBindApplication(Unknown Source:0)
+                                                                                                    	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2679)
+                                                                                                    	at android.os.Handler.dispatchMessage(Handler.java:107)
+                                                                                                    	at android.os.Looper.loopOnce(Looper.java:257)
+                                                                                                    	at android.os.Looper.loop(Looper.java:342)
+                                                                                                    	at android.app.ActivityThread.main(ActivityThread.java:9638)
+                                                                                                    	at java.lang.reflect.Method.invoke(Native Method)
+                                                                                                    	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:619)
+                                                                                                    	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+                                                                                                    Caused by: android.app.ForegroundServiceStartNotAllowedException: startForegroundService() not allowed due to mAllowStartForeground false: service com.example.rednexa/.background.NexaBackgroundService
+                                                                                                    	at android.app.ForegroundServiceStartNotAllowedException$1.createFromParcel(ForegroundServiceStartNotAllowedException.java:54)
+                                                                                                    	at android.app.ForegroundServiceStartNotAllowedException$1.createFromParcel(ForegroundServiceStartNotAllowedException.java:50)
+                                                                                                    	at android.os.Parcel.readParcelableInternal(Parcel.java:5090)
+                                                                                                    	at android.os.Parcel.readParcelable(Parcel.java:5072)
+                                                                                                    	at android.os.Parcel.createExceptionOrNull(Parcel.java:3252)
+                                                                                                    	at android.os.Parcel.createException(Parcel.java:3241)
+                                                                                                    	at android.os.Parcel.readException(Parcel.java:3224)
+                                                                                                    	at android.os.Parcel.readException(Parcel.java:3166)
+                                                                                                    	at android.app.IActivityManager$Stub$Proxy.startService(IActivityManager.java:6610)
+                                                                                                    	at android.app.ContextImpl.startServiceCommon(ContextImpl.java:2035)
+                                                                                                    	at android.app.ContextImpl.startForegroundService(ContextImpl.java:2000)
+                                                                                                    	at android.content.ContextWrapper.startForegroundService(ContextWrapper.java:849)
+                                                                                                    	at com.example.rednexa.background.ServiceManager.startBackgroundService(ServiceManager.kt:15)
+                                                                                                    	at com.example.rednexa.NexaApplication.onCreate(NexaApplication.kt:76)
+                                                                                                    	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1386)
+                                                                                                    	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:8381)
+                                                                                                    	at android.app.ActivityThread.-$$Nest$mhandleBindApplication(Unknown Source:0) 
+                                                                                                    	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2679) 
+                                                                                                    	at android.os.Handler.dispatchMessage(Handler.java:107) 
+                                                                                                    	at android.os.Looper.loopOnce(Looper.java:257) 
+                                                                                                    	at android.os.Looper.loop(Looper.java:342) 
+                                                                                                    	at android.app.ActivityThread.main(ActivityThread.java:9638) 
+                                                                                                    	at java.lang.reflect.Method.invoke(Native Method) 
+                                                                                                    	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:619) 
+                                                                                                    	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929) 
+---------------------------- PROCESS ENDED (10801) for package com.example.rednexa ----------------------------
