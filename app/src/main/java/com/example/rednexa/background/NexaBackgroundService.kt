@@ -72,7 +72,7 @@ class NexaBackgroundService : Service() {
         val messageCheckTask = object : Runnable {
             override fun run() {
                 if (isRunning) {
-                    serviceScope.launch { messageRouter.retryPendingMessages() }
+                    serviceScope.launch { NexaApplication.getMessageRouter().retryPendingMessages() }
                     serviceHandler.postDelayed(this, 30000)
                 }
             }

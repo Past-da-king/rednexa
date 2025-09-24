@@ -48,7 +48,7 @@ class ContactManagementTest {
             override fun sendPacket(data: ByteArray, peerId: String) {}
             override fun getAvailablePeerIds(): List<String> = emptyList()
         }
-        val messageRouter = MessageRouter(dbB.userDao(), dbB.messageDao(), dbB.contactDao(), cryptoManager, messageSender, com.example.rednexa.utils.MemoryManager(context, com.example.rednexa.data.MessageRepository(dbB.messageDao()), scope), scope)
+        val messageRouter = MessageRouter(dbB.userDao(), dbB.messageDao(), dbB.contactDao(), cryptoManager, messageSender, com.example.rednexa.utils.MemoryManager(context, com.example.rednexa.data.MessageRepository(dbB.messageDao())))
         val connectionManager = ConnectionManager(context, messageRouter)
 
         // Initialize DiscoveryManager for User B
@@ -58,8 +58,7 @@ class ContactManagementTest {
             contactDao = dbB.contactDao(),
             channelRepository = ChannelRepository(dbB.channelDao()),
             connectionManager = connectionManager,
-            messageRouter = messageRouter,
-            scope = scope
+            messageRouter = messageRouter
         )
     }
 

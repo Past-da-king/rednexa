@@ -1,53 +1,113 @@
-2025-09-24 08:29:58.799 24075-24075 VRI[MainAc...y]@f59157f com.example.rednexa                  I  ViewPostIme pointer 0
-2025-09-24 08:29:58.805 24075-24075 VRI[MainAc...y]@f59157f com.example.rednexa                  I  call setFrameRateCategory for touch hint category=high hint, reason=touch, vri=VRI[MainActivity]@f59157f
-2025-09-24 08:29:58.832 24075-24075 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{da108f1 VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-24 08:29:58.833 24075-24075 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=android.view.View{cfeecf7 V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-24 08:29:58.843 24075-24075 VRI[MainAc...y]@f59157f com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
-2025-09-24 08:29:58.866 24075-24075 VRI[MainAc...y]@f59157f com.example.rednexa                  I  ViewPostIme pointer 1
-2025-09-24 08:29:58.870 24075-24075 BluetoothAdapter        com.example.rednexa                  I  startDiscovery
-2025-09-24 08:29:58.876 24075-24075 DiscoveryManager        com.example.rednexa                  D  Bluetooth scanning started.
-2025-09-24 08:29:58.882 24075-24075 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{da108f1 VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-24 08:29:58.883 24075-24075 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=android.view.View{cfeecf7 V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-24 08:29:58.886 24075-24075 DiscoveryManager        com.example.rednexa                  D  Cleared Wi-Fi Direct service requests.
-2025-09-24 08:29:58.889 24075-24075 WifiP2pManager          com.example.rednexa                  D  Ignored { when=-1ms what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
-2025-09-24 08:29:58.889 24075-24075 DiscoveryManager        com.example.rednexa                  D  Added Wi-Fi Direct service request.
-2025-09-24 08:29:58.890 24075-24075 WifiP2pManager          com.example.rednexa                  D  Ignored { when=0 what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
-2025-09-24 08:29:58.893 24075-24211 DiscoveryManager        com.example.rednexa                  D  Broadcasting announcement: {"type":"DiscoveryAnnouncement","payload":"{\"userId\":\"3b51916f-219e-4684-a5b3-72982230e3d8\",\"username\":\"jake\",\"publicKey\":\"anvny7NhfZGFCKFLPh5NPJbFoF3y027oCsfwkIU5agA=\",\"signingPublicKey\":\"FJ3X5q0EobjlgsI20eIfSfl8AFBZ4B6W/4ZbX6osys0=\",\"availableChannels\":[]}","senderId":"3b51916f-219e-4684-a5b3-72982230e3d8","timestamp":1758695398892}
-2025-09-24 08:29:58.894 24075-24211 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 08:29:58.899 24075-24075 DiscoveryManager        com.example.rednexa                  D  Wi-Fi Direct service discovery initiated.
-2025-09-24 08:29:58.915 24075-24075 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (74:A3:8F:7E:1F:E2)
-2025-09-24 08:29:58.915 24075-24075 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:1F:E2 called by pid: 24075 tid: 24075
-2025-09-24 08:29:59.175 24075-24075 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (67:4C:47:DD:49:AE)
-2025-09-24 08:29:59.175 24075-24075 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:49:AE called by pid: 24075 tid: 24075
-2025-09-24 08:29:59.243 24075-24075 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (47:3A:C7:13:48:F0)
-2025-09-24 08:29:59.243 24075-24075 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:48:F0 called by pid: 24075 tid: 24075
-2025-09-24 08:29:59.340 24075-24075 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (77:06:B9:67:3A:11)
-2025-09-24 08:29:59.340 24075-24075 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:3A:11 called by pid: 24075 tid: 24075
-2025-09-24 08:29:59.460 24075-24075 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (2C:9F:AB:CE:45:FD)
-2025-09-24 08:29:59.461 24075-24075 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:45:FD called by pid: 24075 tid: 24075
-2025-09-24 08:30:01.677 24075-24075 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (57:D8:4C:51:A2:44)
-2025-09-24 08:30:01.678 24075-24075 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:A2:44 called by pid: 24075 tid: 24075
-2025-09-24 08:30:01.845 24075-24075 DiscoveryManager        com.example.rednexa                  D  Found BT device: TECH-5051 (30:E6:5B:C1:81:71)
-2025-09-24 08:30:01.845 24075-24075 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:81:71 called by pid: 24075 tid: 24075
-2025-09-24 08:30:01.879 24075-24075 VRI[MainAc...y]@f59157f com.example.rednexa                  I  call setFrameRateCategory for touch hint category=no preference, reason=boost timeout, vri=VRI[MainActivity]@f59157f
-2025-09-24 08:30:04.211 24075-24075 VRI[MainAc...y]@f59157f com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
-2025-09-24 08:30:04.486 24075-24211 MessageRouter           com.example.rednexa                  D  Retrying 2 pending messages.
-2025-09-24 08:30:04.486 24075-24211 MessageRouter           com.example.rednexa                  D  Retrying message: ${messageEntity.id} to c40a6d34-d672-45c2-8286-212705ef9903
-2025-09-24 08:30:04.522 24075-24211 MessageRouter           com.example.rednexa                  D  Message 59b366a5-8bdb-4023-8672-a2aba3ccb945 sent to network.
-2025-09-24 08:30:04.522 24075-24211 MessageRouter           com.example.rednexa                  D  Retrying message: ${messageEntity.id} to 3f0560f6-653d-4931-9885-5dde4dbdd30a
-2025-09-24 08:30:04.543 24075-24211 MessageRouter           com.example.rednexa                  D  Message f13866cc-38bb-40ca-ba0b-f9c2f99e827a sent to network.
-2025-09-24 08:30:04.871 24075-24075 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (63:8C:AD:22:DD:1B)
-2025-09-24 08:30:04.871 24075-24075 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:DD:1B called by pid: 24075 tid: 24075
-2025-09-24 08:30:05.630 24075-24075 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (4D:E0:F4:39:25:E3)
-2025-09-24 08:30:05.630 24075-24075 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:25:E3 called by pid: 24075 tid: 24075
-2025-09-24 08:30:06.662 24075-24075 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (79:58:FC:39:95:AE)
-2025-09-24 08:30:06.663 24075-24075 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:95:AE called by pid: 24075 tid: 24075
-2025-09-24 08:30:08.235 24075-24075 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (6A:CA:2F:40:57:EA)
-2025-09-24 08:30:08.235 24075-24075 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:57:EA called by pid: 24075 tid: 24075
-2025-09-24 08:30:08.751 24075-24075 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (6A:FC:7A:6B:1F:2C)
-2025-09-24 08:30:08.751 24075-24075 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:1F:2C called by pid: 24075 tid: 24075
-2025-09-24 08:30:11.714 24075-24075 DiscoveryManager        com.example.rednexa                  D  Bluetooth discovery finished.
-2025-09-24 08:30:20.544 24075-24211 DiscoveryManager        com.example.rednexa                  D  Broadcasting announcement: {"type":"DiscoveryAnnouncement","payload":"{\"userId\":\"3b51916f-219e-4684-a5b3-72982230e3d8\",\"username\":\"jake\",\"publicKey\":\"anvny7NhfZGFCKFLPh5NPJbFoF3y027oCsfwkIU5agA=\",\"signingPublicKey\":\"FJ3X5q0EobjlgsI20eIfSfl8AFBZ4B6W/4ZbX6osys0=\",\"availableChannels\":[]}","senderId":"3b51916f-219e-4684-a5b3-72982230e3d8","timestamp":1758695420542}
-2025-09-24 08:30:20.546 24075-24211 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 08:30:20.638 24075-24211 DiscoveryManager        com.example.rednexa                  D  Broadcasting announcement: {"type":"DiscoveryAnnouncement","payload":"{\"userId\":\"3b51916f-219e-4684-a5b3-72982230e3d8\",\"username\":\"jake\",\"publicKey\":\"anvny7NhfZGFCKFLPh5NPJbFoF3y027oCsfwkIU5agA=\",\"signingPublicKey\":\"FJ3X5q0EobjlgsI20eIfSfl8AFBZ4B6W/4ZbX6osys0=\",\"availableChannels\":[]}","senderId":"3b51916f-219e-4684-a5b3-72982230e3d8","timestamp":1758695420635}
-2025-09-24 08:30:20.641 24075-24211 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
+                                                                                                    	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+                                                                                                    	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:104)
+                                                                                                    	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:111)
+                                                                                                    	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:99)
+                                                                                                    	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:584)
+                                                                                                    	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:811)
+                                                                                                    	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:715)
+                                                                                                    	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:702)
+2025-09-24 15:09:25.077  5603-5704  NexaApplication         com.example.rednexa                  E  Error processing received data: Unexpected JSON token at offset 0: Expected start of the object '{', but had 'W' instead at path: $ (Ask Gemini)
+                                                                                                    JSON input: WdQHLdzbgpDUQFEnh6SF1R/9WlpAD8.....
+                                                                                                    kotlinx.serialization.json.internal.JsonDecodingException: Unexpected JSON token at offset 0: Expected start of the object '{', but had 'W' instead at path: $
+                                                                                                    JSON input: WdQHLdzbgpDUQFEnh6SF1R/9WlpAD8.....
+                                                                                                    	at kotlinx.serialization.json.internal.JsonExceptionsKt.JsonDecodingException(JsonExceptions.kt:24)
+                                                                                                    	at kotlinx.serialization.json.internal.JsonExceptionsKt.JsonDecodingException(JsonExceptions.kt:32)
+                                                                                                    	at kotlinx.serialization.json.internal.AbstractJsonLexer.fail(AbstractJsonLexer.kt:580)
+                                                                                                    	at kotlinx.serialization.json.internal.AbstractJsonLexer.fail$default(AbstractJsonLexer.kt:578)
+                                                                                                    	at kotlinx.serialization.json.internal.AbstractJsonLexer.fail$kotlinx_serialization_json(AbstractJsonLexer.kt:231)
+                                                                                                    	at kotlinx.serialization.json.internal.AbstractJsonLexer.fail$kotlinx_serialization_json$default(AbstractJsonLexer.kt:226)
+                                                                                                    	at kotlinx.serialization.json.internal.AbstractJsonLexer.unexpectedToken(AbstractJsonLexer.kt:223)
+                                                                                                    	at kotlinx.serialization.json.internal.StringJsonLexer.consumeNextToken(StringJsonLexer.kt:76)
+                                                                                                    	at kotlinx.serialization.json.internal.StreamingJsonDecoder.beginStructure(StreamingJsonDecoder.kt:102)
+                                                                                                    	at com.example.rednexa.network.NetworkPacket$$serializer.deserialize(NetworkPacket.kt:5)
+                                                                                                    	at com.example.rednexa.network.NetworkPacket$$serializer.deserialize(NetworkPacket.kt:5)
+                                                                                                    	at kotlinx.serialization.json.internal.StreamingJsonDecoder.decodeSerializableValue(StreamingJsonDecoder.kt:69)
+                                                                                                    	at kotlinx.serialization.json.Json.decodeFromString(Json.kt:165)
+                                                                                                    	at com.example.rednexa.NexaApplication$onDataReceived$1.invokeSuspend(NexaApplication.kt:190)
+                                                                                                    	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+                                                                                                    	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:104)
+                                                                                                    	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:111)
+                                                                                                    	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:99)
+                                                                                                    	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:584)
+                                                                                                    	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:811)
+                                                                                                    	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:715)
+                                                                                                    	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:702)
+2025-09-24 15:09:25.081  5603-5704  NexaApplication         com.example.rednexa                  E  Error processing received data: Unexpected JSON token at offset 0: Expected start of the object '{', but had 'u' instead at path: $ (Ask Gemini)
+                                                                                                    JSON input: uBwsIn3/oh6emLBi8Es4I2h2MhN5R8.....
+                                                                                                    kotlinx.serialization.json.internal.JsonDecodingException: Unexpected JSON token at offset 0: Expected start of the object '{', but had 'u' instead at path: $
+                                                                                                    JSON input: uBwsIn3/oh6emLBi8Es4I2h2MhN5R8.....
+                                                                                                    	at kotlinx.serialization.json.internal.JsonExceptionsKt.JsonDecodingException(JsonExceptions.kt:24)
+                                                                                                    	at kotlinx.serialization.json.internal.JsonExceptionsKt.JsonDecodingException(JsonExceptions.kt:32)
+                                                                                                    	at kotlinx.serialization.json.internal.AbstractJsonLexer.fail(AbstractJsonLexer.kt:580)
+                                                                                                    	at kotlinx.serialization.json.internal.AbstractJsonLexer.fail$default(AbstractJsonLexer.kt:578)
+                                                                                                    	at kotlinx.serialization.json.internal.AbstractJsonLexer.fail$kotlinx_serialization_json(AbstractJsonLexer.kt:231)
+                                                                                                    	at kotlinx.serialization.json.internal.AbstractJsonLexer.fail$kotlinx_serialization_json$default(AbstractJsonLexer.kt:226)
+                                                                                                    	at kotlinx.serialization.json.internal.AbstractJsonLexer.unexpectedToken(AbstractJsonLexer.kt:223)
+                                                                                                    	at kotlinx.serialization.json.internal.StringJsonLexer.consumeNextToken(StringJsonLexer.kt:76)
+                                                                                                    	at kotlinx.serialization.json.internal.StreamingJsonDecoder.beginStructure(StreamingJsonDecoder.kt:102)
+                                                                                                    	at com.example.rednexa.network.NetworkPacket$$serializer.deserialize(NetworkPacket.kt:5)
+                                                                                                    	at com.example.rednexa.network.NetworkPacket$$serializer.deserialize(NetworkPacket.kt:5)
+                                                                                                    	at kotlinx.serialization.json.internal.StreamingJsonDecoder.decodeSerializableValue(StreamingJsonDecoder.kt:69)
+                                                                                                    	at kotlinx.serialization.json.Json.decodeFromString(Json.kt:165)
+                                                                                                    	at com.example.rednexa.NexaApplication$onDataReceived$1.invokeSuspend(NexaApplication.kt:190)
+                                                                                                    	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+                                                                                                    	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:104)
+                                                                                                    	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:111)
+                                                                                                    	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:99)
+                                                                                                    	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:584)
+                                                                                                    	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:811)
+                                                                                                    	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:715)
+                                                                                                    	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:702)
+2025-09-24 15:09:25.085  5603-5704  NexaApplication         com.example.rednexa                  E  Error processing received data: Unexpected JSON token at offset 0: Expected start of the object '{', but had 'V' instead at path: $ (Ask Gemini)
+                                                                                                    JSON input: VFu0ieKofuo+jiNxoZEvfWu80G9QLr.....
+                                                                                                    kotlinx.serialization.json.internal.JsonDecodingException: Unexpected JSON token at offset 0: Expected start of the object '{', but had 'V' instead at path: $
+                                                                                                    JSON input: VFu0ieKofuo+jiNxoZEvfWu80G9QLr.....
+                                                                                                    	at kotlinx.serialization.json.internal.JsonExceptionsKt.JsonDecodingException(JsonExceptions.kt:24)
+                                                                                                    	at kotlinx.serialization.json.internal.JsonExceptionsKt.JsonDecodingException(JsonExceptions.kt:32)
+                                                                                                    	at kotlinx.serialization.json.internal.AbstractJsonLexer.fail(AbstractJsonLexer.kt:580)
+                                                                                                    	at kotlinx.serialization.json.internal.AbstractJsonLexer.fail$default(AbstractJsonLexer.kt:578)
+                                                                                                    	at kotlinx.serialization.json.internal.AbstractJsonLexer.fail$kotlinx_serialization_json(AbstractJsonLexer.kt:231)
+                                                                                                    	at kotlinx.serialization.json.internal.AbstractJsonLexer.fail$kotlinx_serialization_json$default(AbstractJsonLexer.kt:226)
+                                                                                                    	at kotlinx.serialization.json.internal.AbstractJsonLexer.unexpectedToken(AbstractJsonLexer.kt:223)
+                                                                                                    	at kotlinx.serialization.json.internal.StringJsonLexer.consumeNextToken(StringJsonLexer.kt:76)
+                                                                                                    	at kotlinx.serialization.json.internal.StreamingJsonDecoder.beginStructure(StreamingJsonDecoder.kt:102)
+                                                                                                    	at com.example.rednexa.network.NetworkPacket$$serializer.deserialize(NetworkPacket.kt:5)
+                                                                                                    	at com.example.rednexa.network.NetworkPacket$$serializer.deserialize(NetworkPacket.kt:5)
+                                                                                                    	at kotlinx.serialization.json.internal.StreamingJsonDecoder.decodeSerializableValue(StreamingJsonDecoder.kt:69)
+                                                                                                    	at kotlinx.serialization.json.Json.decodeFromString(Json.kt:165)
+                                                                                                    	at com.example.rednexa.NexaApplication$onDataReceived$1.invokeSuspend(NexaApplication.kt:190)
+                                                                                                    	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+                                                                                                    	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:104)
+                                                                                                    	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:111)
+                                                                                                    	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:99)
+                                                                                                    	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:584)
+                                                                                                    	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:811)
+                                                                                                    	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:715)
+                                                                                                    	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:702)
+2025-09-24 15:09:25.088  5603-5704  NexaApplication         com.example.rednexa                  E  Error processing received data: Unexpected JSON token at offset 0: Expected start of the object '{', but had 'K' instead at path: $ (Ask Gemini)
+                                                                                                    JSON input: KB3b62DM4cmfMm0gBnKC++jscuSPUw.....
+                                                                                                    kotlinx.serialization.json.internal.JsonDecodingException: Unexpected JSON token at offset 0: Expected start of the object '{', but had 'K' instead at path: $
+                                                                                                    JSON input: KB3b62DM4cmfMm0gBnKC++jscuSPUw.....
+                                                                                                    	at kotlinx.serialization.json.internal.JsonExceptionsKt.JsonDecodingException(JsonExceptions.kt:24)
+                                                                                                    	at kotlinx.serialization.json.internal.JsonExceptionsKt.JsonDecodingException(JsonExceptions.kt:32)
+                                                                                                    	at kotlinx.serialization.json.internal.AbstractJsonLexer.fail(AbstractJsonLexer.kt:580)
+                                                                                                    	at kotlinx.serialization.json.internal.AbstractJsonLexer.fail$default(AbstractJsonLexer.kt:578)
+                                                                                                    	at kotlinx.serialization.json.internal.AbstractJsonLexer.fail$kotlinx_serialization_json(AbstractJsonLexer.kt:231)
+                                                                                                    	at kotlinx.serialization.json.internal.AbstractJsonLexer.fail$kotlinx_serialization_json$default(AbstractJsonLexer.kt:226)
+                                                                                                    	at kotlinx.serialization.json.internal.AbstractJsonLexer.unexpectedToken(AbstractJsonLexer.kt:223)
+                                                                                                    	at kotlinx.serialization.json.internal.StringJsonLexer.consumeNextToken(StringJsonLexer.kt:76)
+                                                                                                    	at kotlinx.serialization.json.internal.StreamingJsonDecoder.beginStructure(StreamingJsonDecoder.kt:102)
+                                                                                                    	at com.example.rednexa.network.NetworkPacket$$serializer.deserialize(NetworkPacket.kt:5)
+                                                                                                    	at com.example.rednexa.network.NetworkPacket$$serializer.deserialize(NetworkPacket.kt:5)
+                                                                                                    	at kotlinx.serialization.json.internal.StreamingJsonDecoder.decodeSerializableValue(StreamingJsonDecoder.kt:69)
+                                                                                                    	at kotlinx.serialization.json.Json.decodeFromString(Json.kt:165)
+                                                                                                    	at com.example.rednexa.NexaApplication$onDataReceived$1.invokeSuspend(NexaApplication.kt:190)
+                                                                                                    	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+                                                                                                    	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:104)
+                                                                                                    	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:111)
+                                                                                                    	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:99)
+                                                                                                    	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:584)
+                                                                                                    	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:811)
+                                                                                                    	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:715)
+                                                                                                    	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:702)
+2025-09-24 15:09:25.091  5603-5704  NexaApplication         com.example.rednexa                  E  Error processing received data: Unexpected JSON token at offset 0: Expected start of the object '{', but had 'Q' instead at path: $ (Ask Gemini)

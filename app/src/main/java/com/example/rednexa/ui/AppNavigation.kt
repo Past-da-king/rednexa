@@ -23,6 +23,10 @@ import com.example.rednexa.ui.composables.VideoPlayerScreen
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 
+import com.example.rednexa.ui.composables.CreateChannelScreen
+
+import com.example.rednexa.ui.composables.ChannelDetailsScreen
+
 sealed class Screen(val route: String) {
     object Home : Screen("home")
     object Chat : Screen("chat/{chatId}") {
@@ -39,6 +43,10 @@ sealed class Screen(val route: String) {
     }
     object VideoPlayer : Screen("video/{videoPath}") {
         fun createRoute(videoPath: String) = "video/$videoPath"
+    }
+    object CreateChannel : Screen("create_channel")
+    object ChannelDetails : Screen("channel_details/{channelId}") {
+        fun createRoute(channelId: String) = "channel_details/$channelId"
     }
 }
 
@@ -87,6 +95,18 @@ fun AppNavigation() {
         }
         composable(Screen.QrDisplay.route) {
             QrDisplayScreen(navController = navController)
+        }
+        composable(Screen.CreateChannel.route) {
+            CreateChannelScreen(navController = navController)
+        }
+        composable(
+            route = Screen.ChannelDetails.route,
+            arguments = listOf(navArgument("channelId") { type = NavType.StringType })
+        ) {
+            val channelId = it.arguments?.getString("channelId")
+            if (channelId != null) {
+                ChannelDetailsScreen(navController = navController, channelId = channelId)
+            }
         }
         composable(
             route = Screen.FullScreenImageViewer.route,

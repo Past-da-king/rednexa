@@ -24,8 +24,8 @@ import kotlinx.serialization.json.Json
 import java.nio.charset.StandardCharsets
 
 import com.example.rednexa.discovery.DiscoveryManager
-
 import com.example.rednexa.network.ConnectionManagerMessageSender
+import com.example.rednexa.channel.ChannelManager
 
 class NexaApplication : Application(), DataReceiver {
 
@@ -42,9 +42,15 @@ class NexaApplication : Application(), DataReceiver {
     private lateinit var messageRouter: MessageRouter
     private lateinit var memoryManager: MemoryManager
     private lateinit var discoveryManager: DiscoveryManager
+    private lateinit var channelManager: ChannelManager
 
     override fun onCreate() {
         super.onCreate()
+        if (isRunningTest()) {
+            Log.d("NexaApplication", "Running in test mode. Skipping singleton initialization.")
+            instance = this // Still set instance for context access
+            return
+        }
         Log.d("NexaApplication", "Application onCreate")
 
         database = NexaDatabase.getDatabase(this)
@@ -57,15 +63,31 @@ class NexaApplication : Application(), DataReceiver {
 
         connectionManager = ConnectionManager(this, this)
         val connectionManagerMessageSender = ConnectionManagerMessageSender(connectionManager)
+
+        channelManager = ChannelManager(
+            context = this,
+            userDao = database.userDao(),
+            channelDao = database.channelDao(),
+            contactDao = database.contactDao(),
+            connectionManager = connectionManager,
+            cryptoManager = cryptoManager,
+            scope = applicationScope
+        )
+
         messageRouter = MessageRouter(
             userDao = database.userDao(),
             messageDao = database.messageDao(),
             contactDao = database.contactDao(),
             cryptoManager = cryptoManager,
-            messageSender = connectionManagerMessageSender, // Changed to use MessageSender
+            messageSender = connectionManagerMessageSender,
             memoryManager = memoryManager,
-            scope = applicationScope
+            scope = applicationScope,
+            channelManager = channelManager
         )
+
+        // Now that messageRouter is initialized, set it in channelManager
+        channelManager.initMessageRouter(messageRouter)
+
         discoveryManager = DiscoveryManager(
             context = this,
             userDao = database.userDao(),
@@ -73,10 +95,19 @@ class NexaApplication : Application(), DataReceiver {
             channelRepository = channelRepository,
             connectionManager = connectionManager,
             messageRouter = messageRouter,
-            scope = applicationScope
+            dispatcher = Dispatchers.IO
         )
 
+        instance = this
+    }
 
+    private fun isRunningTest(): Boolean {
+        return try {
+            Class.forName("androidx.test.espresso.Espresso")
+            true
+        } catch (e: ClassNotFoundException) {
+            false
+        }
     }
 
     override fun onDataReceived(data: ByteArray, fromPeerId: String, connectionType: ConnectionType) {
@@ -89,6 +120,15 @@ class NexaApplication : Application(), DataReceiver {
                 if (networkPacket.type == NetworkMessage.DiscoveryAnnouncement::class.simpleName) {
                     val announcement = Json.decodeFromString<NetworkMessage.DiscoveryAnnouncement>(networkPacket.payload)
                     discoveryManager.handleDiscoveryAnnouncement(announcement, fromPeerId, connectionType)
+                } else if (networkPacket.type == NetworkMessage.ChannelAnnouncement::class.simpleName) {
+                    val announcement = Json.decodeFromString<NetworkMessage.ChannelAnnouncement>(networkPacket.payload)
+                    channelManager.handleChannelAnnouncement(announcement, fromPeerId)
+                } else if (networkPacket.type == NetworkMessage.JoinRequest::class.simpleName) {
+                    val request = Json.decodeFromString<NetworkMessage.JoinRequest>(networkPacket.payload)
+                    channelManager.handleJoinRequest(request)
+                } else if (networkPacket.type == NetworkMessage.JoinResponse::class.simpleName) {
+                    val response = Json.decodeFromString<NetworkMessage.JoinResponse>(networkPacket.payload)
+                    channelManager.handleJoinResponse(response)
                 } else {
                     messageRouter.receiveMessage(networkPacket, fromPeerId)
                 }
@@ -136,6 +176,10 @@ class NexaApplication : Application(), DataReceiver {
 
         fun getDiscoveryManager(): DiscoveryManager {
             return instance.discoveryManager
+        }
+
+        fun getChannelManager(): ChannelManager {
+            return instance.channelManager
         }
     }
 

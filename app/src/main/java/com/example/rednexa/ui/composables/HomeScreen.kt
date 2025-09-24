@@ -118,8 +118,13 @@ fun HomeScreen(navController: NavController) {
             }
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { navController.navigate(Screen.Discovery.route) }) {
-                Icon(Icons.Filled.Add, "New Chat")
+            Column(horizontalAlignment = Alignment.End) {
+                FloatingActionButton(onClick = { navController.navigate(Screen.CreateChannel.route) }, modifier = Modifier.padding(bottom = 8.dp)) {
+                    Icon(Icons.Filled.Add, "Create Channel")
+                }
+                FloatingActionButton(onClick = { navController.navigate(Screen.Discovery.route) }) {
+                    Icon(Icons.Filled.People, "New Chat")
+                }
             }
         }
     ) { paddingValues ->
@@ -189,7 +194,7 @@ fun HomeScreen(navController: NavController) {
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable { navController.navigate(Screen.Chat.createRoute(channel.id)) }
+                                    .clickable { navController.navigate(Screen.ChannelDetails.createRoute(channel.id)) }
                             ) {
                                 Row(
                                     modifier = Modifier.padding(16.dp).fillMaxWidth(),

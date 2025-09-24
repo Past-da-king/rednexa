@@ -20,6 +20,8 @@ import android.os.Looper
 import android.os.Build
 import android.util.Log
 import java.io.IOException
+import java.nio.ByteBuffer
+import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.UUID
@@ -42,7 +44,7 @@ interface DataReceiver {
     fun onDataReceived(data: ByteArray, fromPeerId: String, connectionType: ConnectionType)
 }
 
-class ConnectionManager(private val context: Context, private val dataReceiver: DataReceiver) {
+open class ConnectionManager(private val context: Context, private val dataReceiver: DataReceiver) {
 
     companion object {
         val NEXA_SERVICE_UUID: UUID = UUID.fromString("f8b34c8d-954c-4a7b-915c-f1f34340b045") // Unique Nexa Service UUID
@@ -78,7 +80,7 @@ class ConnectionManager(private val context: Context, private val dataReceiver: 
         stopWifiDirectScanning()
     }
 
-    fun connectToPeer(peerId: String, connectionType: ConnectionType) {
+    open fun connectToPeer(peerId: String, connectionType: ConnectionType) {
         when (connectionType) {
             ConnectionType.BLUETOOTH -> connectBluetoothDevice(peerId)
             ConnectionType.WIFI_DIRECT -> connectWifiDirectDevice(peerId)
@@ -136,7 +138,7 @@ class ConnectionManager(private val context: Context, private val dataReceiver: 
                 Log.w("ConnectionManager", "Bluetooth is not enabled.")
                 return
             }
-            if (ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED) {
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED) {
                 if (adapter.isDiscovering) {
                     adapter.cancelDiscovery()
                 }
@@ -382,16 +384,33 @@ class ConnectionManager(private val context: Context, private val dataReceiver: 
         private val buffer: ByteArray = ByteArray(1024)
 
         override fun run() {
-            var bytes: Int
             while (true) {
                 try {
-                    bytes = inputStream.read(buffer)
-                    if (bytes > 0) {
-                        val receivedData = buffer.copyOfRange(0, bytes)
-                        dataReceiver.onDataReceived(receivedData, peerId, connectionType)
+                    // Read message length (4 bytes)
+                    val lengthBytes = ByteArray(4)
+                    var bytesRead = 0
+                    while (bytesRead < 4) {
+                        val result = inputStream.read(lengthBytes, bytesRead, 4 - bytesRead)
+                        if (result == -1) throw IOException("End of stream reached while reading length")
+                        bytesRead += result
                     }
+                    val messageLength = ByteBuffer.wrap(lengthBytes).int
+
+                    // Read message data
+                    val messageBytes = ByteArray(messageLength)
+                    bytesRead = 0
+                    while (bytesRead < messageLength) {
+                        val result = inputStream.read(messageBytes, bytesRead, messageLength - bytesRead)
+                        if (result == -1) throw IOException("End of stream reached while reading message data")
+                        bytesRead += result
+                    }
+                    dataReceiver.onDataReceived(messageBytes, peerId, connectionType)
                 } catch (e: IOException) {
-                    Log.e("ConnectionManager", "Input stream was disconnected", e)
+                    Log.e("ConnectionManager", "Input stream was disconnected or error during read", e)
+                    onDisconnected(peerId)
+                    break
+                } catch (e: Exception) {
+                    Log.e("ConnectionManager", "Error in connection run loop", e)
                     onDisconnected(peerId)
                     break
                 }
@@ -400,7 +419,11 @@ class ConnectionManager(private val context: Context, private val dataReceiver: 
 
         fun write(bytes: ByteArray) {
             try {
+                // Prepend message length
+                val lengthBytes = ByteBuffer.allocate(4).putInt(bytes.size).array()
+                outputStream.write(lengthBytes)
                 outputStream.write(bytes)
+                outputStream.flush()
             } catch (e: IOException) {
                 Log.e("ConnectionManager", "Error during write", e)
             }

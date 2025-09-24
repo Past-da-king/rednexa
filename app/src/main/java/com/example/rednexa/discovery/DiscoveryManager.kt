@@ -29,8 +29,12 @@ import com.google.zxing.qrcode.QRCodeWriter
 import androidx.core.content.ContextCompat
 import android.net.wifi.p2p.nsd.WifiP2pDnsSdServiceRequest
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -63,8 +67,13 @@ class DiscoveryManager(
     private val channelRepository: ChannelRepository,
     val connectionManager: ConnectionManager,
     private val messageRouter: MessageRouter,
-    private val scope: CoroutineScope
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) {
+    private val scope = CoroutineScope(SupervisorJob() + dispatcher)
+
+    fun destroy() {
+        scope.cancel()
+    }
 
     private val bluetoothAdapter: BluetoothAdapter? by lazy {
         context.getSystemService(BluetoothManager::class.java)?.adapter
@@ -81,8 +90,7 @@ class DiscoveryManager(
             Log.d("DiscoveryManager", "Discovered Nexa Wi-Fi Direct service: $instanceName (${srcDevice.deviceAddress})")
             
             // For now, we'll just add the device to our peers list with basic info
-            // In a real implementation, we would request more detailed info through a separate mechanism
-            scope.launch {
+            scope.launch(dispatcher) {
                 val peerInfo = PeerInfo(
                     userId = srcDevice.deviceAddress, // Using device address as userId for now
                     username = instanceName.replace("nexa_", ""), // Simple username from instance name
@@ -110,7 +118,7 @@ class DiscoveryManager(
         val signingPublicKey = txtRecordMap["signingPublicKey"]
 
         if (userId != null && username != null && publicKey != null && signingPublicKey != null) {
-            scope.launch {
+            scope.launch(dispatcher) {
                 val peerInfo = PeerInfo(
                     userId = userId,
                     username = username,
@@ -130,7 +138,7 @@ class DiscoveryManager(
     }
 
     private val _nearbyPeers = MutableStateFlow<Map<String, PeerInfo>>(ConcurrentHashMap())
-    val nearbyPeers: StateFlow<List<PeerInfo>> = _nearbyPeers.map { it.values.toList() }.stateIn(scope, SharingStarted.WhileSubscribed(), emptyList())
+    val nearbyPeers: StateFlow<List<PeerInfo>> = _nearbyPeers.map { it.values.toList() }.flowOn(dispatcher).stateIn(scope, SharingStarted.WhileSubscribed(), emptyList())
 
     private var discoveryJob: Job? = null
 
@@ -227,7 +235,7 @@ class DiscoveryManager(
 
     private fun startContinuousBluetoothDiscovery() {
         bluetoothDiscoveryJob?.cancel()
-        bluetoothDiscoveryJob = scope.launch {
+        bluetoothDiscoveryJob = scope.launch(dispatcher) {
             val scanDurationMillis = 60_000L
             val startTime = System.currentTimeMillis()
             Log.d("DiscoveryManager", "Starting 1-minute Bluetooth scan session.")
@@ -358,7 +366,7 @@ class DiscoveryManager(
     }
 
     private fun startPeriodicAnnouncement() {
-        discoveryJob = scope.launch {
+        discoveryJob = scope.launch(dispatcher) {
             while (true) {
                 val currentUser = userDao.getUser()
                 if (currentUser != null) {
@@ -385,8 +393,7 @@ class DiscoveryManager(
         }
     }
 
-    fun handleDiscoveryAnnouncement(announcement: NetworkMessage.DiscoveryAnnouncement, fromPeerId: String, connectionType: ConnectionType) {
-        scope.launch {
+    suspend fun handleDiscoveryAnnouncement(announcement: NetworkMessage.DiscoveryAnnouncement, fromPeerId: String, connectionType: ConnectionType) {
             val existingContact = contactDao.getContactById(announcement.userId)
             if (existingContact == null) {
                 val newContact = ContactEntity(
@@ -421,7 +428,6 @@ class DiscoveryManager(
                 deviceAddress = fromPeerId
             )
             _nearbyPeers.value = _nearbyPeers.value + (fromPeerId to peerInfo)
-        }
     }
 
     fun getNearbyPeersCount(): Int {

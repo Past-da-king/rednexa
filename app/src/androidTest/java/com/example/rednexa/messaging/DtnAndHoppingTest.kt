@@ -74,9 +74,9 @@ class DtnAndHoppingTest {
     private suspend fun setupUser(username: String, db: NexaDatabase, prefsName: String): Triple<User, MessageRouter, MockMessageSender> {
         val cryptoManager = CryptoManager(context, prefsName)
         val messageRepository = MessageRepository(db.messageDao())
-        val memoryManager = MemoryManager(context, messageRepository, scope)
+        val memoryManager = MemoryManager(context, messageRepository)
         val messageSender = MockMessageSender()
-        val messageRouter = MessageRouter(db.userDao(), db.messageDao(), db.contactDao(), cryptoManager, messageSender, memoryManager, scope)
+        val messageRouter = MessageRouter(db.userDao(), db.messageDao(), db.contactDao(), cryptoManager, messageSender, memoryManager)
         messageSender.ownRouter = messageRouter
         
         val keys = cryptoManager.generateEncryptionKeyPair() to cryptoManager.generateSigningKeyPair()

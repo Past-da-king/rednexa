@@ -80,7 +80,7 @@ class CoreMessagingTest {
         // Setup User A
         cryptoManagerA = CryptoManager(context, "secure_prefs_A")
         val messageRepositoryA = MessageRepository(dbA.messageDao())
-        val memoryManagerA = MemoryManager(context, messageRepositoryA, scope)
+        val memoryManagerA = MemoryManager(context, messageRepositoryA)
         val messageSenderA = MockMessageSender()
         messageRouterA = MessageRouter(
             userDao = dbA.userDao(),
@@ -88,8 +88,7 @@ class CoreMessagingTest {
             contactDao = dbA.contactDao(),
             cryptoManager = cryptoManagerA,
             messageSender = messageSenderA,
-            memoryManager = memoryManagerA,
-            scope = scope
+            memoryManager = memoryManagerA
         )
         val userA_keys = cryptoManagerA.generateEncryptionKeyPair() to cryptoManagerA.generateSigningKeyPair()
         userA = User(
@@ -105,7 +104,7 @@ class CoreMessagingTest {
         // Setup User B
         cryptoManagerB = CryptoManager(context, "secure_prefs_B")
         val messageRepositoryB = MessageRepository(dbB.messageDao())
-        val memoryManagerB = MemoryManager(context, messageRepositoryB, scope)
+        val memoryManagerB = MemoryManager(context, messageRepositoryB)
         val messageSenderB = MockMessageSender()
         messageRouterB = MessageRouter(
             userDao = dbB.userDao(),
@@ -113,8 +112,7 @@ class CoreMessagingTest {
             contactDao = dbB.contactDao(),
             cryptoManager = cryptoManagerB,
             messageSender = messageSenderB,
-            memoryManager = memoryManagerB,
-            scope = scope
+            memoryManager = memoryManagerB
         )
         val userB_keys = cryptoManagerB.generateEncryptionKeyPair() to cryptoManagerB.generateSigningKeyPair()
         userB = User(
