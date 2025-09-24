@@ -26,6 +26,8 @@ import com.example.rednexa.storage.ContactEntity
 import com.example.rednexa.storage.UserDao
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
+import androidx.core.content.ContextCompat
+import android.net.wifi.p2p.nsd.WifiP2pDnsSdServiceRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -69,6 +71,61 @@ class DiscoveryManager(
     }
     private val wifiP2pManager: WifiP2pManager? = context.getSystemService(Context.WIFI_P2P_SERVICE) as WifiP2pManager
     private val wifiP2pChannel: WifiP2pManager.Channel? = wifiP2pManager?.initialize(context, context.mainLooper, null)
+
+    private val dnsSdServiceResponseListener = WifiP2pManager.DnsSdServiceResponseListener {
+            instanceName, registrationType, srcDevice ->
+        // A service has been discovered.
+        if (instanceName.startsWith("nexa_")) { // Our custom service instance name prefix
+            Log.d("DiscoveryManager", "Discovered Nexa Wi-Fi Direct service: $instanceName (${srcDevice.deviceAddress})")
+            
+            // For now, we'll just add the device to our peers list with basic info
+            // In a real implementation, we would request more detailed info through a separate mechanism
+            scope.launch {
+                val peerInfo = PeerInfo(
+                    userId = srcDevice.deviceAddress, // Using device address as userId for now
+                    username = instanceName.replace("nexa_", ""), // Simple username from instance name
+                    publicKey = "", // Will be populated later through direct communication
+                    signingPublicKey = "", // Will be populated later through direct communication
+                    connectionType = ConnectionType.WIFI_DIRECT,
+                    signal = 0, // Not available from this callback
+                    lastSeen = System.currentTimeMillis(),
+                    deviceAddress = srcDevice.deviceAddress
+                )
+                _nearbyPeers.value = _nearbyPeers.value + (srcDevice.deviceAddress to peerInfo)
+                
+                // Attempt to connect to the discovered peer
+                connectionManager.connectToPeer(srcDevice.deviceAddress, ConnectionType.WIFI_DIRECT)
+            }
+        }
+    }
+
+    private val dnsSdTxtRecordListener = WifiP2pManager.DnsSdTxtRecordListener { fullDomainName, txtRecordMap, srcDevice ->
+        Log.d("DiscoveryManager", "DnsSdTxtRecordListener received: ${srcDevice.deviceName}")
+
+        val userId = txtRecordMap["userId"]
+        val username = txtRecordMap["username"]
+        val publicKey = txtRecordMap["publicKey"]
+        val signingPublicKey = txtRecordMap["signingPublicKey"]
+
+        if (userId != null && username != null && publicKey != null && signingPublicKey != null) {
+            scope.launch {
+                val peerInfo = PeerInfo(
+                    userId = userId,
+                    username = username,
+                    publicKey = publicKey,
+                    signingPublicKey = signingPublicKey,
+                    connectionType = ConnectionType.WIFI_DIRECT,
+                    deviceAddress = srcDevice.deviceAddress,
+                    lastSeen = System.currentTimeMillis()
+                )
+                _nearbyPeers.value = _nearbyPeers.value + (srcDevice.deviceAddress to peerInfo)
+                Log.d("DiscoveryManager", "Discovered Nexa Wi-Fi Direct service from TXT record: $username (${srcDevice.deviceAddress})")
+
+                // Attempt to connect to the discovered peer
+                connectionManager.connectToPeer(srcDevice.deviceAddress, ConnectionType.WIFI_DIRECT)
+            }
+        }
+    }
 
     private val _nearbyPeers = MutableStateFlow<Map<String, PeerInfo>>(ConcurrentHashMap())
     val nearbyPeers: StateFlow<List<PeerInfo>> = _nearbyPeers.map { it.values.toList() }.stateIn(scope, SharingStarted.WhileSubscribed(), emptyList())
@@ -152,6 +209,7 @@ class DiscoveryManager(
     init {
         context.registerReceiver(wifiP2pReceiver, intentFilter)
         context.registerReceiver(bluetoothReceiver, intentFilter)
+        wifiP2pManager?.setDnsSdResponseListeners(wifiP2pChannel, dnsSdServiceResponseListener, dnsSdTxtRecordListener)
     }
 
     fun startDiscovery() {
@@ -197,18 +255,46 @@ class DiscoveryManager(
     private fun startWifiDirectDiscovery() {
         wifiP2pManager?.let { manager ->
             wifiP2pChannel?.let { channel ->
-                try {
-                    manager.discoverPeers(channel, object : WifiP2pManager.ActionListener {
+                if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                    ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+
+                    // Clear any previous service requests
+                    manager.clearServiceRequests(channel, object : WifiP2pManager.ActionListener {
                         override fun onSuccess() {
-                            Log.d("DiscoveryManager", "Wi-Fi Direct discovery initiated.")
+                            Log.d("DiscoveryManager", "Cleared Wi-Fi Direct service requests.")
+                            // Add a service discovery request
+                            val serviceRequest = WifiP2pDnsSdServiceRequest.newInstance()
+                            manager.addServiceRequest(channel, serviceRequest, object : WifiP2pManager.ActionListener {
+                                override fun onSuccess() {
+                                    Log.d("DiscoveryManager", "Added Wi-Fi Direct service request.")
+                                    // Start service discovery
+                                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                                        Log.w("DiscoveryManager", "ACCESS_FINE_LOCATION permission not granted, cannot start service discovery.")
+                                        return
+                                    }
+                                    manager.discoverServices(channel, object : WifiP2pManager.ActionListener {
+                                        override fun onSuccess() {
+                                            Log.d("DiscoveryManager", "Wi-Fi Direct service discovery initiated.")
+                                        }
+
+                                        override fun onFailure(reasonCode: Int) {
+                                            Log.e("DiscoveryManager", "Wi-Fi Direct service discovery failed: $reasonCode")
+                                        }
+                                    })
+                                }
+
+                                override fun onFailure(reasonCode: Int) {
+                                    Log.e("DiscoveryManager", "Failed to add Wi-Fi Direct service request: $reasonCode")
+                                }
+                            })
                         }
 
                         override fun onFailure(reasonCode: Int) {
-                            Log.e("DiscoveryManager", "Wi-Fi Direct discovery failed: $reasonCode")
+                            Log.e("DiscoveryManager", "Failed to clear Wi-Fi Direct service requests: $reasonCode")
                         }
                     })
-                } catch (e: SecurityException) {
-                    Log.e("DiscoveryManager", "Insufficient permissions to start Wi-Fi Direct discovery", e)
+                } else {
+                    Log.w("DiscoveryManager", "Location permission not granted, cannot start Wi-Fi Direct discovery.")
                 }
             }
         }
@@ -224,6 +310,15 @@ class DiscoveryManager(
 
                     override fun onFailure(reasonCode: Int) {
                         Log.e("DiscoveryManager", "Wi-Fi Direct stop discovery failed: $reasonCode")
+                    }
+                })
+                manager.clearServiceRequests(channel, object : WifiP2pManager.ActionListener {
+                    override fun onSuccess() {
+                        Log.d("DiscoveryManager", "Cleared Wi-Fi Direct service requests.")
+                    }
+
+                    override fun onFailure(reasonCode: Int) {
+                        Log.e("DiscoveryManager", "Failed to clear Wi-Fi Direct service requests: $reasonCode")
                     }
                 })
             }

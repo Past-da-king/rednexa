@@ -1,102 +1,91 @@
-:23.376 11338-11491 ProfileInstaller        com.example.rednexa                  D  Installing profile for com.example.rednexa
-2025-09-23 12:53:23.413 11338-11373 MessageRouter           com.example.rednexa                  W  Invalid signature for message c3d50c3b-24c3-40c0-8d06-2353f5827863 from db135e3a-325f-4874-88e2-dfabc07a8e0c
-2025-09-23 12:53:23.413 11338-11373 MessageRouter           com.example.rednexa                  D  Message c3d50c3b-24c3-40c0-8d06-2353f5827863 sent to network.
-2025-09-23 12:53:28.447 11338-11373 TestRunner              com.example.rednexa                  I  finished: testMessageSigningAndVerification(com.example.rednexa.messaging.CoreMessagingTest)
-2025-09-23 12:53:28.450 11338-11373 TestRunner              com.example.rednexa                  I  started: testSendMessageAndReceiveDirectly(com.example.rednexa.messaging.CoreMessagingTest)
-2025-09-23 12:53:28.507 11338-11343 example.rednexa         com.example.rednexa                  I  Background concurrent mark compact GC freed 6321KB AllocSpace bytes, 72(2720KB) LOS objects, 65% free, 3190KB/9334KB, paused 489us,5.600ms total 55.093ms
-2025-09-23 12:53:28.686 11338-11373 MessageRouter           com.example.rednexa                  W  Invalid signature for message 5a82d786-413b-44c1-911b-ef9caf5a80ae from b30ab5e0-a803-47fe-99a0-2accbdef3080
-2025-09-23 12:53:28.686 11338-11373 MessageRouter           com.example.rednexa                  D  Message 5a82d786-413b-44c1-911b-ef9caf5a80ae sent to network.
-2025-09-23 12:53:33.728 11338-11373 TestRunner              com.example.rednexa                  E  failed: testSendMessageAndReceiveDirectly(com.example.rednexa.messaging.CoreMessagingTest)
-2025-09-23 12:53:33.734 11338-11373 TestRunner              com.example.rednexa                  E  ----- begin exception ----- (Ask Gemini)
-                                                                                                    java.lang.AssertionError
-                                                                                                    	at org.junit.Assert.fail(Assert.java:87)
-                                                                                                    	at org.junit.Assert.assertTrue(Assert.java:42)
-                                                                                                    	at org.junit.Assert.assertTrue(Assert.java:53)
-                                                                                                    	at com.example.rednexa.messaging.CoreMessagingTest$testSendMessageAndReceiveDirectly$1.invokeSuspend(CoreMessagingTest.kt:198)
-                                                                                                    	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
-                                                                                                    	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:102)
-                                                                                                    	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:277)
-                                                                                                    	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)
-                                                                                                    	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)
-                                                                                                    	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
-                                                                                                    	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
-                                                                                                    	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
-                                                                                                    	at com.example.rednexa.messaging.CoreMessagingTest.testSendMessageAndReceiveDirectly(CoreMessagingTest.kt:177)
-                                                                                                    	at java.lang.reflect.Method.invoke(Native Method)
-                                                                                                    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
-                                                                                                    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
-                                                                                                    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
-                                                                                                    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
-                                                                                                    	at androidx.test.internal.runner.junit4.statement.RunBefores.evaluate(RunBefores.java:80)
-                                                                                                    	at androidx.test.internal.runner.junit4.statement.RunAfters.evaluate(RunAfters.java:61)
-                                                                                                    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
-                                                                                                    	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
-                                                                                                    	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
-                                                                                                    	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
-                                                                                                    	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
-                                                                                                    	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
-                                                                                                    	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
-                                                                                                    	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
-                                                                                                    	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
-                                                                                                    	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
-                                                                                                    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
-                                                                                                    	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
-                                                                                                    	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
-                                                                                                    	at org.junit.runners.Suite.runChild(Suite.java:128)
-                                                                                                    	at org.junit.runners.Suite.runChild(Suite.java:27)
-                                                                                                    	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
-                                                                                                    	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
-                                                                                                    	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
-                                                                                                    	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
-                                                                                                    	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
-                                                                                                    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
-                                                                                                    	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
-                                                                                                    	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
-                                                                                                    	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
-                                                                                                    	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
-                                                                                                    	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
-                                                                                                    	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
-                                                                                                    	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2607)
-2025-09-23 12:53:33.735 11338-11373 TestRunner              com.example.rednexa                  E  ----- end exception -----
-2025-09-23 12:53:33.739 11338-11373 TestRunner              com.example.rednexa                  I  finished: testSendMessageAndReceiveDirectly(com.example.rednexa.messaging.CoreMessagingTest)
-2025-09-23 12:53:33.742 11338-11373 TestRunner              com.example.rednexa                  I  run finished: 3 tests, 1 failed, 0 ignored
-2025-09-23 12:53:35.999 11086-11185 android.vending         com.android.vending                  E  Failed to open APK '/data/app/~~FBqnPpLr5x_cHpB27VJFXA==/com.example.rednexa-_u1GZFrjer1VWcX3gv4vUA==/base.apk': I/O error
-2025-09-23 12:53:36.002 11086-11185 android.vending         com.android.vending                  E  Failed to open APK '/data/app/~~FBqnPpLr5x_cHpB27VJFXA==/com.example.rednexa-_u1GZFrjer1VWcX3gv4vUA==/base.apk': I/O error
-2025-09-23 12:53:36.002 11086-11185 ResourcesManager        com.android.vending                  E  failed to add asset path '/data/app/~~FBqnPpLr5x_cHpB27VJFXA==/com.example.rednexa-_u1GZFrjer1VWcX3gv4vUA==/base.apk' (Ask Gemini)
-                                                                                                    java.io.IOException: Failed to load asset path /data/app/~~FBqnPpLr5x_cHpB27VJFXA==/com.example.rednexa-_u1GZFrjer1VWcX3gv4vUA==/base.apk
-                                                                                                    	at android.content.res.ApkAssets.nativeLoad(Native Method)
-                                                                                                    	at android.content.res.ApkAssets.<init>(ApkAssets.java:303)
-                                                                                                    	at android.content.res.ApkAssets.loadFromPath(ApkAssets.java:152)
-                                                                                                    	at android.app.ResourcesManager.loadApkAssets(ResourcesManager.java:632)
-                                                                                                    	at android.app.ResourcesManager$ApkAssetsSupplier.load(ResourcesManager.java:284)
-                                                                                                    	at android.app.ResourcesManager.createAssetManager(ResourcesManager.java:711)
-                                                                                                    	at android.app.ResourcesManager.createResourcesImpl(ResourcesManager.java:845)
-                                                                                                    	at android.app.ResourcesManager.findOrCreateResourcesImplForKeyLocked(ResourcesManager.java:911)
-                                                                                                    	at android.app.ResourcesManager.createResources(ResourcesManager.java:1372)
-                                                                                                    	at android.app.ResourcesManager.getResources(ResourcesManager.java:1514)
-                                                                                                    	at android.app.ResourcesManager.getResources(ResourcesManager.java:1448)
-                                                                                                    	at android.app.ActivityThread.getTopLevelResources(ActivityThread.java:3077)
-                                                                                                    	at android.app.ApplicationPackageManager.getResourcesForApplication(ApplicationPackageManager.java:2269)
-                                                                                                    	at android.app.ApplicationPackageManager.getResourcesForApplication(ApplicationPackageManager.java:2255)
-                                                                                                    	at android.app.ApplicationPackageManager.getDrawable(ApplicationPackageManager.java:1913)
-                                                                                                    	at android.app.ApplicationPackageManager.loadUnbadgedItemIcon(ApplicationPackageManager.java:3851)
-                                                                                                    	at android.app.ApplicationPackageManager.loadItemIcon(ApplicationPackageManager.java:3720)
-                                                                                                    	at android.content.pm.PackageItemInfo.loadIcon(PackageItemInfo.java:320)
-                                                                                                    	at android.content.pm.PackageItemInfo.loadIcon(PackageItemInfo.java:315)
-                                                                                                    	at android.app.ApplicationPackageManager.getApplicationIcon(ApplicationPackageManager.java:1984)
-                                                                                                    	at oby.a(PG:25)
-                                                                                                    	at oce.l(PG:30)
-                                                                                                    	at qk.kM(PG:790)
-                                                                                                    	at obk.k(PG:36)
-                                                                                                    	at obc.f(PG:17)
-                                                                                                    	at obc.i(PG:31)
-                                                                                                    	at occ.i(PG:1)
-                                                                                                    	at ocf.d(PG:11)
-                                                                                                    	at ocf.e(PG:13)
-                                                                                                    	at npr.apply(PG:1701)
-                                                                                                    	at bfxy.d(PG:3)
-                                                                                                    	at bfxz.run(PG:38)
-                                                                                                    	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-                                                                                                    	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-                                                                                                    	at rgl.run(PG:431)
-                                                                                                    	at java.lang.Thread.run(Thread.java:1012)
+:14.337 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  ViewPostIme pointer 0
+2025-09-23 16:22:14.373 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{592727b VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
+2025-09-23 16:22:14.373 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=android.view.View{c683991 V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
+2025-09-23 16:22:14.415 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  ViewPostIme pointer 1
+2025-09-23 16:22:14.421 26901-26901 BluetoothAdapter        com.example.rednexa                  I  cancelDiscovery
+2025-09-23 16:22:14.424 26901-26901 BluetoothAdapter        com.example.rednexa                  I  startDiscovery
+2025-09-23 16:22:14.428 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth scanning started.
+2025-09-23 16:22:14.435 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{592727b VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
+2025-09-23 16:22:14.435 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=android.view.View{c683991 V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
+2025-09-23 16:22:14.437 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth discovery finished. Restarting...
+2025-09-23 16:22:14.438 26901-26901 BluetoothAdapter        com.example.rednexa                  I  cancelDiscovery
+2025-09-23 16:22:14.439 26901-26901 BluetoothAdapter        com.example.rednexa                  I  startDiscovery
+2025-09-23 16:22:14.442 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth scanning started.
+2025-09-23 16:22:14.452 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth discovery finished. Restarting...
+2025-09-23 16:22:14.453 26901-26901 BluetoothAdapter        com.example.rednexa                  I  cancelDiscovery
+2025-09-23 16:22:14.456 26901-26901 BluetoothAdapter        com.example.rednexa                  I  startDiscovery
+2025-09-23 16:22:14.459 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth scanning started.
+2025-09-23 16:22:14.462 26901-26947 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
+2025-09-23 16:22:14.471 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth discovery finished. Restarting...
+2025-09-23 16:22:14.473 26901-26901 BluetoothAdapter        com.example.rednexa                  I  cancelDiscovery
+2025-09-23 16:22:14.474 26901-26901 BluetoothAdapter        com.example.rednexa                  I  startDiscovery
+2025-09-23 16:22:14.477 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth scanning started.
+2025-09-23 16:22:14.480 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth discovery finished. Restarting...
+2025-09-23 16:22:14.481 26901-26901 BluetoothAdapter        com.example.rednexa                  I  startDiscovery
+2025-09-23 16:22:14.484 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth scanning started.
+2025-09-23 16:22:14.489 26901-26901 DiscoveryManager        com.example.rednexa                  D  Wi-Fi Direct discovery initiated.
+2025-09-23 16:22:17.371 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
+2025-09-23 16:22:17.432 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  call setFrameRateCategory for touch hint category=no preference, reason=boost timeout, vri=VRI[MainActivity]@eb24d95
+2025-09-23 16:22:19.161 26901-26901 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (4B:BE:AB:03:C7:44)
+2025-09-23 16:22:19.162 26901-26901 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:C7:44 called by pid: 26901 tid: 26901
+2025-09-23 16:22:19.170 26901-26901 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (4B:BE:AB:03:C7:44)
+2025-09-23 16:22:19.171 26901-26901 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:C7:44 called by pid: 26901 tid: 26901
+2025-09-23 16:22:21.798 26901-26947 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
+2025-09-23 16:22:21.896 26901-26947 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
+2025-09-23 16:22:28.989 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  ViewPostIme pointer 0
+2025-09-23 16:22:28.992 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  call setFrameRateCategory for touch hint category=high hint, reason=touch, vri=VRI[MainActivity]@eb24d95
+2025-09-23 16:22:29.036 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
+2025-09-23 16:22:29.101 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  ViewPostIme pointer 1
+2025-09-23 16:22:29.447 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  ViewPostIme pointer 0
+2025-09-23 16:22:29.477 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{592727b VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
+2025-09-23 16:22:29.477 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=android.view.View{c683991 V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
+2025-09-23 16:22:29.560 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  ViewPostIme pointer 1
+2025-09-23 16:22:29.563 26901-26901 BluetoothAdapter        com.example.rednexa                  I  cancelDiscovery
+2025-09-23 16:22:29.564 26901-26901 BluetoothAdapter        com.example.rednexa                  I  startDiscovery
+2025-09-23 16:22:29.566 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth scanning started.
+2025-09-23 16:22:29.572 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{592727b VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
+2025-09-23 16:22:29.572 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=android.view.View{c683991 V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
+2025-09-23 16:22:29.574 26901-26901 DiscoveryManager        com.example.rednexa                  D  Wi-Fi Direct discovery initiated.
+2025-09-23 16:22:29.582 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth discovery finished. Restarting...
+2025-09-23 16:22:29.585 26901-26901 BluetoothAdapter        com.example.rednexa                  I  cancelDiscovery
+2025-09-23 16:22:29.587 26901-26947 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
+2025-09-23 16:22:29.587 26901-26901 BluetoothAdapter        com.example.rednexa                  I  startDiscovery
+2025-09-23 16:22:29.590 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth scanning started.
+2025-09-23 16:22:29.595 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth discovery finished. Restarting...
+2025-09-23 16:22:29.597 26901-26901 BluetoothAdapter        com.example.rednexa                  I  startDiscovery
+2025-09-23 16:22:29.599 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth scanning started.
+2025-09-23 16:22:30.971 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  ViewPostIme pointer 0
+2025-09-23 16:22:30.995 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{592727b VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
+2025-09-23 16:22:30.995 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=android.view.View{c683991 V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
+2025-09-23 16:22:31.073 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  ViewPostIme pointer 1
+2025-09-23 16:22:31.078 26901-26901 BluetoothAdapter        com.example.rednexa                  I  cancelDiscovery
+2025-09-23 16:22:31.080 26901-26901 BluetoothAdapter        com.example.rednexa                  I  startDiscovery
+2025-09-23 16:22:31.082 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth scanning started.
+2025-09-23 16:22:31.088 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{592727b VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
+2025-09-23 16:22:31.088 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=android.view.View{c683991 V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
+2025-09-23 16:22:31.089 26901-26901 DiscoveryManager        com.example.rednexa                  D  Wi-Fi Direct discovery initiated.
+2025-09-23 16:22:31.094 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth discovery finished. Restarting...
+2025-09-23 16:22:31.096 26901-26901 BluetoothAdapter        com.example.rednexa                  I  startDiscovery
+2025-09-23 16:22:31.099 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth scanning started.
+2025-09-23 16:22:31.119 26901-26947 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
+2025-09-23 16:22:31.371 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{592727b VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
+2025-09-23 16:22:31.371 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=android.view.View{c683991 V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
+2025-09-23 16:22:32.056 26901-26901 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (4B:BE:AB:03:C7:44)
+2025-09-23 16:22:32.057 26901-26901 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:C7:44 called by pid: 26901 tid: 26901
+2025-09-23 16:22:32.177 26901-26901 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (76:F9:F0:AA:E5:2E)
+2025-09-23 16:22:32.178 26901-26901 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:E5:2E called by pid: 26901 tid: 26901
+2025-09-23 16:22:34.087 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  call setFrameRateCategory for touch hint category=no preference, reason=boost timeout, vri=VRI[MainActivity]@eb24d95
+2025-09-23 16:22:35.459 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
+2025-09-23 16:22:36.211 26901-26947 MessageRouter           com.example.rednexa                  D  Retrying 3 pending messages.
+2025-09-23 16:22:36.211 26901-26947 MessageRouter           com.example.rednexa                  D  Retrying message: ${messageEntity.id} to 3f0560f6-653d-4931-9885-5dde4dbdd30a
+2025-09-23 16:22:36.245 26901-26947 MessageRouter           com.example.rednexa                  D  Message cb45b39c-8a6f-4ef5-abff-0d12095b185f sent to network.
+2025-09-23 16:22:36.246 26901-26947 MessageRouter           com.example.rednexa                  D  Retrying message: ${messageEntity.id} to 3f0560f6-653d-4931-9885-5dde4dbdd30a
+2025-09-23 16:22:36.267 26901-26947 MessageRouter           com.example.rednexa                  D  Message 49ab6752-c801-4ffa-b89a-980048d894d6 sent to network.
+2025-09-23 16:22:36.267 26901-26947 MessageRouter           com.example.rednexa                  D  Retrying message: ${messageEntity.id} to 3f0560f6-653d-4931-9885-5dde4dbdd30a
+2025-09-23 16:22:36.290 26901-26947 MessageRouter           com.example.rednexa                  D  Message 0bb59ef3-e2a0-42b7-beeb-b3d364e31350 sent to network.
+2025-09-23 16:22:36.957 26901-26901 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (3E:70:06:E8:C8:36)
+2025-09-23 16:22:36.958 26901-26901 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:C8:36 called by pid: 26901 tid: 26901
+2025-09-23 16:22:39.083 26901-26901 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (40:80:E9:A2:28:28)
+2025-09-23 16:22:39.083 26901-26901 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:28:28 called by pid: 26901 tid: 26901
+2025-09-23 16:22:40.069 26901-26901 DiscoveryManager        com.example.rednexa                  D  Found BT device: [TV] Samsung 6 Series (55) (CC:B1:1A:FE:DA:AC)
+2025-09-23 16:22:40.070 26901-26901 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:DA:AC called by pid: 26901 tid: 26901
