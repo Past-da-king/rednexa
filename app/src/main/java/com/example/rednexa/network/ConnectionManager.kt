@@ -22,6 +22,7 @@ open class ConnectionManager(private val context: Context, private val dataRecei
 
     private val connectionsClient: ConnectionsClient = Nearby.getConnectionsClient(context)
     private val activeConnections = ConcurrentHashMap<String, String>() // Endpoint ID -> User ID
+    private val pendingConnections = ConcurrentHashMap<String, String>() // Endpoint ID -> Endpoint Name (from connectionInfo)
     private val SERVICE_ID = "com.example.rednexa.SERVICE_ID"
     private var localUsername: String = "NexaUser"
     private var isAdvertising = false
@@ -143,15 +144,22 @@ open class ConnectionManager(private val context: Context, private val dataRecei
     private val connectionLifecycleCallback = object : ConnectionLifecycleCallback() {
         override fun onConnectionInitiated(endpointId: String, connectionInfo: ConnectionInfo) {
             Log.d(TAG, "Connection initiated from: $endpointId, name: ${connectionInfo.endpointName}")
+            // Store pending connection info
+            pendingConnections[endpointId] = connectionInfo.endpointName
             // Automatically accept connections
             connectionsClient.acceptConnection(endpointId, payloadCallback)
-            activeConnections[endpointId] = connectionInfo.endpointName
         }
 
         override fun onConnectionResult(endpointId: String, result: ConnectionResolution) {
+            val endpointName = pendingConnections.remove(endpointId) // Remove from pending regardless of result
             when (result.status.statusCode) {
                 ConnectionsStatusCodes.STATUS_OK -> {
                     Log.d(TAG, "Connection successful with $endpointId")
+                    if (endpointName != null) {
+                        activeConnections[endpointId] = endpointName
+                    } else {
+                        Log.e(TAG, "Endpoint name not found for successful connection $endpointId")
+                    }
                 }
                 ConnectionsStatusCodes.STATUS_CONNECTION_REJECTED -> {
                     Log.w(TAG, "Connection rejected by $endpointId")
