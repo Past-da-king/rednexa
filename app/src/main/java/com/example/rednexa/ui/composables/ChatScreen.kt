@@ -2,6 +2,8 @@ package com.example.rednexa.ui.composables
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.widget.Toast
@@ -14,18 +16,22 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,6 +40,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.example.rednexa.NexaApplication
+import com.example.rednexa.data.ContactRepository
+import com.example.rednexa.model.Contact
 import com.example.rednexa.model.Message
 import com.example.rednexa.model.MessageType
 import com.example.rednexa.ui.Screen
@@ -44,7 +52,6 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
-import java.util.*
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -57,6 +64,7 @@ fun ChatScreen(navController: NavController, chatId: String?) {
     val messageRepository = remember { nexaApp.messageRepository }
     val userRepository = remember { nexaApp.userRepository }
     val messageRouter = remember { nexaApp.messageRouter }
+    val contactRepository = remember { nexaApp.contactRepository }
 
     val chatViewModel: ChatViewModel = viewModel(factory = ChatViewModel.provideFactory(messageRepository, userRepository, messageRouter, chatId))
     val uiState by chatViewModel.uiState.collectAsState()
@@ -118,9 +126,13 @@ fun ChatScreen(navController: NavController, chatId: String?) {
             reverseLayout = true
         ) {
             items(uiState.messages.reversed()) { message ->
+                val senderContact by produceState<Contact?>(initialValue = null, message.senderId) {
+                    value = contactRepository.getContactById(message.senderId)
+                }
                 MessageBubble(
                     message = message,
                     isCurrentUser = message.senderId == uiState.currentUserId,
+                    senderProfilePicture = senderContact?.profilePicture,
                     voicePlayer = voicePlayer,
                     isPlaying = isPlaying,
                     currentPosition = currentPosition,
@@ -204,7 +216,7 @@ fun ChatScreen(navController: NavController, chatId: String?) {
                     }
                 },
                 colors = if (isRecording) {
-                    IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.error)
+                    IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.error) 
                 } else {
                     IconButtonDefaults.iconButtonColors()
                 }
@@ -266,6 +278,7 @@ fun AttachmentTypeDialog(onDismiss: () -> Unit, onSelect: (String) -> Unit) {
 fun MessageBubble(
     message: Message,
     isCurrentUser: Boolean,
+    senderProfilePicture: String? = null,
     voicePlayer: VoicePlayer? = null,
     isPlaying: Boolean = false,
     currentPosition: Int = 0,
@@ -285,15 +298,52 @@ fun MessageBubble(
         MaterialTheme.colorScheme.onSecondaryContainer
     }
 
-    Box(
+    val context = LocalContext.current
+    val nexaApp = context.applicationContext as NexaApplication
+    val memoryManager = remember { nexaApp.memoryManager }
+
+    val profileBitmap: Bitmap? = remember(senderProfilePicture) {
+        senderProfilePicture?.let { filePath ->
+            try {
+                val file = memoryManager.getMediaFile(File(filePath).name)
+                if (file != null && file.exists()) {
+                    BitmapFactory.decodeFile(file.absolutePath)
+                } else {
+                    null
+                }
+            } catch (e: Exception) {
+                null
+            }
+        }
+    }
+
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp)
+            .padding(vertical = 4.dp),
+        horizontalArrangement = if (isCurrentUser) Arrangement.End else Arrangement.Start,
+        verticalAlignment = Alignment.Bottom
     ) {
+        if (!isCurrentUser) {
+            if (profileBitmap != null) {
+                Image(
+                    bitmap = profileBitmap.asImageBitmap(),
+                    contentDescription = "Sender Profile Picture",
+                    modifier = Modifier.size(40.dp).clip(CircleShape),
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Filled.People, // Generic sender icon
+                    contentDescription = "Sender Icon",
+                    modifier = Modifier.size(40.dp).clip(CircleShape),
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+        }
+
         Card(
             modifier = Modifier
-                .width(280.dp)
-                .align(if (isCurrentUser) Alignment.CenterEnd else Alignment.CenterStart),
+                .widthIn(max = 280.dp),
             colors = CardDefaults.cardColors(containerColor = backgroundColor)
         ) {
             Column(modifier = Modifier.padding(12.dp)) {

@@ -41,7 +41,8 @@ data class PeerInfo(
     val username: String,
     val publicKey: String,
     val signingPublicKey: String,
-    val lastSeen: Long
+    val lastSeen: Long,
+    val profilePicture: String? = null
 )
 
 class DiscoveryManager(
@@ -100,7 +101,8 @@ class DiscoveryManager(
                         username = currentUser.username,
                         publicKey = currentUser.publicKey,
                         signingPublicKey = currentUser.signingPublicKey,
-                        availableChannels = availableChannels
+                        availableChannels = availableChannels,
+                        profilePicture = currentUser.profilePicture
                     )
                     val networkPacket = NetworkPacket(
                         type = NetworkMessage.DiscoveryAnnouncement::class.simpleName!!,
@@ -111,7 +113,7 @@ class DiscoveryManager(
                     connectionManager.broadcastToAllPeers(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8))
                     Log.d("DiscoveryManager", "Sent periodic DiscoveryAnnouncement.")
                 }
-                delay(TimeUnit.SECONDS.toMillis(15)) // Announce every 15 seconds
+                delay(TimeUnit.SECONDS.toMillis(5)) // Announce every 5 seconds
             }
         }
     }
@@ -130,7 +132,8 @@ class DiscoveryManager(
                 publicKey = announcement.publicKey,
                 signingPublicKey = announcement.signingPublicKey,
                 lastSeen = System.currentTimeMillis(),
-                isTrusted = false // Newly discovered, not yet trusted via QR
+                isTrusted = false,
+                profilePicture = announcement.profilePicture
             )
             contactDao.insertContact(newContact)
             Log.d("DiscoveryManager", "Added new contact from discovery: ${announcement.username}")
@@ -139,7 +142,8 @@ class DiscoveryManager(
                 username = announcement.username,
                 publicKey = announcement.publicKey,
                 signingPublicKey = announcement.signingPublicKey,
-                lastSeen = System.currentTimeMillis()
+                lastSeen = System.currentTimeMillis(),
+                profilePicture = announcement.profilePicture
             ))
             Log.d("DiscoveryManager", "Updated existing contact from discovery: ${announcement.username}")
         }
@@ -150,7 +154,8 @@ class DiscoveryManager(
             username = announcement.username,
             publicKey = announcement.publicKey,
             signingPublicKey = announcement.signingPublicKey,
-            lastSeen = System.currentTimeMillis()
+            lastSeen = System.currentTimeMillis(),
+            profilePicture = announcement.profilePicture
         )
         _nearbyPeers.value = _nearbyPeers.value + (fromEndpointId to peerInfo)
     }

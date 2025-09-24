@@ -3,6 +3,7 @@ package com.example.rednexa.ui.composables
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -11,13 +12,16 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -29,6 +33,7 @@ import com.example.rednexa.discovery.PeerInfo
 import com.example.rednexa.ui.Screen
 import com.example.rednexa.viewmodel.DiscoveryViewModel
 import kotlinx.coroutines.launch
+import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -206,6 +211,25 @@ fun QrCodeDisplay(bitmap: Bitmap, onDismiss: () -> Unit) {
 
 @Composable
 fun PeerItem(peer: PeerInfo, onConnectClick: (PeerInfo) -> Unit) {
+    val context = LocalContext.current
+    val nexaApp = context.applicationContext as NexaApplication
+    val memoryManager = remember { nexaApp.memoryManager }
+
+    val profileBitmap: Bitmap? = remember(peer.profilePicture) {
+        peer.profilePicture?.let { filePath ->
+            try {
+                val file = memoryManager.getMediaFile(File(filePath).name)
+                if (file != null && file.exists()) {
+                    BitmapFactory.decodeFile(file.absolutePath)
+                } else {
+                    null
+                }
+            } catch (e: Exception) {
+                null
+            }
+        }
+    }
+
     Card(
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
         elevation = CardDefaults.cardElevation(2.dp)
@@ -214,11 +238,21 @@ fun PeerItem(peer: PeerInfo, onConnectClick: (PeerInfo) -> Unit) {
             modifier = Modifier.padding(16.dp).fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = Icons.Filled.People, // Generic peer icon
-                contentDescription = "Peer Icon",
-                modifier = Modifier.padding(end = 12.dp).size(24.dp)
-            )
+            if (profileBitmap != null) {
+                Image(
+                    bitmap = profileBitmap.asImageBitmap(),
+                    contentDescription = "Profile Picture",
+                    modifier = Modifier.size(40.dp).clip(CircleShape),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Filled.People, // Generic peer icon
+                    contentDescription = "Peer Icon",
+                    modifier = Modifier.padding(end = 12.dp).size(24.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(peer.username, style = MaterialTheme.typography.titleMedium)
                 Text("ID: ${peer.userId.take(8)}...", style = MaterialTheme.typography.bodySmall)

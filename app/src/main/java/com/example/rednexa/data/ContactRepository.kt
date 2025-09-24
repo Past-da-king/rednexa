@@ -46,7 +46,8 @@ fun ContactEntity.toContact(): Contact {
         publicKey = publicKey,
         signingPublicKey = signingPublicKey,
         lastSeen = lastSeen,
-        isTrusted = isTrusted
+        isTrusted = isTrusted,
+        profilePicture = profilePicture
     )
 }
 
@@ -57,6 +58,7 @@ fun Contact.toContactEntity(): ContactEntity {
         publicKey = publicKey,
         signingPublicKey = signingPublicKey,
         lastSeen = lastSeen,
-        isTrusted = isTrusted
+        isTrusted = isTrusted,
+        profilePicture = profilePicture
     )
 }

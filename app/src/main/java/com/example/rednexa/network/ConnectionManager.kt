@@ -20,12 +20,18 @@ open class ConnectionManager(private val context: Context, private val dataRecei
     private val activeConnections = ConcurrentHashMap<String, String>() // Endpoint ID -> User ID
     private val SERVICE_ID = "com.example.rednexa.SERVICE_ID"
     private var localUsername: String = "NexaUser"
+    private var isAdvertising = false
+    private var isDiscovering = false
 
     companion object {
         private const val TAG = "ConnectionManager"
     }
 
     fun startAdvertising(username: String) {
+        if (isAdvertising) {
+            Log.d(TAG, "Advertising is already running.")
+            return
+        }
         this.localUsername = username
         val advertisingOptions = AdvertisingOptions.Builder().setStrategy(Strategy.P2P_STAR).build()
         connectionsClient.startAdvertising(
@@ -34,32 +40,42 @@ open class ConnectionManager(private val context: Context, private val dataRecei
             connectionLifecycleCallback,
             advertisingOptions
         ).addOnSuccessListener {
+            isAdvertising = true
             Log.d(TAG, "Advertising started successfully.")
         }.addOnFailureListener { e ->
+            isAdvertising = false
             Log.e(TAG, "Advertising failed.", e)
         }
     }
 
     fun stopAdvertising() {
         connectionsClient.stopAdvertising()
+        isAdvertising = false
         Log.d(TAG, "Advertising stopped.")
     }
 
     fun startDiscovery() {
+        if (isDiscovering) {
+            Log.d(TAG, "Discovery is already running.")
+            return
+        }
         val discoveryOptions = DiscoveryOptions.Builder().setStrategy(Strategy.P2P_STAR).build()
         connectionsClient.startDiscovery(
             SERVICE_ID,
             endpointDiscoveryCallback,
             discoveryOptions
         ).addOnSuccessListener {
+            isDiscovering = true
             Log.d(TAG, "Discovery started successfully.")
         }.addOnFailureListener { e ->
+            isDiscovering = false
             Log.e(TAG, "Discovery failed.", e)
         }
     }
 
     fun stopDiscovery() {
         connectionsClient.stopDiscovery()
+        isDiscovering = false
         Log.d(TAG, "Discovery stopped.")
     }
 

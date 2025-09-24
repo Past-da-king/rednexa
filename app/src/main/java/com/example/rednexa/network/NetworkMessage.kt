@@ -23,7 +23,8 @@ sealed class NetworkMessage {
         val username: String,
         val publicKey: String,
         val signingPublicKey: String,
-        val availableChannels: List<String>
+        val availableChannels: List<String>,
+        val profilePicture: String? = null
     ) : NetworkMessage()
 
     @Serializable

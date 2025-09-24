@@ -1,63 +1,45 @@
 package com.example.rednexa.ui.composables
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ChatBubble
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.BottomAppBar
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
-import com.example.rednexa.data.ChannelRepository
-import com.example.rednexa.data.ContactRepository
-import com.example.rednexa.data.UserRepository
-import com.example.rednexa.storage.NexaDatabase
-import com.example.rednexa.ui.Screen
+import com.example.rednexa.NexaApplication
 import com.example.rednexa.viewmodel.HomeViewModel
+import com.example.rednexa.ui.Screen
+import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(navController: NavController) {
     val context = LocalContext.current
-    val database = remember { NexaDatabase.getDatabase(context) }
-    val userRepository = remember { UserRepository(database.userDao()) }
-    val contactRepository = remember { ContactRepository(database.contactDao()) }
-    val channelRepository = remember { ChannelRepository(database.channelDao()) }
+    val nexaApp = context.applicationContext as NexaApplication
+    val userRepository = remember { nexaApp.userRepository }
+    val contactRepository = remember { nexaApp.contactRepository }
+    val channelRepository = remember { nexaApp.channelRepository }
+    val memoryManager = remember { nexaApp.memoryManager }
 
     val homeViewModel: HomeViewModel = viewModel(factory = HomeViewModel.provideFactory(userRepository, contactRepository, channelRepository))
     val uiState by homeViewModel.uiState.collectAsState()
@@ -72,51 +54,7 @@ fun HomeScreen(navController: NavController) {
                 )
             )
         },
-        bottomBar = {
-            BottomAppBar(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ) {
-                val navBackStackEntry by navController.currentBackStackEntryAsState()
-                val currentRoute = navBackStackEntry?.destination?.route
-
-                // Home Button
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable { navController.navigate(Screen.Home.route) { popUpTo(Screen.Home.route) { inclusive = true } } },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Icon(Icons.Filled.Home, contentDescription = "Home")
-                    Text("Home", style = MaterialTheme.typography.labelSmall)
-                }
-
-                // Discovery Button
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable { navController.navigate(Screen.Discovery.route) },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Icon(Icons.Filled.Search, contentDescription = "Discovery")
-                    Text("Discovery", style = MaterialTheme.typography.labelSmall)
-                }
-
-                // Settings Button
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable { navController.navigate(Screen.Settings.route) },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Icon(Icons.Filled.Settings, contentDescription = "Settings")
-                    Text("Settings", style = MaterialTheme.typography.labelSmall)
-                }
-            }
-        },
+        bottomBar = { BottomNav(navController) },
         floatingActionButton = {
             Column(horizontalAlignment = Alignment.End) {
                 FloatingActionButton(onClick = { navController.navigate(Screen.CreateChannel.route) }, modifier = Modifier.padding(bottom = 8.dp)) {
@@ -157,6 +95,20 @@ fun HomeScreen(navController: NavController) {
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         items(uiState.contacts) { contact ->
+                            val profileBitmap: Bitmap? = remember(contact.profilePicture) {
+                                contact.profilePicture?.let { filePath ->
+                                    try {
+                                        val file = memoryManager.getMediaFile(File(filePath).name)
+                                        if (file != null && file.exists()) {
+                                            BitmapFactory.decodeFile(file.absolutePath)
+                                        } else {
+                                            null
+                                        }
+                                    } catch (e: Exception) {
+                                        null
+                                    }
+                                }
+                            }
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -166,7 +118,16 @@ fun HomeScreen(navController: NavController) {
                                     modifier = Modifier.padding(16.dp).fillMaxWidth(),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(Icons.Filled.People, contentDescription = "Contact Icon", modifier = Modifier.padding(end = 8.dp))
+                                    if (profileBitmap != null) {
+                                        Image(
+                                            bitmap = profileBitmap.asImageBitmap(),
+                                            contentDescription = "Profile Picture",
+                                            modifier = Modifier.size(40.dp).clip(CircleShape),
+                                        )
+                                    } else {
+                                        Icon(Icons.Filled.People, contentDescription = "Contact Icon", modifier = Modifier.padding(end = 8.dp))
+                                    }
+                                    Spacer(modifier = Modifier.width(12.dp))
                                     Column {
                                         Text(contact.username, style = MaterialTheme.typography.titleSmall)
                                         Text("Last seen: ${contact.lastSeen}", style = MaterialTheme.typography.bodySmall)

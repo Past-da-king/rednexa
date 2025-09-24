@@ -10,5 +10,6 @@ data class ContactEntity(
     val publicKey: String,
     val signingPublicKey: String,
     val lastSeen: Long,
-    val isTrusted: Boolean
+    val isTrusted: Boolean,
+    val profilePicture: String? = null
 )
