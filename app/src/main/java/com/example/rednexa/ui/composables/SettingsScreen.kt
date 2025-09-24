@@ -51,10 +51,11 @@ import java.io.File
 @Composable
 fun SettingsScreen(navController: NavController) {
     val context = LocalContext.current
+    val nexaApp = context.applicationContext as NexaApplication
     val settingsManager = remember { SettingsManager(context) }
-    val settingsViewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.provideFactory(NexaApplication.getUserRepository(), settingsManager))
+    val settingsViewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.provideFactory(nexaApp.userRepository, settingsManager))
     val uiState by settingsViewModel.uiState.collectAsState()
-    val memoryManager = remember { NexaApplication.getMemoryManager() }
+    val memoryManager = remember { nexaApp.memoryManager }
 
     val pickImageLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri?.let {
@@ -121,22 +122,7 @@ fun SettingsScreen(navController: NavController) {
         Text("Network Settings", style = MaterialTheme.typography.headlineMedium)
         Spacer(modifier = Modifier.height(16.dp))
 
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Enable Bluetooth")
-            Spacer(modifier = Modifier.weight(1f))
-            Switch(
-                checked = uiState.enableBluetooth,
-                onCheckedChange = { settingsViewModel.updateEnableBluetooth(it) }
-            )
-        }
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Enable Wi-Fi Direct")
-            Spacer(modifier = Modifier.weight(1f))
-            Switch(
-                checked = uiState.enableWiFiDirect,
-                onCheckedChange = { settingsViewModel.updateEnableWiFiDirect(it) }
-            )
-        }
+
         OutlinedTextField(
             value = uiState.maxHops.toString(),
             onValueChange = { newValue ->

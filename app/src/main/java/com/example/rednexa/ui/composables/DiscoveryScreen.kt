@@ -3,96 +3,68 @@ package com.example.rednexa.ui.composables
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.rednexa.NexaApplication
-import com.example.rednexa.R
 import com.example.rednexa.discovery.PeerInfo
 import com.example.rednexa.ui.Screen
 import com.example.rednexa.viewmodel.DiscoveryViewModel
 import kotlinx.coroutines.launch
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.material.icons.filled.Bluetooth
-import androidx.compose.material.icons.filled.Wifi
-import androidx.compose.material.icons.filled.People
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import com.example.rednexa.network.ConnectionType
-import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material3.BottomAppBar
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.QrCode
-import androidx.compose.material.icons.filled.QrCodeScanner
-import androidx.compose.material3.IconButton
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DiscoveryScreen(navController: NavController) {
     val context = LocalContext.current
+    val nexaApp = context.applicationContext as NexaApplication
     val scope = rememberCoroutineScope()
-    val discoveryViewModel: DiscoveryViewModel = viewModel(factory = DiscoveryViewModel.provideFactory(NexaApplication.getDiscoveryManager()))
+    val discoveryViewModel: DiscoveryViewModel = viewModel(factory = DiscoveryViewModel.provideFactory(nexaApp.discoveryManager))
     val uiState by discoveryViewModel.uiState.collectAsState()
 
     var showQrCode by remember { mutableStateOf(false) }
     var qrBitmap by remember { mutableStateOf<Bitmap?>(null) }
 
-    val requiredPermissions = arrayOf(
-        Manifest.permission.BLUETOOTH_SCAN,
-        Manifest.permission.BLUETOOTH_ADVERTISE,
-        Manifest.permission.BLUETOOTH_CONNECT,
-        Manifest.permission.ACCESS_FINE_LOCATION,
-        Manifest.permission.ACCESS_COARSE_LOCATION,
-        Manifest.permission.NEARBY_WIFI_DEVICES // For Android 13+
-    )
+    val requiredPermissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        arrayOf(
+            Manifest.permission.BLUETOOTH_SCAN,
+            Manifest.permission.BLUETOOTH_ADVERTISE,
+            Manifest.permission.BLUETOOTH_CONNECT,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.NEARBY_WIFI_DEVICES
+        )
+    } else {
+        arrayOf(
+            Manifest.permission.BLUETOOTH,
+            Manifest.permission.BLUETOOTH_ADMIN,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_WIFI_STATE,
+            Manifest.permission.CHANGE_WIFI_STATE
+        )
+    }
 
     val requestPermissionsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
         if (permissions.all { it.value }) {
             discoveryViewModel.startDiscovery()
         } else {
-            // Handle permission denial - maybe show a message or disable functionality
+            // Handle permission denial
         }
     }
 
@@ -117,51 +89,7 @@ fun DiscoveryScreen(navController: NavController) {
                 )
             )
         },
-        bottomBar = {
-            BottomAppBar(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ) {
-                val navBackStackEntry by navController.currentBackStackEntryAsState()
-                val currentRoute = navBackStackEntry?.destination?.route
-
-                // Home Button
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable { navController.navigate(Screen.Home.route) { popUpTo(Screen.Home.route) { inclusive = true } } },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Icon(Icons.Filled.Home, contentDescription = "Home")
-                    Text("Home", style = MaterialTheme.typography.labelSmall)
-                }
-
-                // Discovery Button
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable { navController.navigate(Screen.Discovery.route) },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Icon(Icons.Filled.Search, contentDescription = "Discovery")
-                    Text("Discovery", style = MaterialTheme.typography.labelSmall)
-                }
-
-                // Settings Button
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable { navController.navigate(Screen.Settings.route) },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Icon(Icons.Filled.Settings, contentDescription = "Settings")
-                    Text("Settings", style = MaterialTheme.typography.labelSmall)
-                }
-            }
-        }
+        bottomBar = { BottomNav(navController) }
     ) { paddingValues ->
         Column(modifier = Modifier.fillMaxSize().padding(paddingValues).padding(16.dp)) {
             Text("Nearby Peers", style = MaterialTheme.typography.headlineMedium)
@@ -174,65 +102,29 @@ fun DiscoveryScreen(navController: NavController) {
             } else {
                 LazyColumn(modifier = Modifier.weight(1f)) {
                     items(uiState.nearbyPeers) { peer ->
-                        PeerItem(peer = peer) {
-                            // Handle connection initiation
-                            scope.launch { 
-                                discoveryViewModel.connectToPeer(peer.deviceAddress, peer.connectionType)
-                            }
+                        PeerItem(peer = peer) { selectedPeer ->
+                            discoveryViewModel.connectToPeer(selectedPeer)
                         }
                     }
                 }
             }
 
             if (showQrCode && qrBitmap != null) {
-                Spacer(modifier = Modifier.height(24.dp))
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    elevation = CardDefaults.cardElevation(4.dp)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .padding(24.dp)
-                            .fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            "Scan this QR code to connect",
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(bottom = 16.dp)
-                        )
-                        Image(
-                            bitmap = qrBitmap!!.asImageBitmap(),
-                            contentDescription = "My QR Code",
-                            modifier = Modifier.size(250.dp)
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Button(onClick = { showQrCode = false }) {
-                            Text("Hide QR")
-                        }
-                    }
-                }
+                QrCodeDisplay(qrBitmap!!) { showQrCode = false }
             }
 
-            Spacer(modifier = Modifier.height(16.dp)) // Add spacer before buttons
+            Spacer(modifier = Modifier.height(16.dp))
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = { discoveryViewModel.startDiscovery() }) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Filled.Refresh, contentDescription = "Rescan")
-                        Text("Rescan", style = MaterialTheme.typography.labelSmall)
-                    }
-                }
-                IconButton(onClick = { 
+                DiscoveryButton(icon = Icons.Filled.Refresh, text = "Rescan") { discoveryViewModel.startDiscovery() }
+                DiscoveryButton(icon = Icons.Filled.QrCode, text = "My QR") {
                     scope.launch {
-                        val currentUser = NexaApplication.getUserRepository().getUser()
+                        val currentUser = nexaApp.userRepository.getUser()
                         if (currentUser != null) {
-                            qrBitmap = NexaApplication.getDiscoveryManager().generateConnectionQR(
+                            qrBitmap = nexaApp.discoveryManager.generateConnectionQR(
                                 userId = currentUser.id,
                                 username = currentUser.username,
                                 publicKey = currentUser.publicKey,
@@ -241,18 +133,72 @@ fun DiscoveryScreen(navController: NavController) {
                             showQrCode = true
                         }
                     }
-                }) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Filled.QrCode, contentDescription = "Show My QR")
-                        Text("My QR", style = MaterialTheme.typography.labelSmall)
-                    }
                 }
-                IconButton(onClick = { navController.navigate(Screen.QrScan.route) }) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Filled.QrCodeScanner, contentDescription = "Scan QR")
-                        Text("Scan QR", style = MaterialTheme.typography.labelSmall)
-                    }
+                DiscoveryButton(icon = Icons.Filled.QrCodeScanner, text = "Scan QR") { navController.navigate(Screen.QrScan.route) }
+            }
+        }
+    }
+}
+
+@Composable
+fun BottomNav(navController: NavController) {
+    BottomAppBar(
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary
+    ) {
+        val navBackStackEntry by navController.currentBackStackEntryAsState()
+        val currentRoute = navBackStackEntry?.destination?.route
+
+        BottomNavItem(navController, Screen.Home, Icons.Filled.Home, "Home", currentRoute)
+        BottomNavItem(navController, Screen.Discovery, Icons.Filled.Search, "Discovery", currentRoute)
+        BottomNavItem(navController, Screen.Settings, Icons.Filled.Settings, "Settings", currentRoute)
+    }
+}
+
+@Composable
+fun RowScope.BottomNavItem(navController: NavController, screen: Screen, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, currentRoute: String?) {
+    Column(
+        modifier = Modifier
+            .weight(1f)
+            .clickable { 
+                if (currentRoute != screen.route) {
+                    navController.navigate(screen.route) { popUpTo(Screen.Home.route) { inclusive = screen.route == Screen.Home.route } }
                 }
+             },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(icon, contentDescription = label)
+        Text(label, style = MaterialTheme.typography.labelSmall)
+    }
+}
+
+@Composable
+fun DiscoveryButton(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(icon, contentDescription = text)
+            Text(text, style = MaterialTheme.typography.labelSmall)
+        }
+    }
+}
+
+@Composable
+fun QrCodeDisplay(bitmap: Bitmap, onDismiss: () -> Unit) {
+    Spacer(modifier = Modifier.height(24.dp))
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        elevation = CardDefaults.cardElevation(4.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(24.dp).fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text("Scan this QR code to connect", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 16.dp))
+            Image(bitmap = bitmap.asImageBitmap(), contentDescription = "My QR Code", modifier = Modifier.size(250.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+            Button(onClick = onDismiss) {
+                Text("Hide QR")
             }
         }
     }
@@ -261,25 +207,16 @@ fun DiscoveryScreen(navController: NavController) {
 @Composable
 fun PeerItem(peer: PeerInfo, onConnectClick: (PeerInfo) -> Unit) {
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp)
-            .clickable { /* No direct click action on card, use button */ },
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
         elevation = CardDefaults.cardElevation(2.dp)
     ) {
         Row(
-            modifier = Modifier
-                .padding(16.dp)
-                .fillMaxWidth(),
+            modifier = Modifier.padding(16.dp).fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = when (peer.connectionType) {
-                    ConnectionType.BLUETOOTH -> Icons.Filled.Bluetooth
-                    ConnectionType.WIFI_DIRECT -> Icons.Filled.Wifi
-                    else -> Icons.Filled.People // Fallback for any other unexpected type
-                },
-                contentDescription = "${peer.connectionType} Icon",
+                imageVector = Icons.Filled.People, // Generic peer icon
+                contentDescription = "Peer Icon",
                 modifier = Modifier.padding(end = 12.dp).size(24.dp)
             )
             Column(modifier = Modifier.weight(1f)) {

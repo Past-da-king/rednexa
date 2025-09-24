@@ -53,9 +53,10 @@ fun ChatScreen(navController: NavController, chatId: String?) {
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val messageRepository = remember { NexaApplication.getMessageRepository() }
-    val userRepository = remember { NexaApplication.getUserRepository() }
-    val messageRouter = remember { NexaApplication.getMessageRouter() }
+    val nexaApp = context.applicationContext as NexaApplication
+    val messageRepository = remember { nexaApp.messageRepository }
+    val userRepository = remember { nexaApp.userRepository }
+    val messageRouter = remember { nexaApp.messageRouter }
 
     val chatViewModel: ChatViewModel = viewModel(factory = ChatViewModel.provideFactory(messageRepository, userRepository, messageRouter, chatId))
     val uiState by chatViewModel.uiState.collectAsState()

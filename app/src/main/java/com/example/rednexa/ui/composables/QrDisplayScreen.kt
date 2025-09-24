@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.rednexa.NexaApplication
@@ -29,8 +30,10 @@ import kotlinx.coroutines.withContext
 @Composable
 fun QrDisplayScreen(navController: NavController) {
     var qrBitmap by remember { mutableStateOf<Bitmap?>(null) }
-    val userRepository = remember { NexaApplication.getUserRepository() } as com.example.rednexa.data.UserRepository
-    val discoveryManager = remember { NexaApplication.getDiscoveryManager() } as com.example.rednexa.discovery.DiscoveryManager
+    val context = LocalContext.current
+    val nexaApp = context.applicationContext as NexaApplication
+    val userRepository = remember { nexaApp.userRepository }
+    val discoveryManager = remember { nexaApp.discoveryManager }
     var currentUser by remember { mutableStateOf<User?>(null) }
 
     LaunchedEffect(Unit) {

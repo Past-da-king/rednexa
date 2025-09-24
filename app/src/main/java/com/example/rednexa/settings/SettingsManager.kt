@@ -21,13 +21,7 @@ class SettingsManager(private val context: Context) {
         get() = prefs.getString("profile_picture", null)
         set(value) = prefs.edit().putString("profile_picture", value).apply()
 
-    var enableBluetooth: Boolean
-        get() = prefs.getBoolean("enable_bluetooth", true)
-        set(value) = prefs.edit().putBoolean("enable_bluetooth", value).apply()
 
-    var enableWiFiDirect: Boolean
-        get() = prefs.getBoolean("enable_wifi_direct", true)
-        set(value) = prefs.edit().putBoolean("enable_wifi_direct", value).apply()
 
     var maxHops: Int
         get() = prefs.getInt("max_hops", 10)

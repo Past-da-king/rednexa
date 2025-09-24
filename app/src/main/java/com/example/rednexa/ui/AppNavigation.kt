@@ -1,31 +1,19 @@
 package com.example.rednexa.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.rednexa.ui.composables.ChatScreen
-import com.example.rednexa.ui.composables.CreateUserScreen
-import com.example.rednexa.ui.composables.DiscoveryScreen
-import com.example.rednexa.ui.composables.HomeScreen
-import com.example.rednexa.ui.composables.QrDisplayScreen
-import com.example.rednexa.ui.composables.QrScanScreen
-import com.example.rednexa.ui.composables.SettingsScreen
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import com.example.rednexa.NexaApplication
-import com.example.rednexa.data.UserRepository
-import com.example.rednexa.ui.composables.FullScreenImageViewer
-import com.example.rednexa.ui.composables.VideoPlayerScreen
-import androidx.navigation.NavType
 import androidx.navigation.navArgument
-
-import com.example.rednexa.ui.composables.CreateChannelScreen
-
-import com.example.rednexa.ui.composables.ChannelDetailsScreen
+import com.example.rednexa.NexaApplication
+import com.example.rednexa.ui.composables.*
 
 sealed class Screen(val route: String) {
     object Home : Screen("home")
@@ -55,7 +43,8 @@ fun AppNavigation() {
     val navController = rememberNavController()
     var startDestination by remember { mutableStateOf(Screen.Loading.route) } // Initial loading state
 
-    val userRepository = remember { NexaApplication.getUserRepository() }
+    val context = LocalContext.current
+    val userRepository = remember { (context.applicationContext as NexaApplication).userRepository }
 
     LaunchedEffect(Unit) {
         val currentUser = userRepository.getUser()
@@ -68,8 +57,6 @@ fun AppNavigation() {
 
     if (startDestination == Screen.Loading.route) {
         // Show a loading indicator or splash screen while determining the start destination
-        // For now, we'll just show an empty screen or a simple text
-        // You might want to replace this with a proper splash screen composable
         return
     }
 

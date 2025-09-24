@@ -3,7 +3,8 @@ package com.example.rednexa.channel
 import android.content.Context
 import android.util.Log
 import com.example.rednexa.crypto.CryptoManager
-import com.example.rednexa.data.ChannelRepository
+import com.example.rednexa.data.toChannel
+import com.example.rednexa.discovery.DiscoveryManager
 import com.example.rednexa.messaging.MessageRouter
 import com.example.rednexa.network.ConnectionManager
 import com.example.rednexa.network.NetworkMessage
@@ -11,7 +12,6 @@ import com.example.rednexa.network.NetworkPacket
 import com.example.rednexa.storage.ChannelDao
 import com.example.rednexa.storage.ContactDao
 import com.example.rednexa.storage.UserDao
-import com.example.rednexa.data.toChannel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
@@ -29,11 +29,11 @@ class ChannelManager(
     private val scope: CoroutineScope
 ) {
 
-    lateinit var messageRouter: MessageRouter
+    lateinit var discoveryManager: DiscoveryManager
         private set
 
-    fun initMessageRouter(router: MessageRouter) {
-        messageRouter = router
+    fun initDiscoveryManager(manager: DiscoveryManager) {
+        discoveryManager = manager
     }
 
     suspend fun createChannel(
@@ -58,7 +58,6 @@ class ChannelManager(
         channelDao.insertChannel(newChannel)
         Log.d("ChannelManager", "Channel created: ${newChannel.name}")
 
-        // Announce the new channel to the network
         if (isPublic) {
             broadcastChannelAnnouncement(newChannel.id, newChannel.name, newChannel.description, newChannel.createdBy, newChannel.isPublic)
         }
@@ -74,117 +73,74 @@ class ChannelManager(
         isPublic: Boolean
     ) {
         val currentUser = userDao.getUser() ?: return
-        val announcement = NetworkMessage.ChannelAnnouncement(
-            channelId = channelId,
-            channelName = channelName,
-            description = description,
-            adminId = adminId,
-            isPublic = isPublic
-        )
-        val networkPacket = NetworkPacket(
-            type = NetworkMessage.ChannelAnnouncement::class.simpleName!!,
-            payload = Json.encodeToString(announcement),
-            senderId = currentUser.id,
-            timestamp = System.currentTimeMillis()
-        )
+        val announcement = NetworkMessage.ChannelAnnouncement(channelId, channelName, description, adminId, isPublic)
+        val networkPacket = NetworkPacket(NetworkMessage.ChannelAnnouncement::class.simpleName!!, Json.encodeToString(announcement), currentUser.id, System.currentTimeMillis())
         connectionManager.broadcastToAllPeers(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8))
         Log.d("ChannelManager", "Broadcasted ChannelAnnouncement for channel: $channelName")
     }
 
     suspend fun handleChannelAnnouncement(announcement: NetworkMessage.ChannelAnnouncement, fromPeerId: String) {
         val existingChannel = channelDao.getChannelById(announcement.channelId)
-        if (existingChannel == null) {
-            // Only add public channels or if we are explicitly invited (not yet implemented)
-            if (announcement.isPublic) {
-                val newChannel = com.example.rednexa.storage.ChannelEntity(
-                    id = announcement.channelId,
-                    name = announcement.channelName,
-                    description = announcement.description,
-                    createdBy = announcement.adminId,
-                    members = Json.encodeToString(listOf(announcement.adminId)), // Initial member is just the admin
-                    createdAt = System.currentTimeMillis(),
-                    isPublic = announcement.isPublic
-                )
-                channelDao.insertChannel(newChannel)
-                Log.d("ChannelManager", "Discovered and added new public channel: ${newChannel.name}")
-            }
-        } else {
-            // Update existing channel info if necessary (e.g., description, public status)
-            // Members are managed separately via join requests/responses
-            channelDao.updateChannel(existingChannel.copy(
+        if (existingChannel == null && announcement.isPublic) {
+            val newChannel = com.example.rednexa.storage.ChannelEntity(
+                id = announcement.channelId,
                 name = announcement.channelName,
                 description = announcement.description,
+                createdBy = announcement.adminId,
+                members = Json.encodeToString(listOf(announcement.adminId)),
+                createdAt = System.currentTimeMillis(),
                 isPublic = announcement.isPublic
-            ))
+            )
+            channelDao.insertChannel(newChannel)
+            Log.d("ChannelManager", "Discovered and added new public channel: ${newChannel.name}")
+        } else if (existingChannel != null) {
+            channelDao.updateChannel(existingChannel.copy(name = announcement.channelName, description = announcement.description, isPublic = announcement.isPublic))
             Log.d("ChannelManager", "Updated existing channel: ${existingChannel.name}")
         }
     }
 
     suspend fun sendJoinRequest(channelId: String, targetUserId: String) {
         val currentUser = userDao.getUser() ?: return
-        val request = NetworkMessage.JoinRequest(
-            channelId = channelId,
-            userId = currentUser.id,
-            timestamp = System.currentTimeMillis(),
-            publicKey = currentUser.publicKey,
-            signingPublicKey = currentUser.signingPublicKey
-        )
-        val networkPacket = NetworkPacket(
-            type = NetworkMessage.JoinRequest::class.simpleName!!,
-            payload = Json.encodeToString(request),
-            senderId = currentUser.id,
-            timestamp = System.currentTimeMillis()
-        )
-        // Send directly to the target user
-        connectionManager.sendToPeer(targetUserId, Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8))
+        val endpointId = discoveryManager.getEndpointIdForUser(targetUserId)
+        if (endpointId == null) {
+            Log.e("ChannelManager", "Cannot send join request, user $targetUserId not found nearby.")
+            return
+        }
+        val request = NetworkMessage.JoinRequest(channelId, currentUser.id, System.currentTimeMillis(), currentUser.publicKey, currentUser.signingPublicKey)
+        val networkPacket = NetworkPacket(NetworkMessage.JoinRequest::class.simpleName!!, Json.encodeToString(request), currentUser.id, System.currentTimeMillis())
+        connectionManager.sendToPeer(endpointId, Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8))
         Log.d("ChannelManager", "Sent JoinRequest to $targetUserId for channel $channelId")
     }
 
-    suspend fun handleJoinRequest(request: NetworkMessage.JoinRequest) {
+    suspend fun handleJoinRequest(request: NetworkMessage.JoinRequest, fromEndpointId: String) {
         val currentUser = userDao.getUser() ?: return
         val channel = channelDao.getChannelById(request.channelId)
 
         if (channel != null && channel.createdBy == currentUser.id) {
-            // This user is the admin of the channel, they can approve/deny
-            // For now, auto-approve for simplicity
             addMemberToChannel(request.channelId, request.userId)
-            sendJoinResponse(request.channelId, request.userId, true)
+            sendJoinResponse(request.channelId, request.userId, true, fromEndpointId)
             Log.d("ChannelManager", "Auto-approved join request for ${request.userId} to channel ${request.channelId}")
         } else {
             Log.d("ChannelManager", "Received join request for channel ${request.channelId} but not admin or channel not found.")
-            // Optionally send a denial response
-            sendJoinResponse(request.channelId, request.userId, false)
+            sendJoinResponse(request.channelId, request.userId, false, fromEndpointId)
         }
     }
 
-    suspend fun sendJoinResponse(channelId: String, targetUserId: String, approved: Boolean) {
+    private suspend fun sendJoinResponse(channelId: String, targetUserId: String, approved: Boolean, targetEndpointId: String) {
         val currentUser = userDao.getUser() ?: return
-        val response = NetworkMessage.JoinResponse(
-            channelId = channelId,
-            userId = targetUserId,
-            approved = approved,
-            timestamp = System.currentTimeMillis()
-        )
-        val networkPacket = NetworkPacket(
-            type = NetworkMessage.JoinResponse::class.simpleName!!,
-            payload = Json.encodeToString(response),
-            senderId = currentUser.id,
-            timestamp = System.currentTimeMillis()
-        )
-        connectionManager.sendToPeer(targetUserId, Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8))
+        val response = NetworkMessage.JoinResponse(channelId, targetUserId, approved, System.currentTimeMillis())
+        val networkPacket = NetworkPacket(NetworkMessage.JoinResponse::class.simpleName!!, Json.encodeToString(response), currentUser.id, System.currentTimeMillis())
+        connectionManager.sendToPeer(targetEndpointId, Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8))
         Log.d("ChannelManager", "Sent JoinResponse to $targetUserId for channel $channelId (approved: $approved)")
     }
 
     suspend fun handleJoinResponse(response: NetworkMessage.JoinResponse) {
         val currentUser = userDao.getUser() ?: return
-        if (response.userId == currentUser.id) {
-            if (response.approved) {
-                // Add current user to the channel members list
-                addMemberToChannel(response.channelId, currentUser.id)
-                Log.d("ChannelManager", "Join request for channel ${response.channelId} approved.")
-            } else {
-                Log.d("ChannelManager", "Join request for channel ${response.channelId} denied.")
-            }
+        if (response.userId == currentUser.id && response.approved) {
+            addMemberToChannel(response.channelId, currentUser.id)
+            Log.d("ChannelManager", "Join request for channel ${response.channelId} approved.")
+        } else {
+            Log.d("ChannelManager", "Join request for channel ${response.channelId} denied.")
         }
     }
 

@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.rednexa.discovery.DiscoveryManager
 import com.example.rednexa.discovery.PeerInfo
-import com.example.rednexa.network.ConnectionType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -50,9 +49,9 @@ class DiscoveryViewModel(private val discoveryManager: DiscoveryManager) : ViewM
         }
     }
 
-    fun connectToPeer(deviceAddress: String, connectionType: ConnectionType) {
+    fun connectToPeer(peer: PeerInfo) {
         viewModelScope.launch {
-            discoveryManager.connectionManager.connectToPeer(deviceAddress, connectionType)
+            discoveryManager.connectionManager.connectToPeer(peer.endpointId, peer.username)
         }
     }
 

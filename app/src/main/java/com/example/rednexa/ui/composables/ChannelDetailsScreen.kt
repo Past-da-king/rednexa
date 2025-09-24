@@ -40,7 +40,8 @@ fun ChannelDetailsScreen(navController: NavController, channelId: String?) {
     requireNotNull(channelId) { "channelId is required" }
 
     val context = LocalContext.current
-    val channelDetailsViewModel: ChannelDetailsViewModel = viewModel(factory = ChannelDetailsViewModel.provideFactory(NexaApplication.getChannelRepository(), NexaApplication.getChannelManager(), channelId))
+    val nexaApp = context.applicationContext as NexaApplication
+    val channelDetailsViewModel: ChannelDetailsViewModel = viewModel(factory = ChannelDetailsViewModel.provideFactory(nexaApp.channelRepository, nexaApp.channelManager, channelId))
     val uiState by channelDetailsViewModel.uiState.collectAsState()
 
     Scaffold(

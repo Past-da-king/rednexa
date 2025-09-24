@@ -39,7 +39,7 @@ import androidx.camera.core.Preview as CameraPreview
 fun QrScanScreen(navController: NavController) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    val discoveryManager = remember { NexaApplication.getDiscoveryManager() }
+    val discoveryManager = remember { (context.applicationContext as NexaApplication).discoveryManager }
     val scope = rememberCoroutineScope()
 
     val cameraProviderFuture = remember { ProcessCameraProvider.getInstance(context) }

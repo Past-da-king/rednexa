@@ -4,7 +4,6 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
-import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Handler
@@ -12,8 +11,8 @@ import android.os.IBinder
 import android.os.Looper
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import com.example.rednexa.R
 import com.example.rednexa.NexaApplication
+import com.example.rednexa.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -26,10 +25,12 @@ class NexaBackgroundService : Service() {
     private val serviceJob = SupervisorJob()
     private val serviceScope = CoroutineScope(Dispatchers.IO + serviceJob)
 
-    private val connectionManager = NexaApplication.getConnectionManager()
-    private val messageRouter = NexaApplication.getMessageRouter()
-    private val cryptoManager = NexaApplication.getCryptoManager()
-    private val memoryManager = NexaApplication.getMemoryManager()
+    private val nexaApp by lazy { application as NexaApplication }
+    private val connectionManager by lazy { nexaApp.connectionManager }
+    private val messageRouter by lazy { nexaApp.messageRouter }
+    private val cryptoManager by lazy { nexaApp.cryptoManager }
+    private val memoryManager by lazy { nexaApp.memoryManager }
+    private val userRepository by lazy { nexaApp.userRepository }
 
     private val serviceHandler = Handler(Looper.getMainLooper())
     private var isRunning = false
@@ -61,8 +62,13 @@ class NexaBackgroundService : Service() {
             Log.d("NexaBackgroundService", "Starting background operations...")
             cryptoManager.ensureKeysExist()
 
-            connectionManager.startAdvertising()
-            connectionManager.startScanning()
+            val currentUser = userRepository.getUser()
+            if (currentUser != null) {
+                connectionManager.startAdvertising(currentUser.username)
+                connectionManager.startDiscovery()
+            } else {
+                Log.e("NexaBackgroundService", "Cannot start networking, user not found.")
+            }
 
             startPeriodicTasks()
         }
@@ -72,7 +78,7 @@ class NexaBackgroundService : Service() {
         val messageCheckTask = object : Runnable {
             override fun run() {
                 if (isRunning) {
-                    serviceScope.launch { NexaApplication.getMessageRouter().retryPendingMessages() }
+                    serviceScope.launch { messageRouter.retryPendingMessages() }
                     serviceHandler.postDelayed(this, 30000)
                 }
             }
@@ -115,7 +121,8 @@ class NexaBackgroundService : Service() {
         Log.d("NexaBackgroundService", "Service onDestroy")
         isRunning = false
         connectionManager.stopAdvertising()
-        connectionManager.stopScanning()
+        connectionManager.stopDiscovery()
+        connectionManager.disconnectFromAll()
         serviceJob.cancel() // Cancel all coroutines launched by serviceScope
         super.onDestroy()
     }

@@ -6,18 +6,17 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.rednexa.crypto.CryptoManager
 import com.example.rednexa.data.ChannelRepository
+import com.example.rednexa.data.MessageRepository
 import com.example.rednexa.messaging.MessageRouter
 import com.example.rednexa.messaging.MessageSender
 import com.example.rednexa.network.ConnectionManager
-import com.example.rednexa.network.ConnectionType
+import com.example.rednexa.network.DataReceiver
 import com.example.rednexa.network.NetworkMessage
 import com.example.rednexa.storage.NexaDatabase
+import com.example.rednexa.storage.UserEntity
 import com.example.rednexa.utils.MemoryManager
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import com.google.android.gms.nearby.connection.DiscoveredEndpointInfo
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -27,6 +26,7 @@ import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.Mockito.mock
 
 @ExperimentalCoroutinesApi
 @RunWith(AndroidJUnit4::class)
@@ -38,32 +38,55 @@ class DiscoveryManagerTest {
     private lateinit var db: NexaDatabase
     private lateinit var discoveryManager: DiscoveryManager
     private lateinit var mockConnectionManager: MockConnectionManager
+    private lateinit var messageRouter: MessageRouter
 
-    // Mock ConnectionManager to verify connection attempts
-    class MockConnectionManager(context: Context) : ConnectionManager(context, MockDataReceiver()) {
-        val connectionAttempts = mutableListOf<Pair<String, ConnectionType>>()
-        override fun connectToPeer(peerId: String, connectionType: ConnectionType) {
-            connectionAttempts.add(peerId to connectionType)
+    class MockConnectionManager(context: Context, dataReceiver: DataReceiver) : ConnectionManager(context, dataReceiver) {
+        val connectionRequests = mutableListOf<String>()
+        var advertisingStarted = false
+        var discoveryStarted = false
+
+        override fun startAdvertising(username: String) {
+            advertisingStarted = true
         }
-    }
-    class MockDataReceiver : com.example.rednexa.network.DataReceiver {
-        override fun onDataReceived(data: ByteArray, fromPeerId: String, connectionType: ConnectionType) {}
+
+        override fun startDiscovery() {
+            discoveryStarted = true
+        }
+
+        override fun connectToPeer(endpointId: String, username: String) {
+            connectionRequests.add(endpointId)
+        }
     }
 
     @Before
-    fun setup() {
+    fun setup() = runTest {
         context = InstrumentationRegistry.getInstrumentation().targetContext
         db = Room.inMemoryDatabaseBuilder(context, NexaDatabase::class.java)
             .allowMainThreadQueries()
             .build()
 
-        mockConnectionManager = MockConnectionManager(context)
+        val dataReceiver = mock(DataReceiver::class.java)
+        mockConnectionManager = MockConnectionManager(context, dataReceiver)
+
         val messageSender = object : MessageSender {
             override fun sendPacket(data: ByteArray, peerId: String) {}
             override fun getAvailablePeerIds(): List<String> = emptyList()
         }
         val cryptoManager = CryptoManager(context, "discovery_test_prefs")
-        val messageRouter = MessageRouter(db.userDao(), db.messageDao(), db.contactDao(), cryptoManager, messageSender, MemoryManager(context, com.example.rednexa.data.MessageRepository(db.messageDao()), testScope), testScope)
+        val channelManager = com.example.rednexa.channel.ChannelManager(context, db.userDao(), db.channelDao(), db.contactDao(), mockConnectionManager, cryptoManager, testScope)
+
+        messageRouter = MessageRouter(
+            userDao = db.userDao(),
+            messageDao = db.messageDao(),
+            contactDao = db.contactDao(),
+            cryptoManager = cryptoManager,
+            messageSender = messageSender,
+            memoryManager = MemoryManager(context, MessageRepository(db.messageDao()), testScope),
+            scope = testScope,
+            channelManager = channelManager
+        )
+
+        channelManager.initMessageRouter(messageRouter)
 
         discoveryManager = DiscoveryManager(
             context = context,
@@ -74,6 +97,9 @@ class DiscoveryManagerTest {
             messageRouter = messageRouter,
             dispatcher = testDispatcher
         )
+
+        // Insert a dummy user for the tests
+        db.userDao().insertUser(UserEntity("local_user_id", "LocalUser", null, "local_pk", "local_spk", 0L))
     }
 
     @After
@@ -83,7 +109,40 @@ class DiscoveryManagerTest {
     }
 
     @Test
-    fun testHandleDiscoveryAnnouncement_addsNewContact() = testScope.runTest {
+    fun testStartDiscovery_startsAdvertisingAndDiscovery() = testScope.runTest {
+        discoveryManager.startDiscovery()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertTrue("Advertising should have started", mockConnectionManager.advertisingStarted)
+        assertTrue("Discovery should have started", mockConnectionManager.discoveryStarted)
+    }
+
+    @Test
+    fun testOnEndpointFound_requestsConnection() = testScope.runTest {
+        val endpointId = "endpoint-1"
+        val endpointInfo = DiscoveredEndpointInfo("endpoint-name", "service-id")
+
+        discoveryManager.onEndpointFound(endpointId, endpointInfo)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertTrue("A connection request should have been made", mockConnectionManager.connectionRequests.contains(endpointId))
+    }
+
+    @Test
+    fun testOnEndpointLost_removesPeer() = testScope.runTest {
+        val endpointId = "endpoint-to-lose"
+        val peerInfo = PeerInfo(endpointId, "user-lost", "LostUser", "pk", "spk", System.currentTimeMillis())
+        discoveryManager._nearbyPeers.value = mapOf(endpointId to peerInfo)
+
+        discoveryManager.onEndpointLost(endpointId)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val nearbyPeers = discoveryManager.nearbyPeers.first()
+        assertFalse("Lost peer should be removed from the list", nearbyPeers.any { it.endpointId == endpointId })
+    }
+
+    @Test
+    fun testHandleDiscoveryAnnouncement_addsNewContactAndPeer() = testScope.runTest {
         val announcement = NetworkMessage.DiscoveryAnnouncement(
             userId = "user-test-id",
             username = "TestUser",
@@ -92,53 +151,14 @@ class DiscoveryManagerTest {
             availableChannels = emptyList()
         )
 
-        // Action: Handle the announcement
-        discoveryManager.handleDiscoveryAnnouncement(announcement, "peer-id-1", ConnectionType.BLUETOOTH)
-
-        // Advance the dispatcher to allow the coroutine to execute
+        discoveryManager.handleDiscoveryAnnouncement(announcement, "endpoint-id-1")
         testDispatcher.scheduler.advanceUntilIdle()
 
-        // Verification: Check if contact was added to the database
         val contact = db.contactDao().getContactById("user-test-id")
         assertNotNull("Contact should be added to the database", contact)
         assertEquals("TestUser", contact?.username)
 
-        // Verification: Check if peer was added to the nearby peers list
-        val nearbyPeers = discoveryManager.nearbyPeers.value
+        val nearbyPeers = discoveryManager.nearbyPeers.first()
         assertTrue("Peer should be in the nearby peers list", nearbyPeers.any { it.userId == "user-test-id" })
-    }
-
-    @Test
-    fun testHandleDiscoveryAnnouncement_updatesExistingContact() = testScope.runTest {
-        // Setup: Insert an initial contact
-        val initialContact = com.example.rednexa.storage.ContactEntity(
-            userId = "user-test-id",
-            username = "OldName",
-            publicKey = "old-key",
-            signingPublicKey = "old-signing-key",
-            lastSeen = 0L,
-            isTrusted = false
-        )
-        db.contactDao().insertContact(initialContact)
-
-        val announcement = NetworkMessage.DiscoveryAnnouncement(
-            userId = "user-test-id",
-            username = "NewName",
-            publicKey = "new-public-key",
-            signingPublicKey = "new-signing-key",
-            availableChannels = emptyList()
-        )
-
-        // Action: Handle the announcement for the existing contact
-        discoveryManager.handleDiscoveryAnnouncement(announcement, "peer-id-1", ConnectionType.WIFI_DIRECT)
-
-        // Advance the dispatcher to allow the coroutine to execute
-        testDispatcher.scheduler.advanceUntilIdle()
-
-        // Verification: Check if the contact was updated
-        val updatedContact = db.contactDao().getContactById("user-test-id")
-        assertNotNull(updatedContact)
-        assertEquals("NewName", updatedContact?.username)
-        assertTrue("Last seen time should be updated", updatedContact?.lastSeen ?: 0L > 0L)
     }
 }

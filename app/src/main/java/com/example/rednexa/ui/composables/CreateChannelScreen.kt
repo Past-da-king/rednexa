@@ -26,7 +26,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun CreateChannelScreen(navController: NavController) {
     val context = LocalContext.current
-    val createChannelViewModel: CreateChannelViewModel = viewModel(factory = CreateChannelViewModel.provideFactory(NexaApplication.getChannelManager(), NexaApplication.getContactRepository()))
+    val nexaApp = context.applicationContext as NexaApplication
+    val createChannelViewModel: CreateChannelViewModel = viewModel(factory = CreateChannelViewModel.provideFactory(nexaApp.channelManager, nexaApp.contactRepository))
     val uiState by createChannelViewModel.uiState.collectAsState()
 
     var channelName by remember { mutableStateOf("") }

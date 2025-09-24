@@ -19,8 +19,6 @@ data class SettingsUiState(
     val currentUser: User? = null,
     val username: String = "",
     val profilePicture: String? = null,
-    val enableBluetooth: Boolean = true,
-    val enableWiFiDirect: Boolean = true,
     val maxHops: Int = 10,
     val requirePinLock: Boolean = false,
     val autoDeleteOldMessages: Boolean = true,
@@ -36,7 +34,7 @@ class SettingsViewModel(private val userRepository: UserRepository, private val 
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
 
-    private val memoryManager: MemoryManager = NexaApplication.getMemoryManager()
+    private val memoryManager: MemoryManager by lazy { NexaApplication.instance.memoryManager }
 
     init {
         loadSettings()
@@ -51,8 +49,6 @@ class SettingsViewModel(private val userRepository: UserRepository, private val 
                         currentUser = user,
                         username = user?.username ?: "",
                         profilePicture = user?.profilePicture, // This will now be the file path
-                        enableBluetooth = settingsManager.enableBluetooth,
-                        enableWiFiDirect = settingsManager.enableWiFiDirect,
                         maxHops = settingsManager.maxHops,
                         requirePinLock = settingsManager.requirePinLock,
                         autoDeleteOldMessages = settingsManager.autoDeleteOldMessages,
@@ -93,16 +89,6 @@ class SettingsViewModel(private val userRepository: UserRepository, private val 
             }
             settingsManager.profilePicture = filePath // Update in settings manager as well
         }
-    }
-
-    fun updateEnableBluetooth(enabled: Boolean) {
-        _uiState.value = _uiState.value.copy(enableBluetooth = enabled)
-        settingsManager.enableBluetooth = enabled
-    }
-
-    fun updateEnableWiFiDirect(enabled: Boolean) {
-        _uiState.value = _uiState.value.copy(enableWiFiDirect = enabled)
-        settingsManager.enableWiFiDirect = enabled
     }
 
     fun updateMaxHops(hops: Int) {

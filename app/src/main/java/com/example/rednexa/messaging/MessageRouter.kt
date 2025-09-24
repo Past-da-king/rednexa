@@ -20,12 +20,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.io.File
 import java.nio.charset.StandardCharsets
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
-
-import com.example.rednexa.network.DataReceiver
 
 interface MessageSender {
     fun sendPacket(data: ByteArray, peerId: String)
@@ -37,11 +36,11 @@ class MessageRouter(
     private val messageDao: MessageDao,
     private val contactDao: ContactDao,
     private val cryptoManager: CryptoManager,
-    private val messageSender: MessageSender, // Changed from ConnectionManager
+    private val messageSender: MessageSender,
     private val memoryManager: com.example.rednexa.utils.MemoryManager,
     private val scope: CoroutineScope,
     private val channelManager: com.example.rednexa.channel.ChannelManager
-) : DataReceiver { // Implement DataReceiver
+) {
 
     private val seenMessages = ConcurrentHashMap<String, Long>() // messageId to timestamp
     private val MESSAGE_SEEN_DURATION_MS = TimeUnit.MINUTES.toMillis(30)
@@ -49,7 +48,6 @@ class MessageRouter(
 
     init {
         scope.launch {
-            // Periodically clean up seenMessages map
             while (true) {
                 kotlinx.coroutines.delay(TimeUnit.MINUTES.toMillis(5))
                 cleanupSeenMessages()
@@ -70,17 +68,9 @@ class MessageRouter(
         return userDao.getUser()?.id
     }
 
-    override fun onDataReceived(data: ByteArray, fromPeerId: String, connectionType: com.example.rednexa.network.ConnectionType) {
-        scope.launch {
-            val networkPacket = Json.decodeFromString<NetworkPacket>(String(data))
-            receiveMessage(networkPacket, fromPeerId)
-        }
-    }
-
     suspend fun receiveMessage(networkPacket: NetworkPacket, fromPeerId: String) {
         val currentUser = userDao.getUser() ?: return // Cannot process without a user
 
-        // Prevent message loops and re-processing
         if (seenMessages.containsKey(networkPacket.type + networkPacket.senderId + networkPacket.timestamp)) {
             Log.d("MessageRouter", "Duplicate packet received, ignoring.")
             return
@@ -97,14 +87,13 @@ class MessageRouter(
                     val receipt = Json.decodeFromString<NetworkMessage.DeliveryReceipt>(networkPacket.payload)
                     handleDeliveryReceipt(receipt, currentUser.id)
                 }
-
                 NetworkMessage.ChannelAnnouncement::class.simpleName -> {
                     val channelAnnouncement = Json.decodeFromString<NetworkMessage.ChannelAnnouncement>(networkPacket.payload)
                     channelManager.handleChannelAnnouncement(channelAnnouncement, fromPeerId)
                 }
                 NetworkMessage.JoinRequest::class.simpleName -> {
                     val joinRequest = Json.decodeFromString<NetworkMessage.JoinRequest>(networkPacket.payload)
-                    channelManager.handleJoinRequest(joinRequest)
+                    channelManager.handleJoinRequest(joinRequest, fromPeerId)
                 }
                 NetworkMessage.JoinResponse::class.simpleName -> {
                     val joinResponse = Json.decodeFromString<NetworkMessage.JoinResponse>(networkPacket.payload)
@@ -116,34 +105,30 @@ class MessageRouter(
                 }
                 NetworkMessage.UserInfoResponse::class.simpleName -> {
                     val userInfoResponse = Json.decodeFromString<NetworkMessage.UserInfoResponse>(networkPacket.payload)
-                    // DiscoveryManager will handle this
                     Log.d("MessageRouter", "UserInfoResponse received, deferring to DiscoveryManager.")
                 }
-                else -> Log.w("MessageRouter", "Unknown NetworkMessage type: \${networkPacket.type}")
+                else -> Log.w("MessageRouter", "Unknown NetworkMessage type: ${networkPacket.type}")
             }
         } catch (e: Exception) {
-            Log.e("MessageRouter", "Error processing network packet: \${e.message}", e)
+            Log.e("MessageRouter", "Error processing network packet: ${e.message}", e)
         }
     }
 
     private suspend fun handleChatMessage(chatMessage: NetworkMessage.ChatMessage, currentUserId: String, fromPeerId: String) {
-        // Prevent message loops
         if (seenMessages.containsKey(chatMessage.messageId)) {
             Log.d("MessageRouter", "Duplicate chat message received, ignoring.")
             return
         }
         seenMessages[chatMessage.messageId] = System.currentTimeMillis()
 
-        // Check hop limit
         if (chatMessage.hops >= MAX_HOPS) {
             Log.w("MessageRouter", "Chat message ${chatMessage.messageId} exceeded max hops.")
             return
         }
 
-        // Verify signature
         val senderContact = contactDao.getContactById(chatMessage.senderId)
         if (senderContact == null || !cryptoManager.verifySignature(
-                chatMessage.encryptedContent, // Verify content, not full message object
+                chatMessage.encryptedContent,
                 chatMessage.signature,
                 senderContact.signingPublicKey
             )) {
@@ -151,9 +136,7 @@ class MessageRouter(
             return
         }
 
-        // Is this message for us?
         if (chatMessage.recipientId == currentUserId) {
-            // Decrypt and save locally
             val decryptedContent = cryptoManager.decryptMessage(
                 chatMessage.encryptedContent,
                 senderContact.publicKey
@@ -163,7 +146,6 @@ class MessageRouter(
                 val actualFilePath: String?
 
                 if (chatMessage.messageType != MessageType.TEXT.name) {
-                    // Assuming encryptedContent is Base64 encoded file data
                     val fileBytes = CryptoUtils.decodeBase64(decryptedContent)
                     val fileName = "${chatMessage.messageId}.${getFileExtension(chatMessage.messageType)}"
                     actualFilePath = memoryManager.saveMediaFile(fileName, fileBytes)
@@ -217,7 +199,7 @@ class MessageRouter(
             timestamp = System.currentTimeMillis()
         )
         messageSender.sendPacket(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8), currentUserId)
-        Log.d("MessageRouter", "Message \${chatMessage.messageId} forwarded.")
+        Log.d("MessageRouter", "Message ${chatMessage.messageId} forwarded.")
     }
 
     suspend fun sendMessage(messageEntity: MessageEntity) {
@@ -228,7 +210,7 @@ class MessageRouter(
         if (isChannelMessage) {
             val channelMembers = channelManager.getChannelMembers(messageEntity.recipientId)
             for (memberId in channelMembers) {
-                if (memberId == currentUser.id) continue // Don't send to self
+                if (memberId == currentUser.id) continue
 
                 val memberContact = contactDao.getContactById(memberId)
                 if (memberContact == null) {
@@ -247,8 +229,7 @@ class MessageRouter(
             sendEncryptedMessageToRecipient(messageEntity, currentUser.toUser(), recipientContact.toContact())
         }
 
-        // Save to local database (mark as not delivered yet)
-        messageDao.insertMessage(messageEntity.copy(isDelivered = false, signature = "")) // Signature will be added by sendEncryptedMessageToRecipient
+        messageDao.insertMessage(messageEntity.copy(isDelivered = false, signature = ""))
         Log.d("MessageRouter", "Message ${messageEntity.id} sent to network.")
     }
 
@@ -260,7 +241,7 @@ class MessageRouter(
             val file = if (originalMessage.filePath.startsWith("content://")) {
                 memoryManager.copyFileFromUri(android.net.Uri.parse(originalMessage.filePath))
             } else {
-                memoryManager.getMediaFile(originalMessage.filePath)
+                File(originalMessage.filePath)
             }
 
             if (file != null && file.exists()) {
@@ -274,10 +255,7 @@ class MessageRouter(
             contentToEncrypt = originalMessage.content
         }
 
-        // Encrypt message
         val encryptedContent = cryptoManager.encryptMessage(contentToEncrypt, recipientContact.publicKey)
-
-        // Sign message
         val signature = cryptoManager.signMessage(encryptedContent)
 
         val chatMessage = NetworkMessage.ChatMessage(
@@ -298,7 +276,7 @@ class MessageRouter(
             timestamp = System.currentTimeMillis()
         )
 
-        messageSender.sendPacket(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8), sender.id)
+        messageSender.sendPacket(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8), recipientContact.userId)
         Log.d("MessageRouter", "Message ${finalMessageEntity.id} sent to ${recipientContact.username} via network.")
     }
 
@@ -316,16 +294,15 @@ class MessageRouter(
             timestamp = System.currentTimeMillis()
         )
         messageSender.sendPacket(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8), currentUser.id)
-        Log.d("MessageRouter", "Delivery receipt for \$messageId sent to \$originalSenderId.")
+        Log.d("MessageRouter", "Delivery receipt for $messageId sent to $originalSenderId.")
     }
 
     private suspend fun handleDeliveryReceipt(receipt: NetworkMessage.DeliveryReceipt, currentUserId: String) {
         Log.d("MessageRouter", "Handling delivery receipt for message ${receipt.messageId}. Current user: $currentUserId, Receipt recipient: ${receipt.recipientId}")
         if (receipt.recipientId == currentUserId) {
             messageDao.markMessageDelivered(receipt.messageId)
-            Log.d("MessageRouter", "Message \${receipt.messageId} marked as delivered for user $currentUserId.")
+            Log.d("MessageRouter", "Message ${receipt.messageId} marked as delivered for user $currentUserId.")
         } else {
-            // Forward the delivery receipt if it's not for us
             Log.d("MessageRouter", "Forwarding delivery receipt for message ${receipt.messageId} from $currentUserId to ${receipt.recipientId}")
             val currentUser = userDao.getUser() ?: run {
                 Log.e("MessageRouter", "Cannot forward receipt, current user is null.")
@@ -334,11 +311,11 @@ class MessageRouter(
             val networkPacket = NetworkPacket(
                 type = NetworkMessage.DeliveryReceipt::class.simpleName!!,
                 payload = Json.encodeToString(receipt),
-                senderId = currentUser.id, // Our ID as the forwarder
+                senderId = currentUser.id,
                 timestamp = System.currentTimeMillis()
             )
             messageSender.sendPacket(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8), currentUser.id)
-            Log.d("MessageRouter", "Delivery receipt for \${receipt.messageId} forwarded to network by $currentUserId.")
+            Log.d("MessageRouter", "Delivery receipt for ${receipt.messageId} forwarded to network by $currentUserId.")
         }
     }
 
@@ -357,9 +334,8 @@ class MessageRouter(
                 senderId = currentUserId,
                 timestamp = System.currentTimeMillis()
             )
-            // Send directly back to the peer who requested it
             messageSender.sendPacket(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8), fromPeerId)
-            Log.d("MessageRouter", "Sent UserInfoResponse to \$fromPeerId.")
+            Log.d("MessageRouter", "Sent UserInfoResponse to $fromPeerId.")
         }
     }
 
@@ -367,8 +343,6 @@ class MessageRouter(
         val pendingMessages = messageDao.getAllPendingMessages()
         Log.d("MessageRouter", "Retrying ${pendingMessages.size} pending messages.")
         pendingMessages.forEach { messageEntity ->
-            // Re-send the message. The sendMessage function will handle re-encryption and re-signing.
-            // It will also update the message in the database if successful.
             sendMessage(messageEntity)
         }
     }
