@@ -227,10 +227,18 @@ class MessageRouter(
             return
         }
 
+        var finalMessageEntity = messageEntity
         val contentToEncrypt: String
+
         if (messageEntity.filePath != null) {
-            val file = memoryManager.getMediaFile(messageEntity.filePath)
+            val file = if (messageEntity.filePath.startsWith("content://")) {
+                memoryManager.copyFileFromUri(android.net.Uri.parse(messageEntity.filePath))
+            } else {
+                memoryManager.getMediaFile(messageEntity.filePath)
+            }
+
             if (file != null && file.exists()) {
+                finalMessageEntity = messageEntity.copy(filePath = file.absolutePath)
                 contentToEncrypt = CryptoUtils.encodeBase64(file.readBytes())
             } else {
                 Log.e("MessageRouter", "File not found for multimedia message: ${messageEntity.filePath}")
@@ -247,12 +255,12 @@ class MessageRouter(
         val signature = cryptoManager.signMessage(encryptedContent)
 
         val chatMessage = NetworkMessage.ChatMessage(
-            messageId = messageEntity.id,
+            messageId = finalMessageEntity.id,
             senderId = currentUser.id,
-            recipientId = messageEntity.recipientId,
+            recipientId = finalMessageEntity.recipientId,
             encryptedContent = encryptedContent,
-            messageType = messageEntity.type,
-            timestamp = messageEntity.timestamp,
+            messageType = finalMessageEntity.type,
+            timestamp = finalMessageEntity.timestamp,
             hops = 0,
             signature = signature
         )
@@ -265,11 +273,11 @@ class MessageRouter(
         )
 
         // Save to local database (mark as not delivered yet)
-        messageDao.insertMessage(messageEntity.copy(isDelivered = false, signature = signature))
+        messageDao.insertMessage(finalMessageEntity.copy(isDelivered = false, signature = signature))
 
         // Try to send via network
         messageSender.sendPacket(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8), currentUser.id)
-        Log.d("MessageRouter", "Message ${messageEntity.id} sent to network.")
+        Log.d("MessageRouter", "Message ${finalMessageEntity.id} sent to network.")
     }
 
     suspend fun retryPendingMessages() {

@@ -71,6 +71,8 @@ class DiscoveryManager(
     }
     private val wifiP2pManager: WifiP2pManager? = context.getSystemService(Context.WIFI_P2P_SERVICE) as WifiP2pManager
     private val wifiP2pChannel: WifiP2pManager.Channel? = wifiP2pManager?.initialize(context, context.mainLooper, null)
+    private var bluetoothDiscoveryJob: Job? = null
+    private var isWifiDirectDiscoveryRunning = false
 
     private val dnsSdServiceResponseListener = WifiP2pManager.DnsSdServiceResponseListener {
             instanceName, registrationType, srcDevice ->
@@ -199,8 +201,7 @@ class DiscoveryManager(
                     }
                 }
                 BluetoothAdapter.ACTION_DISCOVERY_FINISHED -> {
-                    Log.d("DiscoveryManager", "Bluetooth discovery finished. Restarting...")
-                    startBluetoothDiscovery()
+                    Log.d("DiscoveryManager", "Bluetooth discovery cycle finished.")
                 }
             }
         }
@@ -213,7 +214,7 @@ class DiscoveryManager(
     }
 
     fun startDiscovery() {
-        startBluetoothDiscovery()
+        startContinuousBluetoothDiscovery()
         startWifiDirectDiscovery()
         startPeriodicAnnouncement()
     }
@@ -222,6 +223,21 @@ class DiscoveryManager(
         stopBluetoothDiscovery()
         stopWifiDirectDiscovery()
         discoveryJob?.cancel()
+    }
+
+    private fun startContinuousBluetoothDiscovery() {
+        bluetoothDiscoveryJob?.cancel()
+        bluetoothDiscoveryJob = scope.launch {
+            val scanDurationMillis = 60_000L
+            val startTime = System.currentTimeMillis()
+            Log.d("DiscoveryManager", "Starting 1-minute Bluetooth scan session.")
+
+            while (System.currentTimeMillis() - startTime < scanDurationMillis) {
+                startBluetoothDiscovery()
+                delay(15_000) // Wait for cycle to complete + a buffer
+            }
+            Log.d("DiscoveryManager", "1-minute Bluetooth scan session finished.")
+        }
     }
 
     private fun startBluetoothDiscovery() {
@@ -236,7 +252,7 @@ class DiscoveryManager(
                     adapter.cancelDiscovery()
                 }
                 adapter.startDiscovery()
-                Log.d("DiscoveryManager", "Bluetooth scanning started.")
+                Log.d("DiscoveryManager", "Bluetooth discovery cycle started.")
             } catch (e: SecurityException) {
                 Log.e("DiscoveryManager", "Insufficient permissions to start Bluetooth discovery", e)
             }
@@ -244,6 +260,7 @@ class DiscoveryManager(
     }
 
     private fun stopBluetoothDiscovery() {
+        bluetoothDiscoveryJob?.cancel()
         try {
             bluetoothAdapter?.cancelDiscovery()
             Log.d("DiscoveryManager", "Bluetooth scanning stopped.")
@@ -253,23 +270,27 @@ class DiscoveryManager(
     }
 
     private fun startWifiDirectDiscovery() {
+        if (isWifiDirectDiscoveryRunning) {
+            Log.d("DiscoveryManager", "Wi-Fi Direct discovery is already running.")
+            return
+        }
+
         wifiP2pManager?.let { manager ->
             wifiP2pChannel?.let { channel ->
                 if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
                     ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
 
-                    // Clear any previous service requests
+                    isWifiDirectDiscoveryRunning = true
                     manager.clearServiceRequests(channel, object : WifiP2pManager.ActionListener {
                         override fun onSuccess() {
                             Log.d("DiscoveryManager", "Cleared Wi-Fi Direct service requests.")
-                            // Add a service discovery request
                             val serviceRequest = WifiP2pDnsSdServiceRequest.newInstance()
                             manager.addServiceRequest(channel, serviceRequest, object : WifiP2pManager.ActionListener {
                                 override fun onSuccess() {
                                     Log.d("DiscoveryManager", "Added Wi-Fi Direct service request.")
-                                    // Start service discovery
                                     if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
                                         Log.w("DiscoveryManager", "ACCESS_FINE_LOCATION permission not granted, cannot start service discovery.")
+                                        isWifiDirectDiscoveryRunning = false
                                         return
                                     }
                                     manager.discoverServices(channel, object : WifiP2pManager.ActionListener {
@@ -279,18 +300,21 @@ class DiscoveryManager(
 
                                         override fun onFailure(reasonCode: Int) {
                                             Log.e("DiscoveryManager", "Wi-Fi Direct service discovery failed: $reasonCode")
+                                            isWifiDirectDiscoveryRunning = false
                                         }
                                     })
                                 }
 
                                 override fun onFailure(reasonCode: Int) {
                                     Log.e("DiscoveryManager", "Failed to add Wi-Fi Direct service request: $reasonCode")
+                                    isWifiDirectDiscoveryRunning = false
                                 }
                             })
                         }
 
                         override fun onFailure(reasonCode: Int) {
                             Log.e("DiscoveryManager", "Failed to clear Wi-Fi Direct service requests: $reasonCode")
+                            isWifiDirectDiscoveryRunning = false
                         }
                     })
                 } else {
@@ -301,6 +325,7 @@ class DiscoveryManager(
     }
 
     private fun stopWifiDirectDiscovery() {
+        isWifiDirectDiscoveryRunning = false
         wifiP2pManager?.let { manager ->
             wifiP2pChannel?.let { channel ->
                 manager.stopPeerDiscovery(channel, object : WifiP2pManager.ActionListener {
@@ -351,10 +376,11 @@ class DiscoveryManager(
                         senderId = currentUser.id,
                         timestamp = System.currentTimeMillis()
                     )
+                    Log.d("DiscoveryManager", "Broadcasting announcement: ${Json.encodeToString(networkPacket)}")
                     connectionManager.broadcastToAllPeers(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8))
                     Log.d("DiscoveryManager", "Sent periodic DiscoveryAnnouncement.")
                 }
-                delay(TimeUnit.SECONDS.toMillis(30)) // Announce every 30 seconds
+                delay(TimeUnit.SECONDS.toMillis(13)) // Announce every 13 seconds
             }
         }
     }

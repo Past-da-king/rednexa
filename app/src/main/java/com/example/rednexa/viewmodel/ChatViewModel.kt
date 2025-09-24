@@ -1,5 +1,6 @@
 package com.example.rednexa.viewmodel
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -7,12 +8,14 @@ import com.example.rednexa.data.MessageRepository
 import com.example.rednexa.data.UserRepository
 import com.example.rednexa.messaging.MessageRouter
 import com.example.rednexa.model.Message
+import com.example.rednexa.model.MessageType
 import com.example.rednexa.model.toMessageEntity
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 data class ChatUiState(
     val messages: List<Message> = emptyList(),
@@ -52,10 +55,61 @@ class ChatViewModel(private val messageRepository: MessageRepository, private va
         }
     }
 
-    fun sendMessage(message: Message) {
+    private fun sendMessage(message: Message) {
         viewModelScope.launch {
             messageRouter.sendMessage(message.toMessageEntity())
         }
+    }
+
+    fun sendTextMessage(content: String, recipientId: String) {
+        val currentUserId = _uiState.value.currentUserId ?: return
+        val message = Message(
+            id = UUID.randomUUID().toString(),
+            senderId = currentUserId,
+            recipientId = recipientId,
+            content = content,
+            type = MessageType.TEXT,
+            timestamp = System.currentTimeMillis(),
+            hops = 0,
+            isDelivered = false,
+            filePath = null,
+            signature = ""
+        )
+        sendMessage(message)
+    }
+
+    fun sendVoiceMessage(filePath: String, recipientId: String) {
+        val currentUserId = _uiState.value.currentUserId ?: return
+        val message = Message(
+            id = UUID.randomUUID().toString(),
+            senderId = currentUserId,
+            recipientId = recipientId,
+            content = "[Voice Message]",
+            type = MessageType.VOICE,
+            timestamp = System.currentTimeMillis(),
+            hops = 0,
+            isDelivered = false,
+            filePath = filePath,
+            signature = ""
+        )
+        sendMessage(message)
+    }
+
+    fun sendMediaMessage(uri: Uri, type: MessageType) {
+        val currentUserId = _uiState.value.currentUserId ?: return
+        val message = Message(
+            id = UUID.randomUUID().toString(),
+            senderId = currentUserId,
+            recipientId = chatId,
+            content = "[${type.name.lowercase().replaceFirstChar { it.uppercase() }} Message]",
+            type = type,
+            timestamp = System.currentTimeMillis(),
+            hops = 0,
+            isDelivered = false,
+            filePath = uri.toString(), // Pass URI as string
+            signature = ""
+        )
+        sendMessage(message)
     }
 
     companion object {

@@ -1,91 +1,53 @@
-:14.337 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  ViewPostIme pointer 0
-2025-09-23 16:22:14.373 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{592727b VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-23 16:22:14.373 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=android.view.View{c683991 V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-23 16:22:14.415 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  ViewPostIme pointer 1
-2025-09-23 16:22:14.421 26901-26901 BluetoothAdapter        com.example.rednexa                  I  cancelDiscovery
-2025-09-23 16:22:14.424 26901-26901 BluetoothAdapter        com.example.rednexa                  I  startDiscovery
-2025-09-23 16:22:14.428 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth scanning started.
-2025-09-23 16:22:14.435 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{592727b VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-23 16:22:14.435 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=android.view.View{c683991 V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-23 16:22:14.437 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth discovery finished. Restarting...
-2025-09-23 16:22:14.438 26901-26901 BluetoothAdapter        com.example.rednexa                  I  cancelDiscovery
-2025-09-23 16:22:14.439 26901-26901 BluetoothAdapter        com.example.rednexa                  I  startDiscovery
-2025-09-23 16:22:14.442 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth scanning started.
-2025-09-23 16:22:14.452 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth discovery finished. Restarting...
-2025-09-23 16:22:14.453 26901-26901 BluetoothAdapter        com.example.rednexa                  I  cancelDiscovery
-2025-09-23 16:22:14.456 26901-26901 BluetoothAdapter        com.example.rednexa                  I  startDiscovery
-2025-09-23 16:22:14.459 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth scanning started.
-2025-09-23 16:22:14.462 26901-26947 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-23 16:22:14.471 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth discovery finished. Restarting...
-2025-09-23 16:22:14.473 26901-26901 BluetoothAdapter        com.example.rednexa                  I  cancelDiscovery
-2025-09-23 16:22:14.474 26901-26901 BluetoothAdapter        com.example.rednexa                  I  startDiscovery
-2025-09-23 16:22:14.477 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth scanning started.
-2025-09-23 16:22:14.480 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth discovery finished. Restarting...
-2025-09-23 16:22:14.481 26901-26901 BluetoothAdapter        com.example.rednexa                  I  startDiscovery
-2025-09-23 16:22:14.484 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth scanning started.
-2025-09-23 16:22:14.489 26901-26901 DiscoveryManager        com.example.rednexa                  D  Wi-Fi Direct discovery initiated.
-2025-09-23 16:22:17.371 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
-2025-09-23 16:22:17.432 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  call setFrameRateCategory for touch hint category=no preference, reason=boost timeout, vri=VRI[MainActivity]@eb24d95
-2025-09-23 16:22:19.161 26901-26901 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (4B:BE:AB:03:C7:44)
-2025-09-23 16:22:19.162 26901-26901 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:C7:44 called by pid: 26901 tid: 26901
-2025-09-23 16:22:19.170 26901-26901 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (4B:BE:AB:03:C7:44)
-2025-09-23 16:22:19.171 26901-26901 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:C7:44 called by pid: 26901 tid: 26901
-2025-09-23 16:22:21.798 26901-26947 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-23 16:22:21.896 26901-26947 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-23 16:22:28.989 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  ViewPostIme pointer 0
-2025-09-23 16:22:28.992 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  call setFrameRateCategory for touch hint category=high hint, reason=touch, vri=VRI[MainActivity]@eb24d95
-2025-09-23 16:22:29.036 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
-2025-09-23 16:22:29.101 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  ViewPostIme pointer 1
-2025-09-23 16:22:29.447 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  ViewPostIme pointer 0
-2025-09-23 16:22:29.477 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{592727b VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-23 16:22:29.477 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=android.view.View{c683991 V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-23 16:22:29.560 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  ViewPostIme pointer 1
-2025-09-23 16:22:29.563 26901-26901 BluetoothAdapter        com.example.rednexa                  I  cancelDiscovery
-2025-09-23 16:22:29.564 26901-26901 BluetoothAdapter        com.example.rednexa                  I  startDiscovery
-2025-09-23 16:22:29.566 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth scanning started.
-2025-09-23 16:22:29.572 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{592727b VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-23 16:22:29.572 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=android.view.View{c683991 V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-23 16:22:29.574 26901-26901 DiscoveryManager        com.example.rednexa                  D  Wi-Fi Direct discovery initiated.
-2025-09-23 16:22:29.582 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth discovery finished. Restarting...
-2025-09-23 16:22:29.585 26901-26901 BluetoothAdapter        com.example.rednexa                  I  cancelDiscovery
-2025-09-23 16:22:29.587 26901-26947 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-23 16:22:29.587 26901-26901 BluetoothAdapter        com.example.rednexa                  I  startDiscovery
-2025-09-23 16:22:29.590 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth scanning started.
-2025-09-23 16:22:29.595 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth discovery finished. Restarting...
-2025-09-23 16:22:29.597 26901-26901 BluetoothAdapter        com.example.rednexa                  I  startDiscovery
-2025-09-23 16:22:29.599 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth scanning started.
-2025-09-23 16:22:30.971 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  ViewPostIme pointer 0
-2025-09-23 16:22:30.995 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{592727b VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-23 16:22:30.995 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=android.view.View{c683991 V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-23 16:22:31.073 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  ViewPostIme pointer 1
-2025-09-23 16:22:31.078 26901-26901 BluetoothAdapter        com.example.rednexa                  I  cancelDiscovery
-2025-09-23 16:22:31.080 26901-26901 BluetoothAdapter        com.example.rednexa                  I  startDiscovery
-2025-09-23 16:22:31.082 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth scanning started.
-2025-09-23 16:22:31.088 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{592727b VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-23 16:22:31.088 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=android.view.View{c683991 V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-23 16:22:31.089 26901-26901 DiscoveryManager        com.example.rednexa                  D  Wi-Fi Direct discovery initiated.
-2025-09-23 16:22:31.094 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth discovery finished. Restarting...
-2025-09-23 16:22:31.096 26901-26901 BluetoothAdapter        com.example.rednexa                  I  startDiscovery
-2025-09-23 16:22:31.099 26901-26901 DiscoveryManager        com.example.rednexa                  D  Bluetooth scanning started.
-2025-09-23 16:22:31.119 26901-26947 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-23 16:22:31.371 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{592727b VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-23 16:22:31.371 26901-26901 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=android.view.View{c683991 V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-23 16:22:32.056 26901-26901 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (4B:BE:AB:03:C7:44)
-2025-09-23 16:22:32.057 26901-26901 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:C7:44 called by pid: 26901 tid: 26901
-2025-09-23 16:22:32.177 26901-26901 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (76:F9:F0:AA:E5:2E)
-2025-09-23 16:22:32.178 26901-26901 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:E5:2E called by pid: 26901 tid: 26901
-2025-09-23 16:22:34.087 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  call setFrameRateCategory for touch hint category=no preference, reason=boost timeout, vri=VRI[MainActivity]@eb24d95
-2025-09-23 16:22:35.459 26901-26901 VRI[MainAc...y]@eb24d95 com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
-2025-09-23 16:22:36.211 26901-26947 MessageRouter           com.example.rednexa                  D  Retrying 3 pending messages.
-2025-09-23 16:22:36.211 26901-26947 MessageRouter           com.example.rednexa                  D  Retrying message: ${messageEntity.id} to 3f0560f6-653d-4931-9885-5dde4dbdd30a
-2025-09-23 16:22:36.245 26901-26947 MessageRouter           com.example.rednexa                  D  Message cb45b39c-8a6f-4ef5-abff-0d12095b185f sent to network.
-2025-09-23 16:22:36.246 26901-26947 MessageRouter           com.example.rednexa                  D  Retrying message: ${messageEntity.id} to 3f0560f6-653d-4931-9885-5dde4dbdd30a
-2025-09-23 16:22:36.267 26901-26947 MessageRouter           com.example.rednexa                  D  Message 49ab6752-c801-4ffa-b89a-980048d894d6 sent to network.
-2025-09-23 16:22:36.267 26901-26947 MessageRouter           com.example.rednexa                  D  Retrying message: ${messageEntity.id} to 3f0560f6-653d-4931-9885-5dde4dbdd30a
-2025-09-23 16:22:36.290 26901-26947 MessageRouter           com.example.rednexa                  D  Message 0bb59ef3-e2a0-42b7-beeb-b3d364e31350 sent to network.
-2025-09-23 16:22:36.957 26901-26901 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (3E:70:06:E8:C8:36)
-2025-09-23 16:22:36.958 26901-26901 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:C8:36 called by pid: 26901 tid: 26901
-2025-09-23 16:22:39.083 26901-26901 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (40:80:E9:A2:28:28)
-2025-09-23 16:22:39.083 26901-26901 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:28:28 called by pid: 26901 tid: 26901
-2025-09-23 16:22:40.069 26901-26901 DiscoveryManager        com.example.rednexa                  D  Found BT device: [TV] Samsung 6 Series (55) (CC:B1:1A:FE:DA:AC)
-2025-09-23 16:22:40.070 26901-26901 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:DA:AC called by pid: 26901 tid: 26901
+2025-09-24 08:29:58.799 24075-24075 VRI[MainAc...y]@f59157f com.example.rednexa                  I  ViewPostIme pointer 0
+2025-09-24 08:29:58.805 24075-24075 VRI[MainAc...y]@f59157f com.example.rednexa                  I  call setFrameRateCategory for touch hint category=high hint, reason=touch, vri=VRI[MainActivity]@f59157f
+2025-09-24 08:29:58.832 24075-24075 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{da108f1 VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
+2025-09-24 08:29:58.833 24075-24075 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=android.view.View{cfeecf7 V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
+2025-09-24 08:29:58.843 24075-24075 VRI[MainAc...y]@f59157f com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
+2025-09-24 08:29:58.866 24075-24075 VRI[MainAc...y]@f59157f com.example.rednexa                  I  ViewPostIme pointer 1
+2025-09-24 08:29:58.870 24075-24075 BluetoothAdapter        com.example.rednexa                  I  startDiscovery
+2025-09-24 08:29:58.876 24075-24075 DiscoveryManager        com.example.rednexa                  D  Bluetooth scanning started.
+2025-09-24 08:29:58.882 24075-24075 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{da108f1 VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
+2025-09-24 08:29:58.883 24075-24075 View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=android.view.View{cfeecf7 V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
+2025-09-24 08:29:58.886 24075-24075 DiscoveryManager        com.example.rednexa                  D  Cleared Wi-Fi Direct service requests.
+2025-09-24 08:29:58.889 24075-24075 WifiP2pManager          com.example.rednexa                  D  Ignored { when=-1ms what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+2025-09-24 08:29:58.889 24075-24075 DiscoveryManager        com.example.rednexa                  D  Added Wi-Fi Direct service request.
+2025-09-24 08:29:58.890 24075-24075 WifiP2pManager          com.example.rednexa                  D  Ignored { when=0 what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+2025-09-24 08:29:58.893 24075-24211 DiscoveryManager        com.example.rednexa                  D  Broadcasting announcement: {"type":"DiscoveryAnnouncement","payload":"{\"userId\":\"3b51916f-219e-4684-a5b3-72982230e3d8\",\"username\":\"jake\",\"publicKey\":\"anvny7NhfZGFCKFLPh5NPJbFoF3y027oCsfwkIU5agA=\",\"signingPublicKey\":\"FJ3X5q0EobjlgsI20eIfSfl8AFBZ4B6W/4ZbX6osys0=\",\"availableChannels\":[]}","senderId":"3b51916f-219e-4684-a5b3-72982230e3d8","timestamp":1758695398892}
+2025-09-24 08:29:58.894 24075-24211 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
+2025-09-24 08:29:58.899 24075-24075 DiscoveryManager        com.example.rednexa                  D  Wi-Fi Direct service discovery initiated.
+2025-09-24 08:29:58.915 24075-24075 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (74:A3:8F:7E:1F:E2)
+2025-09-24 08:29:58.915 24075-24075 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:1F:E2 called by pid: 24075 tid: 24075
+2025-09-24 08:29:59.175 24075-24075 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (67:4C:47:DD:49:AE)
+2025-09-24 08:29:59.175 24075-24075 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:49:AE called by pid: 24075 tid: 24075
+2025-09-24 08:29:59.243 24075-24075 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (47:3A:C7:13:48:F0)
+2025-09-24 08:29:59.243 24075-24075 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:48:F0 called by pid: 24075 tid: 24075
+2025-09-24 08:29:59.340 24075-24075 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (77:06:B9:67:3A:11)
+2025-09-24 08:29:59.340 24075-24075 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:3A:11 called by pid: 24075 tid: 24075
+2025-09-24 08:29:59.460 24075-24075 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (2C:9F:AB:CE:45:FD)
+2025-09-24 08:29:59.461 24075-24075 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:45:FD called by pid: 24075 tid: 24075
+2025-09-24 08:30:01.677 24075-24075 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (57:D8:4C:51:A2:44)
+2025-09-24 08:30:01.678 24075-24075 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:A2:44 called by pid: 24075 tid: 24075
+2025-09-24 08:30:01.845 24075-24075 DiscoveryManager        com.example.rednexa                  D  Found BT device: TECH-5051 (30:E6:5B:C1:81:71)
+2025-09-24 08:30:01.845 24075-24075 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:81:71 called by pid: 24075 tid: 24075
+2025-09-24 08:30:01.879 24075-24075 VRI[MainAc...y]@f59157f com.example.rednexa                  I  call setFrameRateCategory for touch hint category=no preference, reason=boost timeout, vri=VRI[MainActivity]@f59157f
+2025-09-24 08:30:04.211 24075-24075 VRI[MainAc...y]@f59157f com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
+2025-09-24 08:30:04.486 24075-24211 MessageRouter           com.example.rednexa                  D  Retrying 2 pending messages.
+2025-09-24 08:30:04.486 24075-24211 MessageRouter           com.example.rednexa                  D  Retrying message: ${messageEntity.id} to c40a6d34-d672-45c2-8286-212705ef9903
+2025-09-24 08:30:04.522 24075-24211 MessageRouter           com.example.rednexa                  D  Message 59b366a5-8bdb-4023-8672-a2aba3ccb945 sent to network.
+2025-09-24 08:30:04.522 24075-24211 MessageRouter           com.example.rednexa                  D  Retrying message: ${messageEntity.id} to 3f0560f6-653d-4931-9885-5dde4dbdd30a
+2025-09-24 08:30:04.543 24075-24211 MessageRouter           com.example.rednexa                  D  Message f13866cc-38bb-40ca-ba0b-f9c2f99e827a sent to network.
+2025-09-24 08:30:04.871 24075-24075 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (63:8C:AD:22:DD:1B)
+2025-09-24 08:30:04.871 24075-24075 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:DD:1B called by pid: 24075 tid: 24075
+2025-09-24 08:30:05.630 24075-24075 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (4D:E0:F4:39:25:E3)
+2025-09-24 08:30:05.630 24075-24075 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:25:E3 called by pid: 24075 tid: 24075
+2025-09-24 08:30:06.662 24075-24075 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (79:58:FC:39:95:AE)
+2025-09-24 08:30:06.663 24075-24075 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:95:AE called by pid: 24075 tid: 24075
+2025-09-24 08:30:08.235 24075-24075 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (6A:CA:2F:40:57:EA)
+2025-09-24 08:30:08.235 24075-24075 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:57:EA called by pid: 24075 tid: 24075
+2025-09-24 08:30:08.751 24075-24075 DiscoveryManager        com.example.rednexa                  D  Found BT device: null (6A:FC:7A:6B:1F:2C)
+2025-09-24 08:30:08.751 24075-24075 BluetoothDevice         com.example.rednexa                  I  fetchUuidsWithSdp() for device XX:XX:XX:XX:1F:2C called by pid: 24075 tid: 24075
+2025-09-24 08:30:11.714 24075-24075 DiscoveryManager        com.example.rednexa                  D  Bluetooth discovery finished.
+2025-09-24 08:30:20.544 24075-24211 DiscoveryManager        com.example.rednexa                  D  Broadcasting announcement: {"type":"DiscoveryAnnouncement","payload":"{\"userId\":\"3b51916f-219e-4684-a5b3-72982230e3d8\",\"username\":\"jake\",\"publicKey\":\"anvny7NhfZGFCKFLPh5NPJbFoF3y027oCsfwkIU5agA=\",\"signingPublicKey\":\"FJ3X5q0EobjlgsI20eIfSfl8AFBZ4B6W/4ZbX6osys0=\",\"availableChannels\":[]}","senderId":"3b51916f-219e-4684-a5b3-72982230e3d8","timestamp":1758695420542}
+2025-09-24 08:30:20.546 24075-24211 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
+2025-09-24 08:30:20.638 24075-24211 DiscoveryManager        com.example.rednexa                  D  Broadcasting announcement: {"type":"DiscoveryAnnouncement","payload":"{\"userId\":\"3b51916f-219e-4684-a5b3-72982230e3d8\",\"username\":\"jake\",\"publicKey\":\"anvny7NhfZGFCKFLPh5NPJbFoF3y027oCsfwkIU5agA=\",\"signingPublicKey\":\"FJ3X5q0EobjlgsI20eIfSfl8AFBZ4B6W/4ZbX6osys0=\",\"availableChannels\":[]}","senderId":"3b51916f-219e-4684-a5b3-72982230e3d8","timestamp":1758695420635}
+2025-09-24 08:30:20.641 24075-24211 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.

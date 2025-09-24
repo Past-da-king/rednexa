@@ -18,11 +18,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.example.rednexa.NexaApplication
 import com.example.rednexa.data.UserRepository
-import com.example.rednexa.model.User
+import com.example.rednexa.ui.composables.FullScreenImageViewer
+import com.example.rednexa.ui.composables.VideoPlayerScreen
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 
 sealed class Screen(val route: String) {
     object Home : Screen("home")
-    object Chat : Screen("chat/{chatId}") { // Chat screen with argument
+    object Chat : Screen("chat/{chatId}") {
         fun createRoute(chatId: String) = "chat/$chatId"
     }
     object Discovery : Screen("discovery")
@@ -30,7 +33,13 @@ sealed class Screen(val route: String) {
     object QrScan : Screen("qr_scan")
     object QrDisplay : Screen("qr_display")
     object CreateUser : Screen("create_user")
-    object Loading : Screen("loading") // Add a loading screen
+    object Loading : Screen("loading")
+    object FullScreenImageViewer : Screen("image/{imagePath}") {
+        fun createRoute(imagePath: String) = "image/$imagePath"
+    }
+    object VideoPlayer : Screen("video/{videoPath}") {
+        fun createRoute(videoPath: String) = "video/$videoPath"
+    }
 }
 
 @Composable
@@ -78,6 +87,24 @@ fun AppNavigation() {
         }
         composable(Screen.QrDisplay.route) {
             QrDisplayScreen(navController = navController)
+        }
+        composable(
+            route = Screen.FullScreenImageViewer.route,
+            arguments = listOf(navArgument("imagePath") { type = NavType.StringType })
+        ) {
+            val imagePath = it.arguments?.getString("imagePath")
+            if (imagePath != null) {
+                FullScreenImageViewer(imagePath = imagePath)
+            }
+        }
+        composable(
+            route = Screen.VideoPlayer.route,
+            arguments = listOf(navArgument("videoPath") { type = NavType.StringType })
+        ) {
+            val videoPath = it.arguments?.getString("videoPath")
+            if (videoPath != null) {
+                VideoPlayerScreen(videoPath = videoPath)
+            }
         }
     }
 }

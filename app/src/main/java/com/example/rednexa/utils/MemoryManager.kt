@@ -1,18 +1,22 @@
 package com.example.rednexa.utils
 
 import android.content.Context
+import android.database.Cursor
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.media.ThumbnailUtils
 import android.media.MediaMetadataRetriever
+import android.media.ThumbnailUtils
+import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
+import android.provider.OpenableColumns
 import android.util.Log
 import com.example.rednexa.data.MessageRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FileOutputStream
 import java.util.concurrent.TimeUnit
 
 class MemoryManager(private val context: Context, private val messageRepository: MessageRepository, private val scope: CoroutineScope) {
@@ -59,7 +63,48 @@ class MemoryManager(private val context: Context, private val messageRepository:
         }
     }
 
-    // --- Media Management Functions (from plan, moved here for logical grouping) ---
+    fun copyFileFromUri(uri: Uri): File? {
+        return try {
+            val inputStream = context.contentResolver.openInputStream(uri) ?: return null
+            val fileName = getFileName(uri) ?: "file_${System.currentTimeMillis()}"
+            val file = File(mediaDirectory, fileName)
+            val outputStream = FileOutputStream(file)
+            inputStream.copyTo(outputStream)
+            inputStream.close()
+            outputStream.close()
+            file
+        } catch (e: Exception) {
+            Log.e("MemoryManager", "Error copying file from URI: $uri", e)
+            null
+        }
+    }
+
+    private fun getFileName(uri: Uri): String? {
+        var result: String? = null
+        if (uri.scheme == "content") {
+            val cursor: Cursor? = context.contentResolver.query(uri, null, null, null, null)
+            try {
+                if (cursor != null && cursor.moveToFirst()) {
+                    val displayNameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (displayNameIndex != -1) {
+                        result = cursor.getString(displayNameIndex)
+                    }
+                }
+            } finally {
+                cursor?.close()
+            }
+        }
+        if (result == null) {
+            result = uri.path
+            val cut = result?.lastIndexOf('/')
+            if (cut != null && cut != -1) {
+                if (result != null) {
+                    result = result.substring(cut + 1)
+                }
+            }
+        }
+        return result
+    }
 
     fun saveMediaFile(fileName: String, data: ByteArray): String {
         val file = File(mediaDirectory, fileName)
@@ -89,7 +134,6 @@ class MemoryManager(private val context: Context, private val messageRepository:
 
     fun createVideoThumbnail(videoPath: String): Bitmap? {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            // For Android 10 (API 29) and above, use MediaMetadataRetriever
             val retriever = MediaMetadataRetriever()
             try {
                 retriever.setDataSource(videoPath)
@@ -101,7 +145,6 @@ class MemoryManager(private val context: Context, private val messageRepository:
                 retriever.release()
             }
         } else {
-            // For older Android versions, use the deprecated ThumbnailUtils
             @Suppress("DEPRECATION")
             return ThumbnailUtils.createVideoThumbnail(
                 videoPath,

@@ -2,73 +2,49 @@ package com.example.rednexa.ui.composables
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.media.MediaPlayer
-import android.media.MediaRecorder
+import android.net.Uri
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import coil.compose.AsyncImage
 import com.example.rednexa.NexaApplication
 import com.example.rednexa.model.Message
 import com.example.rednexa.model.MessageType
+import com.example.rednexa.ui.Screen
 import com.example.rednexa.utils.VoicePlayer
 import com.example.rednexa.utils.VoiceRecorder
 import com.example.rednexa.viewmodel.ChatViewModel
 import kotlinx.coroutines.launch
 import java.io.File
-import java.util.UUID
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
+import java.util.*
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -77,16 +53,16 @@ fun ChatScreen(navController: NavController, chatId: String?) {
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val messageRepository = remember { NexaApplication.getMessageRepository() } as com.example.rednexa.data.MessageRepository
-    val userRepository = remember { NexaApplication.getUserRepository() } as com.example.rednexa.data.UserRepository
-    val messageRouter = remember { NexaApplication.getMessageRouter() } as com.example.rednexa.messaging.MessageRouter
+    val messageRepository = remember { NexaApplication.getMessageRepository() }
+    val userRepository = remember { NexaApplication.getUserRepository() }
+    val messageRouter = remember { NexaApplication.getMessageRouter() }
 
     val chatViewModel: ChatViewModel = viewModel(factory = ChatViewModel.provideFactory(messageRepository, userRepository, messageRouter, chatId))
     val uiState by chatViewModel.uiState.collectAsState()
 
     var messageInput by remember { mutableStateOf("") }
-    
-    // Voice recording state
+    var showAttachmentDialog by remember { mutableStateOf(false) }
+
     val voiceRecorder = remember { VoiceRecorder(context) }
     var isRecording by remember { mutableStateOf(false) }
     var recordedFilePath by remember { mutableStateOf<String?>(null) }
@@ -94,35 +70,41 @@ fun ChatScreen(navController: NavController, chatId: String?) {
     val voicePlayer = remember { VoicePlayer(context) }
     var currentPosition by remember { mutableStateOf(0) }
     var duration by remember { mutableStateOf(0) }
-    
-    // Permission launcher
+
+    val filePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        uri?.let {
+            val mimeType = context.contentResolver.getType(it)
+            val type = when {
+                mimeType?.startsWith("image/") == true -> MessageType.IMAGE
+                mimeType?.startsWith("video/") == true -> MessageType.VIDEO
+                else -> MessageType.FILE
+            }
+            chatViewModel.sendMediaMessage(it, type)
+        }
+    }
+
     val requestPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
         val allGranted = permissions.values.all { it }
         if (!allGranted) {
-            Toast.makeText(context, "Permissions required for voice messaging", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "Permissions required for this feature", Toast.LENGTH_LONG).show()
         }
     }
-    
-    // Check and request permissions
+
     DisposableEffect(Unit) {
-        val permissions = mutableListOf(
-            Manifest.permission.RECORD_AUDIO
-        )
-        
+        val permissions = mutableListOf(Manifest.permission.RECORD_AUDIO)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             permissions.add(Manifest.permission.POST_NOTIFICATIONS)
         }
-        
         val missingPermissions = permissions.filter {
             ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED
         }
-        
         if (missingPermissions.isNotEmpty()) {
             requestPermissionLauncher.launch(missingPermissions.toTypedArray())
         }
-        
         onDispose {
             voiceRecorder.release()
             voicePlayer.release()
@@ -132,9 +114,9 @@ fun ChatScreen(navController: NavController, chatId: String?) {
     Column(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.weight(1f).fillMaxWidth().padding(8.dp),
-            reverseLayout = true // Show latest messages at the bottom
+            reverseLayout = true
         ) {
-            items(uiState.messages) { message ->
+            items(uiState.messages.reversed()) { message ->
                 MessageBubble(
                     message = message,
                     isCurrentUser = message.senderId == uiState.currentUserId,
@@ -149,7 +131,6 @@ fun ChatScreen(navController: NavController, chatId: String?) {
                         } else {
                             if (voicePlayer.playVoiceMessage(filePath)) {
                                 isPlaying = true
-                                // Update position periodically
                                 scope.launch {
                                     while (isPlaying) {
                                         kotlinx.coroutines.delay(100)
@@ -159,17 +140,16 @@ fun ChatScreen(navController: NavController, chatId: String?) {
                                 }
                             }
                         }
-                    }
+                    },
+                    navController = navController
                 )
             }
         }
 
-        // Voice recording indicator
         if (isRecording) {
             RecordingIndicator()
         }
-        
-        // Recorded voice message preview
+
         recordedFilePath?.let { filePath ->
             VoiceMessagePreview(
                 filePath = filePath,
@@ -178,34 +158,30 @@ fun ChatScreen(navController: NavController, chatId: String?) {
                     recordedFilePath = null
                 },
                 onSend = {
-                    if (uiState.currentUserId != null) {
-                        val message = Message(
-                            id = UUID.randomUUID().toString(),
-                            senderId = uiState.currentUserId!!,
-                            recipientId = chatId,
-                            content = "[Voice Message]",
-                            type = MessageType.VOICE,
-                            timestamp = System.currentTimeMillis(),
-                            hops = 0,
-                            isDelivered = false,
-                            filePath = filePath,
-                            signature = "" // Will be signed by MessageRouter
-                        )
-                        scope.launch {
-                            chatViewModel.sendMessage(message)
-                            recordedFilePath = null
-                        }
-                    }
+                    chatViewModel.sendVoiceMessage(filePath, chatId)
+                    recordedFilePath = null
                 }
             )
         }
 
-        Row(modifier = Modifier.fillMaxWidth().padding(8.dp)) {
-            // Voice message button
-            Button(
+        if (showAttachmentDialog) {
+            AttachmentTypeDialog(
+                onDismiss = { showAttachmentDialog = false },
+                onSelect = { type ->
+                    showAttachmentDialog = false
+                    filePickerLauncher.launch(type)
+                }
+            )
+        }
+
+        Row(modifier = Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { showAttachmentDialog = true }) {
+                Icon(Icons.Default.AttachFile, contentDescription = "Attach File")
+            }
+
+            IconButton(
                 onClick = {
                     if (!isRecording) {
-                        // Check permission first
                         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
                             if (voiceRecorder.startRecording()) {
                                 isRecording = true
@@ -226,11 +202,10 @@ fun ChatScreen(navController: NavController, chatId: String?) {
                         isRecording = false
                     }
                 },
-                modifier = Modifier.padding(end = 8.dp),
                 colors = if (isRecording) {
-                    ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                    IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.error)
                 } else {
-                    ButtonDefaults.buttonColors()
+                    IconButtonDefaults.iconButtonColors()
                 }
             ) {
                 Icon(
@@ -238,40 +213,51 @@ fun ChatScreen(navController: NavController, chatId: String?) {
                     contentDescription = if (isRecording) "Stop recording" else "Record voice message"
                 )
             }
-            
+
             OutlinedTextField(
                 value = messageInput,
                 onValueChange = { messageInput = it },
                 label = { Text("Message") },
                 modifier = Modifier.weight(1f)
             )
-            Button(
-                onClick = {
-                    if (messageInput.isNotBlank() && uiState.currentUserId != null) {
-                        val message = Message(
-                            id = UUID.randomUUID().toString(),
-                            senderId = uiState.currentUserId!!,
-                            recipientId = chatId,
-                            content = messageInput,
-                            type = MessageType.TEXT,
-                            timestamp = System.currentTimeMillis(),
-                            hops = 0,
-                            isDelivered = false,
-                            filePath = null,
-                            signature = "" // Will be signed by MessageRouter
-                        )
-                        scope.launch {
-                            chatViewModel.sendMessage(message)
-                            messageInput = ""
-                        }
-                    }
-                },
-                modifier = Modifier.padding(start = 8.dp)
-            ) {
-                Icon(imageVector = Icons.Default.Send, contentDescription = "Send")
+            IconButton(onClick = {
+                if (messageInput.isNotBlank()) {
+                    chatViewModel.sendTextMessage(messageInput, chatId)
+                    messageInput = ""
+                }
+            }) {
+                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send")
             }
         }
     }
+}
+
+@Composable
+fun AttachmentTypeDialog(onDismiss: () -> Unit, onSelect: (String) -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Select Attachment Type") },
+        text = {
+            Column {
+                Text("Choose the type of file to send.", style = MaterialTheme.typography.bodyMedium)
+            }
+        },
+        confirmButton = {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                Button(onClick = { onSelect("image/*,video/*") }) {
+                    Text("Image/Video")
+                }
+                Button(onClick = { onSelect("*/*") }) {
+                    Text("File")
+                }
+            }
+        },
+        dismissButton = {
+            Button(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    )
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -283,7 +269,8 @@ fun MessageBubble(
     isPlaying: Boolean = false,
     currentPosition: Int = 0,
     duration: Int = 0,
-    onPlayPause: ((String) -> Unit)? = null
+    onPlayPause: ((String) -> Unit)? = null,
+    navController: NavController
 ) {
     val backgroundColor = if (isCurrentUser) {
         MaterialTheme.colorScheme.primary
@@ -327,25 +314,33 @@ fun MessageBubble(
                         )
                     }
                     MessageType.IMAGE -> {
-                        Text(
-                            text = "[Image Message]",
-                            color = textColor,
-                            style = MaterialTheme.typography.bodyLarge
+                        AsyncImage(
+                            model = message.filePath,
+                            contentDescription = "Image Message",
+                            modifier = Modifier.fillMaxWidth().height(150.dp).clickable { 
+                                val encodedPath = URLEncoder.encode(message.filePath, StandardCharsets.UTF_8.toString())
+                                navController.navigate(Screen.FullScreenImageViewer.createRoute(encodedPath))
+                             }
                         )
                     }
                     MessageType.VIDEO -> {
-                        Text(
-                            text = "[Video Message]",
-                            color = textColor,
-                            style = MaterialTheme.typography.bodyLarge
-                        )
+                        Box(modifier = Modifier.fillMaxWidth().height(150.dp).background(Color.Black).clickable { 
+                            val encodedPath = URLEncoder.encode(message.filePath, StandardCharsets.UTF_8.toString())
+                            navController.navigate(Screen.VideoPlayer.createRoute(encodedPath))
+                         }) {
+                            Icon(Icons.Default.PlayArrow, contentDescription = "Play Video", tint = Color.White, modifier = Modifier.align(Alignment.Center))
+                        }
                     }
                     MessageType.FILE -> {
-                        Text(
-                            text = "[File Message]",
-                            color = textColor,
-                            style = MaterialTheme.typography.bodyLarge
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.AttachFile, contentDescription = "File Message")
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = message.content,
+                                color = textColor,
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                        }
                     }
                 }
                 Spacer(modifier = Modifier.height(4.dp))
