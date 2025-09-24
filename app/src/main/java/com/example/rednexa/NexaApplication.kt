@@ -25,6 +25,9 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import java.nio.charset.StandardCharsets
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+
 class NexaApplication : Application(), DataReceiver {
 
     private val applicationScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -52,7 +55,6 @@ class NexaApplication : Application(), DataReceiver {
             scope = applicationScope
         ).also {
             it.initDiscoveryManager(discoveryManager)
-
         }
     }
 
@@ -80,6 +82,9 @@ class NexaApplication : Application(), DataReceiver {
         )
     }
 
+    private val _isManagersInitialized = MutableStateFlow(false)
+    val isManagersInitialized: StateFlow<Boolean> = _isManagersInitialized
+
     override fun onCreate() {
         super.onCreate()
         instance = this
@@ -89,6 +94,7 @@ class NexaApplication : Application(), DataReceiver {
             channelManager
             messageRouter
             discoveryManager
+            _isManagersInitialized.value = true
         }
     }
 

@@ -31,100 +31,103 @@ class NexaBackgroundService : Service() {
     private val cryptoManager by lazy { nexaApp.cryptoManager }
     private val memoryManager by lazy { nexaApp.memoryManager }
     private val userRepository by lazy { nexaApp.userRepository }
+    private val discoveryManager by lazy { nexaApp.discoveryManager }
 
-    private val serviceHandler = Handler(Looper.getMainLooper())
-    private var isRunning = false
+            private val serviceHandler = Handler(Looper.getMainLooper())
+            private var isRunning = false
 
-    private val NOTIFICATION_CHANNEL_ID = "nexa_service_channel"
-    private val NOTIFICATION_ID = 2001
+            private val NOTIFICATION_CHANNEL_ID = "nexa_service_channel"
+            private val NOTIFICATION_ID = 2001
 
-    override fun onBind(intent: Intent?): IBinder? = null
+            override fun onBind(intent: Intent?): IBinder? = null
 
-    override fun onCreate() {
-        super.onCreate()
-        Log.d("NexaBackgroundService", "Service onCreate")
+            override fun onCreate() {
+                super.onCreate()
+                Log.d("NexaBackgroundService", "Service onCreate")
 
-        createNotificationChannel()
-        startForeground(NOTIFICATION_ID, createNotification())
-    }
-
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        Log.d("NexaBackgroundService", "Service onStartCommand")
-        if (!isRunning) {
-            isRunning = true
-            startBackgroundOperations()
-        }
-        return START_STICKY // Restart if killed
-    }
-
-    private fun startBackgroundOperations() {
-        serviceScope.launch {
-            Log.d("NexaBackgroundService", "Starting background operations...")
-            cryptoManager.ensureKeysExist()
-
-            val currentUser = userRepository.getUser()
-            if (currentUser != null) {
-                connectionManager.startAdvertising(currentUser.username)
-                connectionManager.startDiscovery()
-            } else {
-                Log.e("NexaBackgroundService", "Cannot start networking, user not found.")
+                createNotificationChannel()
+                startForeground(NOTIFICATION_ID, createNotification())
             }
 
-            startPeriodicTasks()
-        }
-    }
+            override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+                Log.d("NexaBackgroundService", "Service onStartCommand")
+                if (!isRunning) {
+                    isRunning = true
+                    startBackgroundOperations()
+                }
+                return START_STICKY // Restart if killed
+            }
 
-    private fun startPeriodicTasks() {
-        val messageCheckTask = object : Runnable {
-            override fun run() {
-                if (isRunning) {
-                    serviceScope.launch { messageRouter.retryPendingMessages() }
-                    serviceHandler.postDelayed(this, 30000)
+            private fun startBackgroundOperations() {
+                serviceScope.launch {
+                    Log.d("NexaBackgroundService", "Starting background operations...")
+                    cryptoManager.ensureKeysExist()
+
+                    val currentUser = userRepository.getUser()
+                    if (currentUser != null) {
+                        connectionManager.startAdvertising(currentUser.username)
+                        connectionManager.startDiscovery()
+                        discoveryManager.startPeriodicAnnouncement(TimeUnit.SECONDS.toMillis(15))
+                    } else {
+                        Log.e("NexaBackgroundService", "Cannot start networking, user not found.")
+                    }
+
+                    startPeriodicTasks()
                 }
             }
-        }
-        serviceHandler.post(messageCheckTask)
 
-        val cleanupTask = object : Runnable {
-            override fun run() {
-                if (isRunning) {
-                    memoryManager.performCleanup()
-                    serviceHandler.postDelayed(this, TimeUnit.HOURS.toMillis(1))
+            private fun startPeriodicTasks() {
+                val messageCheckTask = object : Runnable {
+                    override fun run() {
+                        if (isRunning) {
+                            serviceScope.launch { messageRouter.retryPendingMessages() }
+                            serviceHandler.postDelayed(this, 30000)
+                        }
+                    }
+                }
+                serviceHandler.post(messageCheckTask)
+
+                val cleanupTask = object : Runnable {
+                    override fun run() {
+                        if (isRunning) {
+                            memoryManager.performCleanup()
+                            serviceHandler.postDelayed(this, TimeUnit.HOURS.toMillis(1))
+                        }
+                    }
+                }
+                serviceHandler.post(cleanupTask)
+            }
+
+            private fun createNotificationChannel() {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    val serviceChannel = NotificationChannel(
+                        NOTIFICATION_CHANNEL_ID,
+                        "Nexa Service Channel",
+                        NotificationManager.IMPORTANCE_LOW
+                    )
+                    val manager = getSystemService(NotificationManager::class.java)
+                    manager.createNotificationChannel(serviceChannel)
                 }
             }
+
+            private fun createNotification(): Notification {
+                return NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
+                    .setContentTitle("Nexa Network")
+                    .setContentText("Running in background")
+                    .setSmallIcon(R.drawable.ic_launcher_foreground)
+                    .setPriority(NotificationCompat.PRIORITY_LOW)
+                    .build()
+            }
+
+            override fun onDestroy() {
+                Log.d("NexaBackgroundService", "Service onDestroy")
+                isRunning = false
+                connectionManager.stopAdvertising()
+                connectionManager.stopDiscovery()
+                discoveryManager.stopPeriodicAnnouncement()
+                connectionManager.disconnectFromAll()
+                serviceJob.cancel() // Cancel all coroutines launched by serviceScope
+                super.onDestroy()
+            }
+
         }
-        serviceHandler.post(cleanupTask)
-    }
-
-    private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val serviceChannel = NotificationChannel(
-                NOTIFICATION_CHANNEL_ID,
-                "Nexa Service Channel",
-                NotificationManager.IMPORTANCE_LOW
-            )
-            val manager = getSystemService(NotificationManager::class.java)
-            manager.createNotificationChannel(serviceChannel)
-        }
-    }
-
-    private fun createNotification(): Notification {
-        return NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
-            .setContentTitle("Nexa Network")
-            .setContentText("Running in background")
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .build()
-    }
-
-    override fun onDestroy() {
-        Log.d("NexaBackgroundService", "Service onDestroy")
-        isRunning = false
-        connectionManager.stopAdvertising()
-        connectionManager.stopDiscovery()
-        connectionManager.disconnectFromAll()
-        serviceJob.cancel() // Cancel all coroutines launched by serviceScope
-        super.onDestroy()
-    }
-
-}

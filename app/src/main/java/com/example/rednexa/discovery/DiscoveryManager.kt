@@ -64,14 +64,14 @@ class DiscoveryManager(
             val user = userDao.getUser() ?: return@launch
             connectionManager.startAdvertising(user.username)
             connectionManager.startDiscovery()
-            startPeriodicAnnouncement()
+            startPeriodicAnnouncement(TimeUnit.SECONDS.toMillis(5)) // Default fast announcement
         }
     }
 
     fun stopDiscovery() {
         connectionManager.stopAdvertising()
         connectionManager.stopDiscovery()
-        discoveryJob?.cancel()
+        stopPeriodicAnnouncement()
     }
 
     fun onEndpointFound(endpointId: String, info: DiscoveredEndpointInfo) {
@@ -89,7 +89,7 @@ class DiscoveryManager(
         _nearbyPeers.value = _nearbyPeers.value - endpointId
     }
 
-    private fun startPeriodicAnnouncement() {
+    fun startPeriodicAnnouncement(delayMillis: Long) {
         discoveryJob?.cancel()
         discoveryJob = scope.launch {
             while (true) {
@@ -113,9 +113,14 @@ class DiscoveryManager(
                     connectionManager.broadcastToAllPeers(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8))
                     Log.d("DiscoveryManager", "Sent periodic DiscoveryAnnouncement.")
                 }
-                delay(TimeUnit.SECONDS.toMillis(5)) // Announce every 5 seconds
+                delay(delayMillis)
             }
         }
+    }
+
+    fun stopPeriodicAnnouncement() {
+        discoveryJob?.cancel()
+        discoveryJob = null
     }
 
     suspend fun handleDiscoveryAnnouncement(announcement: NetworkMessage.DiscoveryAnnouncement, fromEndpointId: String) {

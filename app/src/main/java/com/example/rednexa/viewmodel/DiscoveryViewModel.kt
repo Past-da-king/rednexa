@@ -49,6 +49,11 @@ class DiscoveryViewModel(private val discoveryManager: DiscoveryManager) : ViewM
         }
     }
 
+    override fun onCleared() {
+        super.onCleared()
+        stopDiscovery()
+    }
+
     fun connectToPeer(peer: PeerInfo) {
         viewModelScope.launch {
             discoveryManager.connectionManager.connectToPeer(peer.endpointId, peer.username)

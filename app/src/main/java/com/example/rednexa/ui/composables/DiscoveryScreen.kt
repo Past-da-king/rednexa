@@ -35,6 +35,10 @@ import com.example.rednexa.viewmodel.DiscoveryViewModel
 import kotlinx.coroutines.launch
 import java.io.File
 
+import android.content.Intent
+import android.provider.Settings
+import android.widget.Toast
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DiscoveryScreen(navController: NavController) {
@@ -46,6 +50,7 @@ fun DiscoveryScreen(navController: NavController) {
 
     var showQrCode by remember { mutableStateOf(false) }
     var qrBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var showLocationDialog by remember { mutableStateOf(false) }
 
     val requiredPermissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         arrayOf(
@@ -60,6 +65,7 @@ fun DiscoveryScreen(navController: NavController) {
             Manifest.permission.BLUETOOTH,
             Manifest.permission.BLUETOOTH_ADMIN,
             Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
             Manifest.permission.ACCESS_WIFI_STATE,
             Manifest.permission.CHANGE_WIFI_STATE
         )
@@ -67,9 +73,13 @@ fun DiscoveryScreen(navController: NavController) {
 
     val requestPermissionsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
         if (permissions.all { it.value }) {
-            discoveryViewModel.startDiscovery()
+            if (!nexaApp.connectionManager.isLocationEnabled()) {
+                showLocationDialog = true
+            } else {
+                discoveryViewModel.startDiscovery()
+            }
         } else {
-            // Handle permission denial
+            Toast.makeText(context, "Permissions denied. Nearby Connections may not work.", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -80,10 +90,21 @@ fun DiscoveryScreen(navController: NavController) {
         if (missingPermissions.isNotEmpty()) {
             requestPermissionsLauncher.launch(missingPermissions.toTypedArray())
         } else {
-            discoveryViewModel.startDiscovery()
+            if (!nexaApp.connectionManager.isLocationEnabled()) {
+                showLocationDialog = true
+            } else {
+                discoveryViewModel.startDiscovery()
+            }
         }
     }
 
+    if (showLocationDialog) {
+        LocationPermissionDialog(onDismiss = { showLocationDialog = false }) {
+            val intent = Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
+            context.startActivity(intent)
+            showLocationDialog = false
+        }
+    }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -263,6 +284,25 @@ fun PeerItem(peer: PeerInfo, onConnectClick: (PeerInfo) -> Unit) {
             }
         }
     }
+}
+
+@Composable
+fun LocationPermissionDialog(onDismiss: () -> Unit, onEnableLocation: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Location Services Required") },
+        text = { Text("Nearby Connections requires Location Services to be enabled for peer discovery. Please enable them in your device settings.") },
+        confirmButton = {
+            Button(onClick = onEnableLocation) {
+                Text("Enable Location Services")
+            }
+        },
+        dismissButton = {
+            Button(onClick = onDismiss) {
+                Text("Dismiss")
+            }
+        }
+    )
 }
 
 @Composable

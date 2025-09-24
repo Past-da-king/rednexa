@@ -7,6 +7,10 @@ import com.google.android.gms.nearby.connection.*
 import java.nio.charset.StandardCharsets
 import java.util.concurrent.ConcurrentHashMap
 
+import androidx.core.location.LocationManagerCompat
+import android.location.LocationManager
+import android.provider.Settings
+
 // Interface for handling incoming data and discovery events
 interface DataReceiver {
     fun onDataReceived(data: ByteArray, fromEndpointId: String)
@@ -27,7 +31,16 @@ open class ConnectionManager(private val context: Context, private val dataRecei
         private const val TAG = "ConnectionManager"
     }
 
+    public fun isLocationEnabled(): Boolean {
+        val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        return LocationManagerCompat.isLocationEnabled(locationManager)
+    }
+
     fun startAdvertising(username: String) {
+        if (!isLocationEnabled()) {
+            Log.w(TAG, "Location Services are disabled. Advertising may not work.")
+            // Optionally, you could throw an exception or show a user-facing message
+        }
         if (isAdvertising) {
             Log.d(TAG, "Advertising is already running.")
             return
@@ -55,6 +68,10 @@ open class ConnectionManager(private val context: Context, private val dataRecei
     }
 
     fun startDiscovery() {
+        if (!isLocationEnabled()) {
+            Log.w(TAG, "Location Services are disabled. Discovery may not work.")
+            // Optionally, you could throw an exception or show a user-facing message
+        }
         if (isDiscovering) {
             Log.d(TAG, "Discovery is already running.")
             return
