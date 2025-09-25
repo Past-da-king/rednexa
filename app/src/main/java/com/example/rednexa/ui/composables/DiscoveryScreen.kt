@@ -21,6 +21,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
+
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -31,6 +33,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.rednexa.NexaApplication
 import com.example.rednexa.discovery.PeerInfo
 import com.example.rednexa.ui.Screen
+import com.example.rednexa.ui.composables.BottomNav
 import com.example.rednexa.viewmodel.DiscoveryViewModel
 import kotlinx.coroutines.launch
 import java.io.File
@@ -126,7 +129,7 @@ fun DiscoveryScreen(navController: NavController) {
             } else if (uiState.error != null) {
                 Text("Error: ${uiState.error}")
             } else {
-                LazyColumn(modifier = Modifier.weight(1f)) {
+                LazyColumn() {
                     items(uiState.nearbyPeers) { peer ->
                         PeerItem(peer = peer) { selectedPeer ->
                             discoveryViewModel.connectToPeer(selectedPeer)
@@ -142,7 +145,7 @@ fun DiscoveryScreen(navController: NavController) {
             Spacer(modifier = Modifier.height(16.dp))
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                horizontalArrangement = Arrangement.spacedBy(8.dp), // Use spacedBy for consistent spacing
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 DiscoveryButton(icon = Icons.Filled.Refresh, text = "Rescan") { discoveryViewModel.startDiscovery() }
@@ -166,45 +169,18 @@ fun DiscoveryScreen(navController: NavController) {
     }
 }
 
+
+
 @Composable
-fun BottomNav(navController: NavController) {
-    BottomAppBar(
-        containerColor = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary
+fun DiscoveryButton(icon: ImageVector, text: String, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier.height(48.dp), // Make buttons take equal width
+        contentPadding = PaddingValues(horizontal = 8.dp)
     ) {
-        val navBackStackEntry by navController.currentBackStackEntryAsState()
-        val currentRoute = navBackStackEntry?.destination?.route
-
-        BottomNavItem(navController, Screen.Home, Icons.Filled.Home, "Home", currentRoute)
-        BottomNavItem(navController, Screen.Discovery, Icons.Filled.Search, "Discovery", currentRoute)
-        BottomNavItem(navController, Screen.Settings, Icons.Filled.Settings, "Settings", currentRoute)
-    }
-}
-
-@Composable
-fun RowScope.BottomNavItem(navController: NavController, screen: Screen, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, currentRoute: String?) {
-    Column(
-        modifier = Modifier
-            .weight(1f)
-            .clickable { 
-                if (currentRoute != screen.route) {
-                    navController.navigate(screen.route) { popUpTo(Screen.Home.route) { inclusive = screen.route == Screen.Home.route } }
-                }
-             },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Icon(icon, contentDescription = label)
-        Text(label, style = MaterialTheme.typography.labelSmall)
-    }
-}
-
-@Composable
-fun DiscoveryButton(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, onClick: () -> Unit) {
-    IconButton(onClick = onClick) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(icon, contentDescription = text)
-            Text(text, style = MaterialTheme.typography.labelSmall)
+            Icon(icon, contentDescription = text, modifier = Modifier.size(24.dp))
+            Text(text, style = MaterialTheme.typography.labelSmall, maxLines = 1)
         }
     }
 }
@@ -274,7 +250,7 @@ fun PeerItem(peer: PeerInfo, onConnectClick: (PeerInfo) -> Unit) {
                 )
             }
             Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
+            Column() {
                 Text(peer.username, style = MaterialTheme.typography.titleMedium)
                 Text("ID: ${peer.userId.take(8)}...", style = MaterialTheme.typography.bodySmall)
                 Text("Last seen: ${formatTimestamp(peer.lastSeen)}", style = MaterialTheme.typography.bodySmall)

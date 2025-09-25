@@ -78,6 +78,7 @@ class NexaApplication : Application(), DataReceiver {
             contactDao = database.contactDao(),
             channelRepository = channelRepository,
             connectionManager = connectionManager,
+            memoryManager = memoryManager,
             dispatcher = Dispatchers.IO
         )
     }

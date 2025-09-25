@@ -22,6 +22,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -72,6 +75,8 @@ fun SettingsScreen(navController: NavController) {
         modifier = Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())
     ) {
         Text("Profile Settings", style = MaterialTheme.typography.headlineMedium)
+        Spacer(modifier = Modifier.height(8.dp))
+        HorizontalDivider(modifier = Modifier.fillMaxWidth())
         Spacer(modifier = Modifier.height(16.dp))
 
         // Profile Picture Display
@@ -113,13 +118,15 @@ fun SettingsScreen(navController: NavController) {
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(modifier = Modifier.height(8.dp))
-        Button(onClick = { pickImageLauncher.launch("image/*") }) {
+        OutlinedButton(onClick = { pickImageLauncher.launch("image/*") }) {
             Text("Change Profile Picture")
         }
 
         Spacer(modifier = Modifier.height(24.dp))
 
         Text("Network Settings", style = MaterialTheme.typography.headlineMedium)
+        Spacer(modifier = Modifier.height(8.dp))
+        HorizontalDivider(modifier = Modifier.fillMaxWidth())
         Spacer(modifier = Modifier.height(16.dp))
 
 
@@ -135,6 +142,8 @@ fun SettingsScreen(navController: NavController) {
         Spacer(modifier = Modifier.height(24.dp))
 
         Text("Privacy Settings", style = MaterialTheme.typography.headlineMedium)
+        Spacer(modifier = Modifier.height(8.dp))
+        HorizontalDivider(modifier = Modifier.fillMaxWidth())
         Spacer(modifier = Modifier.height(16.dp))
 
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -165,6 +174,8 @@ fun SettingsScreen(navController: NavController) {
         Spacer(modifier = Modifier.height(24.dp))
 
         Text("Notification Settings", style = MaterialTheme.typography.headlineMedium)
+        Spacer(modifier = Modifier.height(8.dp))
+        HorizontalDivider(modifier = Modifier.fillMaxWidth())
         Spacer(modifier = Modifier.height(16.dp))
 
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -186,7 +197,7 @@ fun SettingsScreen(navController: NavController) {
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        Button(onClick = { settingsManager.requestBatteryOptimizationExemption() }) {
+        FilledTonalButton(onClick = { settingsManager.requestBatteryOptimizationExemption() }) {
             Text("Request Battery Optimization Exemption")
         }
     }

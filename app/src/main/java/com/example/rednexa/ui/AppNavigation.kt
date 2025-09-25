@@ -16,7 +16,7 @@ import com.example.rednexa.NexaApplication
 import com.example.rednexa.ui.composables.*
 
 sealed class Screen(val route: String) {
-    object Home : Screen("home")
+    object Friends : Screen("friends")
     object Chat : Screen("chat/{chatId}") {
         fun createRoute(chatId: String) = "chat/$chatId"
     }
@@ -36,6 +36,8 @@ sealed class Screen(val route: String) {
     object ChannelDetails : Screen("channel_details/{channelId}") {
         fun createRoute(channelId: String) = "channel_details/$channelId"
     }
+    object Groups : Screen("groups")
+    object Channels : Screen("channels")
 }
 
 @Composable
@@ -49,7 +51,7 @@ fun AppNavigation() {
     LaunchedEffect(Unit) {
         val currentUser = userRepository.getUser()
         startDestination = if (currentUser != null) {
-            Screen.Home.route
+            Screen.Friends.route
         } else {
             Screen.CreateUser.route
         }
@@ -64,8 +66,8 @@ fun AppNavigation() {
         composable(Screen.CreateUser.route) {
             CreateUserScreen(navController = navController)
         }
-        composable(Screen.Home.route) {
-            HomeScreen(navController = navController)
+        composable(Screen.Friends.route) {
+            FriendsScreen(navController = navController)
         }
         composable(Screen.Chat.route) {
             val chatId = it.arguments?.getString("chatId")
@@ -94,6 +96,14 @@ fun AppNavigation() {
             if (channelId != null) {
                 ChannelDetailsScreen(navController = navController, channelId = channelId)
             }
+        }
+        composable(Screen.Groups.route) {
+            // Assuming GroupsScreen will be created next
+            GroupsScreen(navController = navController)
+        }
+        composable(Screen.Channels.route) {
+            // Assuming ChannelsScreen will be created next
+            ChannelsScreen(navController = navController)
         }
         composable(
             route = Screen.FullScreenImageViewer.route,

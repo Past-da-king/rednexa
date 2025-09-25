@@ -1,5 +1,6 @@
 package com.example.rednexa.ui.composables
-
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,6 +28,7 @@ import com.example.rednexa.ui.Screen
 import kotlinx.coroutines.launch
 import java.util.UUID
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateUserScreen(navController: NavController) {
     val context = LocalContext.current
@@ -42,7 +44,7 @@ fun CreateUserScreen(navController: NavController) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Create Your Nexa Profile")
+        Text("Create Your Nexa Profile", style = MaterialTheme.typography.headlineMedium)
         OutlinedTextField(
             value = username,
             onValueChange = { username = it },
@@ -68,7 +70,7 @@ fun CreateUserScreen(navController: NavController) {
                             )
                             userDao.insertUser(user)
                             cryptoManager.ensureKeysExist() // Ensure keys are saved to EncryptedSharedPreferences
-                            navController.navigate(Screen.Home.route) {
+                            navController.navigate(Screen.Friends.route) {
                                 popUpTo(Screen.CreateUser.route) { inclusive = true }
                             }
                         } catch (e: Exception) {

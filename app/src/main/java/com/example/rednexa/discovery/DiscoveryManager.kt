@@ -11,9 +11,12 @@ import com.example.rednexa.network.NetworkPacket
 import com.example.rednexa.storage.ContactDao
 import com.example.rednexa.storage.ContactEntity
 import com.example.rednexa.storage.UserDao
+import com.example.rednexa.utils.MemoryManager
 import com.google.android.gms.nearby.connection.DiscoveredEndpointInfo
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
+import java.io.File
+import com.example.rednexa.crypto.CryptoUtils
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -51,6 +54,7 @@ class DiscoveryManager(
     private val contactDao: ContactDao,
     private val channelRepository: ChannelRepository,
     val connectionManager: ConnectionManager,
+    private val memoryManager: MemoryManager,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) {
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
@@ -96,13 +100,23 @@ class DiscoveryManager(
                 val currentUser = userDao.getUser()
                 if (currentUser != null) {
                     val availableChannels = channelRepository.getAllChannels().first().map { it.id }
+                    val profilePictureData: String? = currentUser.profilePicture?.let { path ->
+                        Log.d("DiscoveryManager", "Preparing profile picture for announcement from path: $path")
+                        val file = File(path)
+                        if (file.exists()) {
+                            CryptoUtils.encodeBase64(file.readBytes())
+                        } else {
+                            Log.w("DiscoveryManager", "Profile picture file not found at path: $path")
+                            null
+                        }
+                    }
                     val announcement = NetworkMessage.DiscoveryAnnouncement(
                         userId = currentUser.id,
                         username = currentUser.username,
                         publicKey = currentUser.publicKey,
                         signingPublicKey = currentUser.signingPublicKey,
                         availableChannels = availableChannels,
-                        profilePicture = currentUser.profilePicture
+                        profilePictureData = profilePictureData
                     )
                     val networkPacket = NetworkPacket(
                         type = NetworkMessage.DiscoveryAnnouncement::class.simpleName!!,
@@ -111,7 +125,7 @@ class DiscoveryManager(
                         timestamp = System.currentTimeMillis()
                     )
                     connectionManager.broadcastToAllPeers(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8))
-                    Log.d("DiscoveryManager", "Sent periodic DiscoveryAnnouncement.")
+                    Log.d("DiscoveryManager", "Sent periodic DiscoveryAnnouncement. Profile picture data included: ${profilePictureData != null}")
                 }
                 delay(delayMillis)
             }
@@ -130,6 +144,20 @@ class DiscoveryManager(
         }
 
         val existingContact = contactDao.getContactById(announcement.userId)
+
+        var savedProfilePicturePath: String? = null
+        announcement.profilePictureData?.let { base64Data ->
+            Log.d("DiscoveryManager", "Received DiscoveryAnnouncement from ${announcement.username} with profile picture data.")
+            try {
+                val imageBytes = CryptoUtils.decodeBase64(base64Data)
+                val fileName = "profile_${announcement.userId}.png" // Or derive from original filename if available
+                savedProfilePicturePath = memoryManager.saveMediaFile(fileName, imageBytes)
+                Log.d("DiscoveryManager", "Decoded and saved profile picture for ${announcement.username} to $savedProfilePicturePath")
+            } catch (e: Exception) {
+                Log.e("DiscoveryManager", "Error decoding or saving profile picture for ${announcement.username}: ${e.message}", e)
+            }
+        }
+
         if (existingContact == null) {
             val newContact = ContactEntity(
                 userId = announcement.userId,
@@ -138,7 +166,7 @@ class DiscoveryManager(
                 signingPublicKey = announcement.signingPublicKey,
                 lastSeen = System.currentTimeMillis(),
                 isTrusted = false,
-                profilePicture = announcement.profilePicture
+                profilePicture = savedProfilePicturePath
             )
             contactDao.insertContact(newContact)
             Log.d("DiscoveryManager", "Added new contact from discovery: ${announcement.username}")
@@ -148,7 +176,7 @@ class DiscoveryManager(
                 publicKey = announcement.publicKey,
                 signingPublicKey = announcement.signingPublicKey,
                 lastSeen = System.currentTimeMillis(),
-                profilePicture = announcement.profilePicture
+                profilePicture = savedProfilePicturePath ?: existingContact.profilePicture // Only update if new data is available
             ))
             Log.d("DiscoveryManager", "Updated existing contact from discovery: ${announcement.username}")
         }
@@ -160,7 +188,7 @@ class DiscoveryManager(
             publicKey = announcement.publicKey,
             signingPublicKey = announcement.signingPublicKey,
             lastSeen = System.currentTimeMillis(),
-            profilePicture = announcement.profilePicture
+            profilePicture = savedProfilePicturePath ?: existingContact?.profilePicture // Use saved path or existing
         )
         _nearbyPeers.value = _nearbyPeers.value + (fromEndpointId to peerInfo)
     }

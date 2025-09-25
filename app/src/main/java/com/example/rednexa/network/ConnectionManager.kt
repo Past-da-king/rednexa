@@ -47,7 +47,7 @@ open class ConnectionManager(private val context: Context, private val dataRecei
             return
         }
         this.localUsername = username
-        val advertisingOptions = AdvertisingOptions.Builder().setStrategy(Strategy.P2P_STAR).build()
+        val advertisingOptions = AdvertisingOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).build()
         connectionsClient.startAdvertising(
             username,
             SERVICE_ID,
@@ -77,7 +77,7 @@ open class ConnectionManager(private val context: Context, private val dataRecei
             Log.d(TAG, "Discovery is already running.")
             return
         }
-        val discoveryOptions = DiscoveryOptions.Builder().setStrategy(Strategy.P2P_STAR).build()
+        val discoveryOptions = DiscoveryOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).build()
         connectionsClient.startDiscovery(
             SERVICE_ID,
             endpointDiscoveryCallback,
