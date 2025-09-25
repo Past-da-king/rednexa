@@ -52,7 +52,7 @@ import java.nio.charset.StandardCharsets
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun ChatScreen(navController: NavController, chatId: String?) {
+fun ChatScreen(navController: NavController, chatId: String?, isChannel: Boolean) {
     requireNotNull(chatId) { "chatId is required" }
 
     val context = LocalContext.current
@@ -62,9 +62,10 @@ fun ChatScreen(navController: NavController, chatId: String?) {
     val userRepository = remember { nexaApp.userRepository }
     val messageRouter = remember { nexaApp.messageRouter }
     val contactRepository = remember { nexaApp.contactRepository }
+    val channelRepository = remember { nexaApp.channelRepository }
     val memoryManager = remember { nexaApp.memoryManager }
 
-    val chatViewModel: ChatViewModel = viewModel(factory = ChatViewModel.provideFactory(messageRepository, userRepository, messageRouter, chatId))
+    val chatViewModel: ChatViewModel = viewModel(factory = ChatViewModel.provideFactory(messageRepository, userRepository, messageRouter, chatId, isChannel))
     val uiState by chatViewModel.uiState.collectAsState()
     
     // Get the contact information to show in the top bar
@@ -110,6 +111,11 @@ fun ChatScreen(navController: NavController, chatId: String?) {
         val permissions = mutableListOf(Manifest.permission.RECORD_AUDIO)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             permissions.add(Manifest.permission.POST_NOTIFICATIONS)
+            permissions.add(Manifest.permission.READ_MEDIA_VIDEO)
+            permissions.add(Manifest.permission.READ_MEDIA_IMAGES)
+            permissions.add(Manifest.permission.READ_MEDIA_AUDIO)
+        } else {
+            permissions.add(Manifest.permission.READ_EXTERNAL_STORAGE)
         }
         val missingPermissions = permissions.filter {
             ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED
@@ -139,68 +145,49 @@ fun ChatScreen(navController: NavController, chatId: String?) {
         }
     }
 
+    val chatTitle by produceState(initialValue = "", chatId, isChannel) {
+        value = if (isChannel) {
+            channelRepository.getChannelById(chatId)?.name ?: "Channel"
+        } else {
+            contactRepository.getContactById(chatId)?.username ?: "Contact"
+        }
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         // Top app bar with contact info
         TopAppBar(
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box {
-                        if (profileBitmap != null) {
-                            Image(
-                                bitmap = profileBitmap.asImageBitmap(),
-                                contentDescription = "Contact Profile Picture",
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(CircleShape)
-                            )
-                        } else {
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.primary),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.People,
-                                    contentDescription = "Contact Icon",
-                                    modifier = Modifier.size(24.dp),
-                                    tint = MaterialTheme.colorScheme.onPrimary
+                    if (!isChannel) {
+                        Box {
+                            if (profileBitmap != null) {
+                                Image(
+                                    bitmap = profileBitmap.asImageBitmap(),
+                                    contentDescription = "Contact Profile Picture",
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(CircleShape)
                                 )
+                            } else {
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.primary),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.People,
+                                        contentDescription = "Contact Icon",
+                                        modifier = Modifier.size(24.dp),
+                                        tint = MaterialTheme.colorScheme.onPrimary
+                                    )
+                                }
                             }
-                        }
-                        // Online status indicator
-                        Box(
-                            modifier = Modifier
-                                .size(12.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (System.currentTimeMillis() - (contact?.lastSeen ?: 0) < 300000) { // Less than 5 minutes
-                                        MaterialTheme.colorScheme.tertiary
-                                    } else {
-                                        MaterialTheme.colorScheme.surfaceVariant
-                                    }
-                                )
-                                .align(Alignment.BottomEnd)
-                                .border(
-                                    1.5.dp,
-                                    MaterialTheme.colorScheme.surface,
-                                    CircleShape
-                                )
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            text = contact?.username ?: "Contact",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            // Online status indicator
                             Box(
                                 modifier = Modifier
-                                    .size(6.dp)
+                                    .size(12.dp)
                                     .clip(CircleShape)
                                     .background(
                                         if (System.currentTimeMillis() - (contact?.lastSeen ?: 0) < 300000) { // Less than 5 minutes
@@ -209,15 +196,22 @@ fun ChatScreen(navController: NavController, chatId: String?) {
                                             MaterialTheme.colorScheme.surfaceVariant
                                         }
                                     )
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = if (System.currentTimeMillis() - (contact?.lastSeen ?: 0) < 300000) "Online" else "Offline",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    .align(Alignment.BottomEnd)
+                                    .border(
+                                        1.5.dp,
+                                        MaterialTheme.colorScheme.surface,
+                                        CircleShape
+                                    )
                             )
                         }
+                        Spacer(modifier = Modifier.width(12.dp))
                     }
+                    Text(
+                        text = chatTitle,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                 }
             },
             navigationIcon = {
@@ -248,6 +242,7 @@ fun ChatScreen(navController: NavController, chatId: String?) {
                     message = message,
                     isCurrentUser = message.senderId == uiState.currentUserId,
                     contact = senderContact,
+                    isChannel = isChannel,
                     voicePlayer = voicePlayer,
                     isPlaying = isPlaying,
                     currentPosition = currentPosition,
@@ -292,14 +287,29 @@ fun ChatScreen(navController: NavController, chatId: String?) {
             )
         }
 
+        val sheetState = rememberModalBottomSheetState()
+
         if (showAttachmentDialog) {
-            AttachmentTypeDialog(
-                onDismiss = { showAttachmentDialog = false },
-                onSelect = { type ->
-                    showAttachmentDialog = false
-                    filePickerLauncher.launch(type)
-                }
-            )
+            ModalBottomSheet(
+                onDismissRequest = { showAttachmentDialog = false },
+                sheetState = sheetState
+            ) {
+                AttachmentSheetContent(
+                                    onSelect = { type ->
+                                        scope.launch {
+                                            sheetState.hide()
+                                            showAttachmentDialog = false
+                                            when (type) {
+                                                "contact_share" -> {
+                                                    navController.navigate(Screen.ContactSelection.createRoute(chatId))
+                                                }
+                                                else -> {
+                                                    filePickerLauncher.launch(type)
+                                                }
+                                            }
+                                        }
+                                    }                )
+            }
         }
 
         // Improved message input area
@@ -499,6 +509,44 @@ fun InputArea(
 }
 
 @Composable
+fun AttachmentSheetContent(onSelect: (String) -> Unit) {
+    Column(modifier = Modifier.padding(16.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+            AttachmentOption(
+                icon = Icons.Default.PhotoLibrary,
+                label = "Image/Video",
+                onClick = { onSelect("image/*,video/*") }
+            )
+            AttachmentOption(
+                icon = Icons.Default.AttachFile,
+                label = "File",
+                onClick = { onSelect("*/*") }
+            )
+            AttachmentOption(
+                icon = Icons.Default.PersonAdd,
+                label = "Contact",
+                onClick = { onSelect("contact_share") }
+            )
+        }
+    }
+}
+
+@Composable
+fun AttachmentOption(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.clickable(onClick = onClick).padding(8.dp)
+    ) {
+        Icon(icon, contentDescription = label, modifier = Modifier.size(40.dp))
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(label, style = MaterialTheme.typography.labelMedium)
+    }
+}
+
+@Composable
 fun AttachmentTypeDialog(
     onDismiss: () -> Unit, 
     onSelect: (String) -> Unit
@@ -512,12 +560,18 @@ fun AttachmentTypeDialog(
             }
         },
         confirmButton = {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                Button(onClick = { onSelect("image/*,video/*") }) {
-                    Text(text = "Image/Video")
+            Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    Button(onClick = { onSelect("image/*,video/*") }) {
+                        Text(text = "Image/Video")
+                    }
+                    Button(onClick = { onSelect("*/*") }) {
+                        Text(text = "File")
+                    }
                 }
-                Button(onClick = { onSelect("*/*") }) {
-                    Text(text = "File")
+                Spacer(modifier = Modifier.height(8.dp))
+                Button(onClick = { onSelect("contact_share") }) { // Use a special string to indicate contact share
+                    Text(text = "Share Contact")
                 }
             }
         },
@@ -535,6 +589,7 @@ fun MessageBubble(
     message: Message,
     isCurrentUser: Boolean,
     contact: Contact?,
+    isChannel: Boolean,
     voicePlayer: VoicePlayer? = null,
     isPlaying: Boolean = false,
     currentPosition: Int = 0,
@@ -557,6 +612,7 @@ fun MessageBubble(
     val context = LocalContext.current
     val nexaApp = context.applicationContext as NexaApplication
     val memoryManager = remember { nexaApp.memoryManager }
+    val scope = rememberCoroutineScope()
 
     val alignment = if (isCurrentUser) {
         Alignment.End
@@ -570,6 +626,40 @@ fun MessageBubble(
             .padding(vertical = 4.dp),
         horizontalArrangement = if (isCurrentUser) Arrangement.End else Arrangement.Start
     ) {
+        if (isChannel && !isCurrentUser) {
+            val senderProfileBitmap: Bitmap? = remember(contact?.profilePicture) {
+                contact?.profilePicture?.let { filePath ->
+                    try {
+                        val file = memoryManager.getMediaFile(File(filePath).name)
+                        if (file != null && file.exists()) {
+                            BitmapFactory.decodeFile(file.absolutePath)
+                        } else {
+                            null
+                        }
+                    } catch (e: Exception) {
+                        null
+                    }
+                }
+            }
+            if (senderProfileBitmap != null) {
+                Image(
+                    bitmap = senderProfileBitmap.asImageBitmap(),
+                    contentDescription = "Sender Profile Picture",
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Default.Person,
+                    contentDescription = "Sender Icon",
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+        }
         Card(
             modifier = Modifier
                 .wrapContentWidth(align = Alignment.Start, unbounded = false)
@@ -593,6 +683,14 @@ fun MessageBubble(
             }
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
+                if (isChannel && !isCurrentUser) {
+                    Text(
+                        text = contact?.username ?: "Unknown",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 4.dp)
+                    )
+                }
                 when (message.type) {
                     MessageType.TEXT -> {
                         Text(
@@ -693,6 +791,31 @@ fun MessageBubble(
                                     style = MaterialTheme.typography.bodySmall
                                 )
                             }
+                        }
+                    }
+                    MessageType.CONTACT_SHARE -> {
+                        val sharedContactId = message.content.substringAfter("Shared contact: ").substringAfter("Received contact: ")
+                        val sharedContact by produceState<Contact?>(initialValue = null, sharedContactId) {
+                            value = nexaApp.contactRepository.getContactById(sharedContactId)
+                        }
+
+                        if (sharedContact != null) {
+                            Column {
+                                Text("Contact Share", style = MaterialTheme.typography.titleMedium, color = textColor)
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text("Name: ${sharedContact!!.username}", color = textColor)
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Button(onClick = {
+                                    scope.launch {
+                                        nexaApp.contactRepository.insertContact(sharedContact!!)
+                                        Toast.makeText(context, "${sharedContact!!.username} added to contacts", Toast.LENGTH_SHORT).show()
+                                    }
+                                }) {
+                                    Text("Add Contact")
+                                }
+                            }
+                        } else {
+                            Text("Loading shared contact...", color = textColor)
                         }
                     }
                 }

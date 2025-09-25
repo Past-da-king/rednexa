@@ -24,7 +24,7 @@ data class ChatUiState(
     val error: String? = null
 )
 
-class ChatViewModel(private val messageRepository: MessageRepository, private val userRepository: UserRepository, private val messageRouter: MessageRouter, private val chatId: String) : ViewModel() {
+class ChatViewModel(private val messageRepository: MessageRepository, private val userRepository: UserRepository, private val messageRouter: MessageRouter, private val chatId: String, private val isChannel: Boolean) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ChatUiState())
     val uiState: StateFlow<ChatUiState> = _uiState.asStateFlow()
@@ -117,11 +117,12 @@ class ChatViewModel(private val messageRepository: MessageRepository, private va
             messageRepository: MessageRepository,
             userRepository: UserRepository,
             messageRouter: MessageRouter,
-            chatId: String
+            chatId: String,
+            isChannel: Boolean
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return ChatViewModel(messageRepository, userRepository, messageRouter, chatId) as T
+                return ChatViewModel(messageRepository, userRepository, messageRouter, chatId, isChannel) as T
             }
         }
     }

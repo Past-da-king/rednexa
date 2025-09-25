@@ -3,7 +3,7 @@ package com.example.rednexa.model
 import com.example.rednexa.storage.MessageEntity
 
 enum class MessageType {
-    TEXT, VOICE, IMAGE, VIDEO, FILE
+    TEXT, VOICE, IMAGE, VIDEO, FILE, CONTACT_SHARE
 }
 
 data class Message(

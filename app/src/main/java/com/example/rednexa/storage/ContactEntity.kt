@@ -3,6 +3,9 @@ package com.example.rednexa.storage
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 @Entity(tableName = "contacts")
 data class ContactEntity(
     @PrimaryKey val userId: String,

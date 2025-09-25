@@ -73,4 +73,10 @@ sealed class NetworkMessage {
         val signingPublicKey: String,
         val timestamp: Long
     ) : NetworkMessage()
+
+    @Serializable
+    data class ContactShare(
+        val contact: com.example.rednexa.storage.ContactEntity,
+        val timestamp: Long
+    ) : NetworkMessage()
 }

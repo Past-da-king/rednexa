@@ -17,8 +17,8 @@ import com.example.rednexa.ui.composables.*
 
 sealed class Screen(val route: String) {
     object Friends : Screen("friends")
-    object Chat : Screen("chat/{chatId}") {
-        fun createRoute(chatId: String) = "chat/$chatId"
+    object Chat : Screen("chat/{chatId}/{isChannel}") {
+        fun createRoute(chatId: String, isChannel: Boolean) = "chat/$chatId/$isChannel"
     }
     object Discovery : Screen("discovery")
     object Settings : Screen("settings")
@@ -38,6 +38,9 @@ sealed class Screen(val route: String) {
     }
     object Groups : Screen("groups")
     object Channels : Screen("channels")
+    object ContactSelection : Screen("contact_selection/{chatId}") {
+        fun createRoute(chatId: String) = "contact_selection/$chatId"
+    }
 }
 
 @Composable
@@ -69,9 +72,16 @@ fun AppNavigation() {
         composable(Screen.Friends.route) {
             FriendsScreen(navController = navController)
         }
-        composable(Screen.Chat.route) {
+        composable(
+            route = Screen.Chat.route,
+            arguments = listOf(
+                navArgument("chatId") { type = NavType.StringType },
+                navArgument("isChannel") { type = NavType.BoolType }
+            )
+        ) {
             val chatId = it.arguments?.getString("chatId")
-            ChatScreen(navController = navController, chatId = chatId)
+            val isChannel = it.arguments?.getBoolean("isChannel") ?: false
+            ChatScreen(navController = navController, chatId = chatId, isChannel = isChannel)
         }
         composable(Screen.Discovery.route) {
             DiscoveryScreen(navController = navController)
@@ -121,6 +131,15 @@ fun AppNavigation() {
             val videoPath = it.arguments?.getString("videoPath")
             if (videoPath != null) {
                 VideoPlayerScreen(videoPath = videoPath)
+            }
+        }
+        composable(
+            route = Screen.ContactSelection.route,
+            arguments = listOf(navArgument("chatId") { type = NavType.StringType })
+        ) {
+            val chatId = it.arguments?.getString("chatId")
+            if (chatId != null) {
+                ContactSelectionScreen(navController = navController, chatId = chatId)
             }
         }
     }

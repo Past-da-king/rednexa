@@ -107,6 +107,10 @@ class MessageRouter(
                     val userInfoResponse = Json.decodeFromString<NetworkMessage.UserInfoResponse>(networkPacket.payload)
                     Log.d("MessageRouter", "UserInfoResponse received, deferring to DiscoveryManager.")
                 }
+                NetworkMessage.ContactShare::class.simpleName -> {
+                    val contactShare = Json.decodeFromString<NetworkMessage.ContactShare>(networkPacket.payload)
+                    handleContactShare(contactShare, networkPacket.senderId, currentUser.id)
+                }
                 else -> Log.w("MessageRouter", "Unknown NetworkMessage type: ${networkPacket.type}")
             }
         } catch (e: Exception) {
@@ -136,46 +140,80 @@ class MessageRouter(
             return
         }
 
-        if (chatMessage.recipientId == currentUserId) {
-            val decryptedContent = cryptoManager.decryptMessage(
-                chatMessage.encryptedContent,
-                senderContact.publicKey
-            )
-            if (decryptedContent != null) {
-                val actualContent: String
-                val actualFilePath: String?
+        val isChannelMessage = channelManager.getChannelMembers(chatMessage.recipientId).isNotEmpty()
 
-                if (chatMessage.messageType != MessageType.TEXT.name) {
-                    val fileBytes = CryptoUtils.decodeBase64(decryptedContent)
-                    val fileName = "${chatMessage.messageId}.${getFileExtension(chatMessage.messageType)}"
-                    actualFilePath = memoryManager.saveMediaFile(fileName, fileBytes)
-                    actualContent = "[${chatMessage.messageType} Message]"
-                } else {
-                    actualContent = decryptedContent
-                    actualFilePath = null
-                }
-
-                val messageEntity = MessageEntity(
-                    id = chatMessage.messageId,
-                    senderId = chatMessage.senderId,
-                    recipientId = chatMessage.recipientId,
-                    content = actualContent,
-                    type = chatMessage.messageType,
-                    timestamp = chatMessage.timestamp,
-                    hops = chatMessage.hops,
-                    isDelivered = true,
-                    filePath = actualFilePath,
-                    signature = chatMessage.signature
-                )
-                messageDao.insertMessage(messageEntity)
-                Log.d("MessageRouter", "Message ${chatMessage.messageId} delivered to current user.")
-
-                sendDeliveryReceipt(chatMessage.messageId, chatMessage.senderId)
-            } else {
-                Log.e("MessageRouter", "Failed to decrypt message ${chatMessage.messageId}")
+        if (isChannelMessage) {
+            val channelMembers = channelManager.getChannelMembers(chatMessage.recipientId)
+            if (channelMembers.contains(currentUserId)) {
+                // Message is for a channel I am a member of
+                saveAndProcessMessage(chatMessage, senderContact.publicKey)
+                // Forward to other members
+                forwardMessageToChannel(chatMessage, currentUserId, channelMembers)
             }
+        } else if (chatMessage.recipientId == currentUserId) {
+            // Direct message for me
+            saveAndProcessMessage(chatMessage, senderContact.publicKey)
         } else {
+            // Not for me, forward it
             forwardMessage(chatMessage, currentUserId)
+        }
+    }
+
+    private suspend fun saveAndProcessMessage(chatMessage: NetworkMessage.ChatMessage, senderPublicKey: String) {
+        val decryptedContent = cryptoManager.decryptMessage(
+            chatMessage.encryptedContent,
+            senderPublicKey
+        )
+        if (decryptedContent != null) {
+            val actualContent: String
+            val actualFilePath: String?
+
+            if (chatMessage.messageType != MessageType.TEXT.name && chatMessage.messageType != MessageType.CONTACT_SHARE.name) {
+                val fileBytes = CryptoUtils.decodeBase64(decryptedContent)
+                val fileName = "${chatMessage.messageId}.${getFileExtension(chatMessage.messageType)}"
+                actualFilePath = memoryManager.saveMediaFile(fileName, fileBytes)
+                actualContent = "[${chatMessage.messageType} Message]"
+            } else {
+                actualContent = decryptedContent
+                actualFilePath = null
+            }
+
+            val messageEntity = MessageEntity(
+                id = chatMessage.messageId,
+                senderId = chatMessage.senderId,
+                recipientId = chatMessage.recipientId,
+                content = actualContent,
+                type = chatMessage.messageType,
+                timestamp = chatMessage.timestamp,
+                hops = chatMessage.hops,
+                isDelivered = true,
+                filePath = actualFilePath,
+                signature = chatMessage.signature
+            )
+            messageDao.insertMessage(messageEntity)
+            Log.d("MessageRouter", "Message ${chatMessage.messageId} delivered and saved.")
+
+            sendDeliveryReceipt(chatMessage.messageId, chatMessage.senderId)
+        } else {
+            Log.e("MessageRouter", "Failed to decrypt message ${chatMessage.messageId}")
+        }
+    }
+
+    private suspend fun forwardMessageToChannel(chatMessage: NetworkMessage.ChatMessage, currentUserId: String, channelMembers: List<String>) {
+        for (memberId in channelMembers) {
+            if (memberId != currentUserId && memberId != chatMessage.senderId) {
+                val memberContact = contactDao.getContactById(memberId)
+                if (memberContact != null) {
+                    val networkPacket = NetworkPacket(
+                        type = NetworkMessage.ChatMessage::class.simpleName!!,
+                        payload = Json.encodeToString(chatMessage.copy(hops = chatMessage.hops + 1)),
+                        senderId = currentUserId,
+                        timestamp = System.currentTimeMillis()
+                    )
+                    messageSender.sendPacket(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8), memberId)
+                    Log.d("MessageRouter", "Forwarded channel message ${chatMessage.messageId} to member $memberId")
+                }
+            }
         }
     }
 
@@ -345,5 +383,54 @@ class MessageRouter(
         pendingMessages.forEach { messageEntity ->
             sendMessage(messageEntity)
         }
+    }
+
+    suspend fun sendContactShare(contactToShare: com.example.rednexa.storage.ContactEntity, recipientId: String) {
+        val currentUser = userDao.getUser() ?: return
+        val contactShareMessage = NetworkMessage.ContactShare(contact = contactToShare, timestamp = System.currentTimeMillis())
+        val networkPacket = NetworkPacket(
+            type = NetworkMessage.ContactShare::class.simpleName!!,
+            payload = Json.encodeToString(contactShareMessage),
+            senderId = currentUser.id,
+            timestamp = System.currentTimeMillis()
+        )
+        messageSender.sendPacket(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8), recipientId)
+        Log.d("MessageRouter", "Contact ${contactToShare.username} shared with $recipientId.")
+
+        // Also save a local message indicating the share
+        val localMessage = MessageEntity(
+            id = UUID.randomUUID().toString(),
+            senderId = currentUser.id,
+            recipientId = recipientId,
+            content = "Shared contact: ${contactToShare.userId}", // Changed to userId
+            type = MessageType.CONTACT_SHARE.name,
+            timestamp = System.currentTimeMillis(),
+            hops = 0,
+            isDelivered = true, // Mark as delivered locally
+            filePath = null,
+            signature = ""
+        )
+        messageDao.insertMessage(localMessage)
+    }
+
+    private suspend fun handleContactShare(contactShare: NetworkMessage.ContactShare, senderId: String, currentUserId: String) {
+        // Add/update the shared contact in the recipient's contact list
+        contactDao.insertContact(contactShare.contact)
+        Log.d("MessageRouter", "Received and saved shared contact: ${contactShare.contact.username}")
+
+        // Create a local message to display in the chat
+        val localMessage = MessageEntity(
+            id = UUID.randomUUID().toString(),
+            senderId = senderId,
+            recipientId = currentUserId, // The current user is the recipient of this message
+            content = "Received contact: ${contactShare.contact.userId}", // Changed to userId
+            type = MessageType.CONTACT_SHARE.name,
+            timestamp = contactShare.timestamp,
+            hops = 0,
+            isDelivered = true,
+            filePath = null,
+            signature = ""
+        )
+        messageDao.insertMessage(localMessage)
     }
 }
