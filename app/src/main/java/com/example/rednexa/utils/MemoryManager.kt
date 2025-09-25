@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 class MemoryManager(private val context: Context, private val messageRepository: MessageRepository, private val scope: CoroutineScope) {
@@ -69,9 +70,11 @@ class MemoryManager(private val context: Context, private val messageRepository:
             val fileName = getFileName(uri) ?: "file_${System.currentTimeMillis()}"
             val file = File(mediaDirectory, fileName)
             val outputStream = FileOutputStream(file)
+            Log.d("MemoryManager", "Copying file to: ${file.absolutePath} with name: $fileName")
             inputStream.copyTo(outputStream)
             inputStream.close()
             outputStream.close()
+            Log.d("MemoryManager", "Successfully copied URI: $uri to local path: ${file.absolutePath}")
             file
         } catch (e: Exception) {
             Log.e("MemoryManager", "Error copying file from URI: $uri", e)
@@ -80,30 +83,9 @@ class MemoryManager(private val context: Context, private val messageRepository:
     }
 
     private fun getFileName(uri: Uri): String? {
-        var result: String? = null
-        if (uri.scheme == "content") {
-            val cursor: Cursor? = context.contentResolver.query(uri, null, null, null, null)
-            try {
-                if (cursor != null && cursor.moveToFirst()) {
-                    val displayNameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                    if (displayNameIndex != -1) {
-                        result = cursor.getString(displayNameIndex)
-                    }
-                }
-            } finally {
-                cursor?.close()
-            }
-        }
-        if (result == null) {
-            result = uri.path
-            val cut = result?.lastIndexOf('/')
-            if (cut != null && cut != -1) {
-                if (result != null) {
-                    result = result.substring(cut + 1)
-                }
-            }
-        }
-        return result
+        // Always generate a unique filename to avoid issues with content URIs
+        val extension = context.contentResolver.getType(uri)?.substringAfterLast('/') ?: "dat"
+        return "${UUID.randomUUID()}.$extension"
     }
 
     fun saveMediaFile(fileName: String, data: ByteArray): String {

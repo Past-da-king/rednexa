@@ -119,9 +119,14 @@ class MessageRouter(
     }
 
     private suspend fun handleChatMessage(chatMessage: NetworkMessage.ChatMessage, currentUserId: String, fromPeerId: String) {
+        // Check if this specific chat message has been processed before
         if (seenMessages.containsKey(chatMessage.messageId)) {
-            Log.d("MessageRouter", "Duplicate chat message received, ignoring.")
-            return
+            Log.d("MessageRouter", "Duplicate chat message ${chatMessage.messageId} received. Checking if it's for me.")
+            // If it's for me, send a delivery receipt again in case the previous one was lost
+            if (chatMessage.recipientId == currentUserId) {
+                sendDeliveryReceipt(chatMessage.messageId, chatMessage.senderId)
+            }
+            return // Already processed, or not for me and already forwarded
         }
         seenMessages[chatMessage.messageId] = System.currentTimeMillis()
 
@@ -155,7 +160,7 @@ class MessageRouter(
             saveAndProcessMessage(chatMessage, senderContact.publicKey)
         } else {
             // Not for me, forward it
-            forwardMessage(chatMessage, currentUserId)
+            forwardMessage(chatMessage, currentUserId, fromPeerId)
         }
     }
 
@@ -227,17 +232,50 @@ class MessageRouter(
         }
     }
 
-    private suspend fun forwardMessage(chatMessage: NetworkMessage.ChatMessage, currentUserId: String) {
-        Log.d("MessageRouter", "Forwarding message ${chatMessage.messageId} from ${chatMessage.senderId} to ${chatMessage.recipientId} with hop count ${chatMessage.hops + 1}")
+    private suspend fun forwardMessage(chatMessage: NetworkMessage.ChatMessage, currentUserId: String, fromPeerId: String) {
+        Log.d("MessageRouter", "Attempting to forward message ${chatMessage.messageId} from ${chatMessage.senderId} to ${chatMessage.recipientId} with hop count ${chatMessage.hops + 1}")
+
         val nextHopMessage = chatMessage.copy(hops = chatMessage.hops + 1)
-        val networkPacket = NetworkPacket(
-            type = NetworkMessage.ChatMessage::class.simpleName!!,
-            payload = Json.encodeToString(nextHopMessage),
-            senderId = currentUserId, // Our ID as the forwarder
-            timestamp = System.currentTimeMillis()
-        )
-        messageSender.sendPacket(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8), currentUserId)
-        Log.d("MessageRouter", "Message ${chatMessage.messageId} forwarded.")
+
+        // Get all currently connected peers (user IDs)
+        val allConnectedPeers = messageSender.getAvailablePeerIds()
+
+        // Filter out the immediate sender (fromPeerId) and the original sender
+        val eligiblePeers = allConnectedPeers.filter { peerId ->
+            peerId != fromPeerId && peerId != chatMessage.senderId
+        }.toMutableList()
+
+        // Try to send directly to the recipient if they are connected
+        if (eligiblePeers.contains(chatMessage.recipientId)) {
+            val networkPacket = NetworkPacket(
+                type = NetworkMessage.ChatMessage::class.simpleName!!,
+                payload = Json.encodeToString(nextHopMessage),
+                senderId = currentUserId,
+                timestamp = System.currentTimeMillis()
+            )
+            messageSender.sendPacket(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8), chatMessage.recipientId)
+            Log.d("MessageRouter", "Message ${chatMessage.messageId} forwarded directly to recipient ${chatMessage.recipientId}.")
+            return // Message delivered directly, no need for further forwarding
+        }
+
+        // If not delivered directly, forward to up to 3 random eligible intermediaries
+        val peersToForwardTo = eligiblePeers.shuffled().take(3)
+
+        if (peersToForwardTo.isEmpty()) {
+            Log.d("MessageRouter", "No eligible peers to forward message ${chatMessage.messageId} to.")
+            return
+        }
+
+        for (peerId in peersToForwardTo) {
+            val networkPacket = NetworkPacket(
+                type = NetworkMessage.ChatMessage::class.simpleName!!,
+                payload = Json.encodeToString(nextHopMessage),
+                senderId = currentUserId, // Our ID as the forwarder
+                timestamp = System.currentTimeMillis()
+            )
+            messageSender.sendPacket(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8), peerId)
+            Log.d("MessageRouter", "Message ${chatMessage.messageId} forwarded to intermediary $peerId.")
+        }
     }
 
     suspend fun sendMessage(messageEntity: MessageEntity) {
@@ -272,21 +310,19 @@ class MessageRouter(
     }
 
     private suspend fun sendEncryptedMessageToRecipient(originalMessage: MessageEntity, sender: com.example.rednexa.model.User, recipientContact: com.example.rednexa.model.Contact) {
+        Log.d("MessageRouter", "sendEncryptedMessageToRecipient received filePath: ${originalMessage.filePath}")
         var finalMessageEntity = originalMessage
         val contentToEncrypt: String
 
         if (originalMessage.filePath != null) {
-            val file = if (originalMessage.filePath.startsWith("content://")) {
-                memoryManager.copyFileFromUri(android.net.Uri.parse(originalMessage.filePath))
-            } else {
-                File(originalMessage.filePath)
-            }
+            // File should already be copied to local storage by ChatViewModel
+            val file = File(originalMessage.filePath)
 
-            if (file != null && file.exists()) {
+            if (file.exists()) {
                 finalMessageEntity = originalMessage.copy(filePath = file.absolutePath)
                 contentToEncrypt = CryptoUtils.encodeBase64(file.readBytes())
             } else {
-                Log.e("MessageRouter", "File not found for multimedia message: ${originalMessage.filePath}")
+                Log.e("MessageRouter", "Local file not found for multimedia message: ${originalMessage.filePath}")
                 return
             }
         } else {

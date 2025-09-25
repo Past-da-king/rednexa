@@ -1,170 +1,40 @@
-24 19:09:46.914  1627-1627  VRI[MainAc...y]@f59157f com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
-2025-09-24 19:09:46.959  1627-1627  NearbyConnections       com.example.rednexa                  D  Discovery started with NFC requested, but there is no NfcDispatcher available. Discovery will continue over other mediums instead. To use NFC discovery, pass in an Activity when calling Nearby.getConnectionsClient().
-2025-09-24 19:09:46.959  1627-1627  ConnectionManager       com.example.rednexa                  D  Discovery started successfully.
-2025-09-24 19:09:49.188  1627-1650  MessageRouter           com.example.rednexa                  D  Retrying 0 pending messages.
-2025-09-24 19:09:49.866  1627-1627  ConnectionManager       com.example.rednexa                  D  Endpoint found: W03Q, info: ref
-2025-09-24 19:09:49.866  1627-1627  DiscoveryManager        com.example.rednexa                  D  Discovered endpoint: W03Q (ref)
-2025-09-24 19:09:49.991  1627-1650  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:09:49.991  1627-1650  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:09:52.488  1627-1627  ConnectionManager       com.example.rednexa                  E  Connection request to W03Q failed. (Ask Gemini)
-                                                                                                    com.google.android.gms.common.api.ApiException: 8012: STATUS_ENDPOINT_IO_ERROR
-                                                                                                    	at com.google.android.gms.internal.nearby.zzdo.setFailedResult(com.google.android.gms:play-services-nearby@@19.2.0:1)
-                                                                                                    	at com.google.android.gms.internal.nearby.zzce.zzb(com.google.android.gms:play-services-nearby@@19.2.0:4)
-                                                                                                    	at com.google.android.gms.internal.nearby.zzfr.zza(com.google.android.gms:play-services-nearby@@19.2.0:3)
-                                                                                                    	at com.google.android.gms.internal.nearby.zzb.onTransact(com.google.android.gms:play-services-nearby@@19.2.0:3)
-                                                                                                    	at android.os.Binder.execTransactInternal(Binder.java:1541)
-                                                                                                    	at android.os.Binder.execTransact(Binder.java:1480)
-2025-09-24 19:09:54.996  1627-1650  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:09:54.996  1627-1650  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:10:00.010  1627-1650  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:10:00.010  1627-1650  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:10:05.030  1627-1650  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:10:05.031  1627-1650  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:10:06.207  1627-1627  VRI[MainAc...y]@f59157f com.example.rednexa                  I  ViewPostIme pointer 0
-2025-09-24 19:10:06.221  1627-1627  VRI[MainAc...y]@f59157f com.example.rednexa                  I  call setFrameRateCategory for touch hint category=high hint, reason=touch, vri=VRI[MainActivity]@f59157f
-2025-09-24 19:10:06.229  1627-1627  VRI[MainAc...y]@f59157f com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
-2025-09-24 19:10:06.308  1627-1627  VRI[MainAc...y]@f59157f com.example.rednexa                  I  ViewPostIme pointer 1
-2025-09-24 19:10:06.835  1627-1627  VRI[MainAc...y]@f59157f com.example.rednexa                  I  ViewPostIme pointer 0
-2025-09-24 19:10:06.866  1627-1627  View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{fc71dac VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-24 19:10:06.866  1627-1627  View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=android.view.View{b842c2a V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-24 19:10:06.936  1627-1627  VRI[MainAc...y]@f59157f com.example.rednexa                  I  ViewPostIme pointer 1
-2025-09-24 19:10:06.945  1627-1627  View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{fc71dac VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-24 19:10:06.945  1627-1627  View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=android.view.View{b842c2a V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-24 19:10:08.694  1627-1627  VRI[MainAc...y]@f59157f com.example.rednexa                  I  ViewPostIme pointer 0
-2025-09-24 19:10:08.719  1627-1627  View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{fc71dac VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-24 19:10:08.720  1627-1627  View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=android.view.View{b842c2a V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-24 19:10:08.786  1627-1627  VRI[MainAc...y]@f59157f com.example.rednexa                  I  ViewPostIme pointer 1
-2025-09-24 19:10:08.914  1627-1627  View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{fc71dac VFED..... ......ID 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-24 19:10:08.914  1627-1627  View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=-4.0, this=android.view.View{b842c2a V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-24 19:10:08.944  1627-1627  View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{fc71dac VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-24 19:10:08.945  1627-1627  View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=android.view.View{b842c2a V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-24 19:10:08.974  1627-1627  View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{fc71dac VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-24 19:10:08.974  1627-1627  View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=-4.0, this=android.view.View{b842c2a V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-24 19:10:09.654  1627-1627  View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{fc71dac VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-24 19:10:09.654  1627-1627  View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=android.view.View{b842c2a V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-24 19:10:10.063  1627-2005  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:10:10.063  1627-2005  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:10:10.121  1627-1627  VRI[MainAc...y]@f59157f com.example.rednexa                  I  ViewPostIme pointer 0
-2025-09-24 19:10:10.137  1627-1627  View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{fc71dac VFED..... ........ 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-24 19:10:10.138  1627-1627  View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=android.view.View{b842c2a V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-24 19:10:10.218  1627-1627  VRI[MainAc...y]@f59157f com.example.rednexa                  I  ViewPostIme pointer 1
-2025-09-24 19:10:10.243  1627-1649  ConnectionManager       com.example.rednexa                  D  Advertising is already running.
-2025-09-24 19:10:10.244  1627-1649  ConnectionManager       com.example.rednexa                  D  Discovery is already running.
-2025-09-24 19:10:10.250  1627-1627  WindowOnBackDispatcher  com.example.rednexa                  W  OnBackInvokedCallback is not enabled for the application.
-                                                                                                    Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
-2025-09-24 19:10:10.263  1627-1649  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:10:10.263  1627-1649  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:10:10.304  1627-1633  InputTransport          com.example.rednexa                  D  Input channel destroyed: 'ClientS', fd=160
-2025-09-24 19:10:10.351  1627-1627  View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{fc71dac VFED..... ......ID 0,0-1080,2251 aid=1073741824}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1949 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-24 19:10:10.351  1627-1627  View                    com.example.rednexa                  I  setRequestedFrameRate frameRate=-4.0, this=android.view.View{b842c2a V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:3314 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:1950 android.view.View.draw:26151 android.view.View.updateDisplayListIfDirty:24988 android.view.ViewGroup.recreateChildDisplayList:4768 
-2025-09-24 19:10:10.357  1627-1649  ConnectionManager       com.example.rednexa                  D  Advertising is already running.
-2025-09-24 19:10:10.358  1627-1649  ConnectionManager       com.example.rednexa                  D  Discovery is already running.
-2025-09-24 19:10:10.370  1627-1649  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:10:10.370  1627-1649  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-
-
-
-.....
-....
-...
-
-
-2025-09-24 19:13:50.157  1627-3343  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:13:50.545  1627-1627  ImeFocusController      com.example.rednexa                  I  onPreWindowFocus: skipped hasWindowFocus=false mHasImeFocus=true
-2025-09-24 19:13:50.546  1627-1627  ImeFocusController      com.example.rednexa                  I  onPostWindowFocus: skipped hasWindowFocus=false mHasImeFocus=true
-2025-09-24 19:13:55.177  1627-3343  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:13:55.177  1627-3343  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:14:00.200  1627-3343  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:14:00.200  1627-3343  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:14:05.220  1627-3343  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:14:05.220  1627-3343  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:14:10.253  1627-1688  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:14:10.253  1627-1688  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:14:13.976  1627-1627  InsetsSourceConsumer    com.example.rednexa                  I  applyRequestedVisibilityToControl: visible=true, type=navigationBars, host=com.example.rednexa/com.example.rednexa.MainActivity
-2025-09-24 19:14:13.977  1627-1627  InsetsSourceConsumer    com.example.rednexa                  I  applyRequestedVisibilityToControl: visible=true, type=statusBars, host=com.example.rednexa/com.example.rednexa.MainActivity
-2025-09-24 19:14:13.990  1627-1627  VRI[MainAc...y]@fd3170c com.example.rednexa                  D  mThreadedRenderer.initializeIfNeeded()#2 mSurface={isValid=true 0xb400006df2122520}
-2025-09-24 19:14:13.990  1627-1627  InputMethodManagerUtils com.example.rednexa                  D  startInputInner - Id : 0
-2025-09-24 19:14:13.991  1627-1627  InputMethodManager      com.example.rednexa                  I  startInputInner - IInputMethodManagerGlobalInvoker.startInputOrWindowGainedFocus
-2025-09-24 19:14:14.005  1627-3209  InputTransport          com.example.rednexa                  D  Input channel constructed: 'ClientS', fd=162
-2025-09-24 19:14:15.271  1627-1688  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:14:15.271  1627-1688  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:14:15.649  1627-1627  VRI[MainAc...y]@fd3170c com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
-2025-09-24 19:14:15.712  1627-1627  VRI[MainAc...y]@fd3170c com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
-2025-09-24 19:14:17.325  1627-1627  VRI[MainAc...y]@fd3170c com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
-2025-09-24 19:14:19.211  1627-1688  MessageRouter           com.example.rednexa                  D  Retrying 0 pending messages.
-2025-09-24 19:14:20.313  1627-1688  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:14:20.313  1627-1688  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:14:25.354  1627-1688  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:14:25.354  1627-1688  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:14:30.376  1627-1688  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:14:30.376  1627-1688  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:14:35.411  1627-1688  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:14:35.412  1627-1688  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-
-
-
-
-
-
-
-
-
-
-
-2025-09-24 19:21:57.702  1627-1651  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:22:02.735  1627-1651  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:22:02.735  1627-1651  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:22:07.774  1627-1650  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:22:07.775  1627-1650  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:22:12.808  1627-1650  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:22:12.809  1627-1650  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:22:17.843  1627-1651  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:22:17.843  1627-1651  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:22:19.262  1627-1651  MessageRouter           com.example.rednexa                  D  Retrying 0 pending messages.
-2025-09-24 19:22:22.876  1627-1651  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:22:22.876  1627-1651  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:22:27.901  1627-1651  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:22:27.901  1627-1651  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:22:32.935  1627-1650  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:22:32.935  1627-1650  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:22:37.974  1627-1650  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:22:37.975  1627-1650  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:22:42.988  1627-1650  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:22:42.988  1627-1650  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:22:48.004  1627-1650  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:22:48.004  1627-1650  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:22:49.259  1627-1650  MessageRouter           com.example.rednexa                  D  Retrying 0 pending messages.
-2025-09-24 19:22:53.018  1627-1650  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:22:53.019  1627-1650  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:22:58.054  1627-1650  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:22:58.054  1627-1650  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:23:03.067  1627-1651  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:23:03.067  1627-1651  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:23:08.103  1627-1651  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:23:08.104  1627-1651  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:23:13.138  1627-1651  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:23:13.138  1627-1651  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:23:14.160 24421-2066  NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [SYSTEM][WIFI_LAN][START_LISTENING_INCOMING_CONNECTION][ACCEPT_CONNECTION_FAILED][SOCKET_CLOSED], service-id=com.example.rednexa.SERVICE_ID
-2025-09-24 19:23:18.152  1627-1650  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:23:18.152  1627-1650  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:23:19.264  1627-1651  MessageRouter           com.example.rednexa                  D  Retrying 0 pending messages.
-2025-09-24 19:23:23.196  1627-1650  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-24 19:23:23.196  1627-1650  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:23:24.413  1627-1627  ConnectionManager       com.example.rednexa                  D  Connection initiated from: W03Q, name: ref
-2025-09-24 19:23:24.435  1627-1627  ConnectionManager       com.example.rednexa                  D  Connection successful with W03Q
-2025-09-24 19:23:24.835 24421-7365  NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [NETWORK][BLUETOOTH][RECEIVE_PAYLOAD][RECEIVE_PAYLOAD_FAILED][UNKNOWN], service-id=com.example.rednexa.SERVICE_ID
-2025-09-24 19:23:26.653  1627-1627  ConnectionManager       com.example.rednexa                  D  Payload received from W03Q
-2025-09-24 19:23:26.677  1627-1650  NexaApplication         com.example.rednexa                  D  Received packet from W03Q of type DiscoveryAnnouncement
-2025-09-24 19:23:26.779  1627-1651  DiscoveryManager        com.example.rednexa                  D  Added new contact from discovery: ref
-2025-09-24 19:23:28.210  1627-1650  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 1 peers.
-2025-09-24 19:23:28.210  1627-1650  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:23:31.568  1627-1627  ConnectionManager       com.example.rednexa                  D  Payload received from W03Q
-2025-09-24 19:23:31.572  1627-1650  NexaApplication         com.example.rednexa                  D  Received packet from W03Q of type DiscoveryAnnouncement
-2025-09-24 19:23:31.595  1627-1650  DiscoveryManager        com.example.rednexa                  D  Updated existing contact from discovery: ref
-2025-09-24 19:23:33.222  1627-3341  ConnectionManager       com.example.rednexa                  D  Broadcasted data to 1 peers.
-2025-09-24 19:23:33.222  1627-3341  DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement.
-2025-09-24 19:23:36.584  1627-1627  ConnectionManager       com.example.rednexa                  D  Payload received from W03Q
-2025-09-24 19:23:36.589  1627-1688  NexaApplication         com.example.
-
-
-
+2025-09-25 17:50:29.717 24548-24548 InputMethodManagerUtils com.example.rednexa                  D  startInputInner - Id : 0
+2025-09-25 17:50:29.717 24548-24548 InputMethodManager      com.example.rednexa                  I  startInputInner - IInputMethodManagerGlobalInvoker.startInputOrWindowGainedFocus
+2025-09-25 17:50:29.778 24548-26806 InputTransport          com.example.rednexa                  D  Input channel constructed: 'ClientS', fd=160
+2025-09-25 17:50:30.831 25048-28610 NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [NETWORK][BLE][START_DISCOVERING][L2CAP_FETCH_ADVERTISEMENT_FAILED][UNKNOWN], service-id="NearbyConnections.EnvironmentMonitor, NearbySharing, com.example.rednexa.SERVICE_ID"
+2025-09-25 17:50:34.196 24548-24548 VRI[MainAc...y]@f59157f com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
+2025-09-25 17:50:34.613 25048-28611 NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [NETWORK][BLE][START_DISCOVERING][L2CAP_FETCH_ADVERTISEMENT_FAILED][UNKNOWN], service-id="NearbyConnections.EnvironmentMonitor, com.example.rednexa.SERVICE_ID, NearbyConnections.TxAdvertisement"
+2025-09-25 17:50:34.665 24548-24849 ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
+2025-09-25 17:50:34.666 24548-24849 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement. Profile picture data included: false
+2025-09-25 17:50:37.339 25048-28609 NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [NETWORK][BLE][START_DISCOVERING][L2CAP_FETCH_ADVERTISEMENT_FAILED][UNKNOWN], service-id="NearbyConnections.EnvironmentMonitor, NearbySharing, com.example.rednexa.SERVICE_ID"
+2025-09-25 17:50:39.695 24548-24849 ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
+2025-09-25 17:50:39.696 24548-24849 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement. Profile picture data included: false
+2025-09-25 17:50:42.847 25048-27168 NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [NETWORK][BLE][START_DISCOVERING][GATT_FETCH_ADVERTISEMENT_FAILED][TIMEOUT], service-id="NearbyConnections.EnvironmentMonitor, NearbySharing, com.example.rednexa.SERVICE_ID"
+2025-09-25 17:50:42.932 25048-28545 NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [NETWORK][BLE][START_DISCOVERING][GATT_FETCH_ADVERTISEMENT_FAILED][UNKNOWN], service-id="NearbyConnections.EnvironmentMonitor, NearbySharing, com.example.rednexa.SERVICE_ID"
+2025-09-25 17:50:43.853 24548-24579 MessageRouter           com.example.rednexa                  D  Retrying 0 pending messages.
+2025-09-25 17:50:44.714 24548-24849 ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
+2025-09-25 17:50:44.715 24548-24849 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement. Profile picture data included: false
+2025-09-25 17:50:47.375 25048-28545 NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [NETWORK][BLE][START_DISCOVERING][L2CAP_FETCH_ADVERTISEMENT_FAILED][UNKNOWN], service-id="NearbyConnections.EnvironmentMonitor, NearbySharing, com.example.rednexa.SERVICE_ID, NearbyConnections.TxAdvertisement"
+2025-09-25 17:50:49.742 24548-24849 ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
+2025-09-25 17:50:49.743 24548-24849 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement. Profile picture data included: false
+2025-09-25 17:50:52.541 25048-27168 NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [NETWORK][BLE][START_DISCOVERING][L2CAP_FETCH_ADVERTISEMENT_FAILED][UNKNOWN], service-id="NearbyConnections.EnvironmentMonitor, NearbySharing, com.example.rednexa.SERVICE_ID, NearbyConnections.TxAdvertisement"
+2025-09-25 17:50:54.765 24548-24579 ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
+2025-09-25 17:50:54.765 24548-24579 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement. Profile picture data included: false
+2025-09-25 17:50:59.238 25048-28609 NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [NETWORK][BLE][START_DISCOVERING][L2CAP_FETCH_ADVERTISEMENT_FAILED][UNKNOWN], service-id="NearbyConnections.EnvironmentMonitor, NearbySharing, com.example.rednexa.SERVICE_ID, NearbyConnections.TxAdvertisement"
+2025-09-25 17:50:59.794 24548-24579 ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
+2025-09-25 17:50:59.795 24548-24579 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement. Profile picture data included: false
+2025-09-25 17:51:04.823 24548-24579 ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
+2025-09-25 17:51:04.823 24548-24579 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement. Profile picture data included: false
+2025-09-25 17:51:05.752 25048-28610 NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [NETWORK][BLE][START_DISCOVERING][L2CAP_FETCH_ADVERTISEMENT_FAILED][UNKNOWN], service-id="NearbyConnections.EnvironmentMonitor, NearbySharing, com.example.rednexa.SERVICE_ID, NearbyConnections.TxAdvertisement"
+2025-09-25 17:51:06.222 24548-24548 VRI[MainAc...y]@f59157f com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
+2025-09-25 17:51:07.605 24548-24548 VRI[MainAc...y]@f59157f com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
+2025-09-25 17:51:08.498 24548-24548 VRI[MainAc...y]@f59157f com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
+2025-09-25 17:51:09.852 24548-24579 ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
+2025-09-25 17:51:09.852 24548-24579 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement. Profile picture data included: false
+2025-09-25 17:51:10.129 24548-24548 VRI[MainAc...y]@f59157f com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
+2025-09-25 17:51:11.265 25048-28545 NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [NETWORK][BLE][START_DISCOVERING][GATT_FETCH_ADVERTISEMENT_FAILED][TIMEOUT], service-id="NearbyConnections.EnvironmentMonitor, NearbySharing, com.example.rednexa.SERVICE_ID, NearbyConnections.TxAdvertisement"
+2025-09-25 17:51:11.304 25048-27168 NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [NETWORK][BLE][START_DISCOVERING][GATT_FETCH_ADVERTISEMENT_FAILED][UNKNOWN], service-id="NearbyConnections.EnvironmentMonitor, NearbySharing, com.example.rednexa.SERVICE_ID, NearbyConnections.TxAdvertisement"
+2025-09-25 17:51:11.582 25048-24865 NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [SYSTEM][WIFI_LAN][START_LISTENING_INCOMING_CONNECTION][ACCEPT_CONNECTION_FAILED][SOCKET_CLOSED], service-id=com.example.rednexa.SERVICE_ID
+2025-09-25 17:51:13.856 24548-24579 MessageRouter           com.example.rednexa                  D  Retrying 0 pending messages.
+2025-09-25 17:51:14.862 24548-24579 ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
+2025-09-25 17:51:14.862 24548-24579 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement. Profile picture data included: false

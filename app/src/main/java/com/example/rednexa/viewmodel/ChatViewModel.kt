@@ -1,6 +1,7 @@
 package com.example.rednexa.viewmodel
 
 import android.net.Uri
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -24,7 +25,7 @@ data class ChatUiState(
     val error: String? = null
 )
 
-class ChatViewModel(private val messageRepository: MessageRepository, private val userRepository: UserRepository, private val messageRouter: MessageRouter, private val chatId: String, private val isChannel: Boolean) : ViewModel() {
+class ChatViewModel(private val messageRepository: MessageRepository, private val userRepository: UserRepository, private val messageRouter: MessageRouter, private val memoryManager: com.example.rednexa.utils.MemoryManager, private val chatId: String, private val isChannel: Boolean) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ChatUiState())
     val uiState: StateFlow<ChatUiState> = _uiState.asStateFlow()
@@ -96,20 +97,31 @@ class ChatViewModel(private val messageRepository: MessageRepository, private va
     }
 
     fun sendMediaMessage(uri: Uri, type: MessageType) {
-        val currentUserId = _uiState.value.currentUserId ?: return
-        val message = Message(
-            id = UUID.randomUUID().toString(),
-            senderId = currentUserId,
-            recipientId = chatId,
-            content = "[${type.name.lowercase().replaceFirstChar { it.uppercase() }} Message]",
-            type = type,
-            timestamp = System.currentTimeMillis(),
-            hops = 0,
-            isDelivered = false,
-            filePath = uri.toString(), // Pass URI as string
-            signature = ""
-        )
-        sendMessage(message)
+        viewModelScope.launch {
+            val currentUserId = _uiState.value.currentUserId ?: return@launch
+
+            val copiedFile = memoryManager.copyFileFromUri(uri)
+            if (copiedFile == null) {
+                Log.e("ChatViewModel", "Failed to copy file from URI: $uri")
+                // Optionally show a Toast to the user
+                return@launch
+            }
+            Log.d("ChatViewModel", "Copied file absolute path: ${copiedFile.absolutePath}")
+
+            val message = Message(
+                id = UUID.randomUUID().toString(),
+                senderId = currentUserId,
+                recipientId = chatId,
+                content = "[${type.name.lowercase().replaceFirstChar { it.uppercase() }} Message]",
+                type = type,
+                timestamp = System.currentTimeMillis(),
+                hops = 0,
+                isDelivered = false,
+                filePath = copiedFile.absolutePath, // Use local file path
+                signature = ""
+            )
+            sendMessage(message)
+        }
     }
 
     companion object {
@@ -117,12 +129,13 @@ class ChatViewModel(private val messageRepository: MessageRepository, private va
             messageRepository: MessageRepository,
             userRepository: UserRepository,
             messageRouter: MessageRouter,
+            memoryManager: com.example.rednexa.utils.MemoryManager,
             chatId: String,
             isChannel: Boolean
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return ChatViewModel(messageRepository, userRepository, messageRouter, chatId, isChannel) as T
+                return ChatViewModel(messageRepository, userRepository, messageRouter, memoryManager, chatId, isChannel) as T
             }
         }
     }

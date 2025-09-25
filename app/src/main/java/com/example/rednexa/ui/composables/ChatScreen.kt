@@ -9,10 +9,15 @@ import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import android.content.Intent
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -25,19 +30,35 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+//import androidx.compose.ui.graphics.GenericShape
+import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.Path
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.example.rednexa.NexaApplication
+import com.example.rednexa.R
 import com.example.rednexa.model.Contact
 import com.example.rednexa.model.Message
 import com.example.rednexa.model.MessageType
@@ -65,12 +86,11 @@ fun ChatScreen(navController: NavController, chatId: String?, isChannel: Boolean
     val channelRepository = remember { nexaApp.channelRepository }
     val memoryManager = remember { nexaApp.memoryManager }
 
-    val chatViewModel: ChatViewModel = viewModel(factory = ChatViewModel.provideFactory(messageRepository, userRepository, messageRouter, chatId, isChannel))
+    val chatViewModel: ChatViewModel = viewModel(factory = ChatViewModel.provideFactory(messageRepository, userRepository, messageRouter, memoryManager, chatId, isChannel))
     val uiState by chatViewModel.uiState.collectAsState()
     
-    // Get the contact information to show in the top bar
     val contact by produceState<Contact?>(initialValue = null, chatId) {
-        value = contactRepository.getContactById(chatId!!)
+        value = contactRepository.getContactById(chatId)
     }
 
     var messageInput by remember { mutableStateOf("") }
@@ -83,6 +103,13 @@ fun ChatScreen(navController: NavController, chatId: String?, isChannel: Boolean
     val voicePlayer = remember { VoicePlayer(context) }
     var currentPosition by remember { mutableStateOf(0) }
     var duration by remember { mutableStateOf(0) }
+    
+    val listState = rememberLazyListState()
+    LaunchedEffect(uiState.messages.size) {
+        if (uiState.messages.isNotEmpty()) {
+            listState.animateScrollToItem(uiState.messages.lastIndex)
+        }
+    }
 
     val filePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -129,7 +156,6 @@ fun ChatScreen(navController: NavController, chatId: String?, isChannel: Boolean
         }
     }
 
-    // Get profile bitmap for the contact
     val profileBitmap: Bitmap? = remember(contact?.profilePicture) {
         contact?.profilePicture?.let { filePath ->
             try {
@@ -153,259 +179,223 @@ fun ChatScreen(navController: NavController, chatId: String?, isChannel: Boolean
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        // Top app bar with contact info
-        TopAppBar(
-            title = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (!isChannel) {
-                        Box {
-                            if (profileBitmap != null) {
-                                Image(
-                                    bitmap = profileBitmap.asImageBitmap(),
-                                    contentDescription = "Contact Profile Picture",
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(CircleShape)
-                                )
-                            } else {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                    colors = listOf(
+                        MaterialTheme.colorScheme.surface,
+                        MaterialTheme.colorScheme.surfaceVariant
+                    )
+                )
+            )
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            TopAppBar(
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (!isChannel) {
+                            Box {
+                                if (profileBitmap != null) {
+                                    Image(
+                                        bitmap = profileBitmap.asImageBitmap(),
+                                        contentDescription = "Contact Profile Picture",
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(CircleShape)
+                                    )
+                                } else {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(CircleShape)
+                                            .background(MaterialTheme.colorScheme.primary),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.People,
+                                            contentDescription = "Contact Icon",
+                                            modifier = Modifier.size(24.dp),
+                                            tint = MaterialTheme.colorScheme.onPrimary
+                                        )
+                                    }
+                                }
                                 Box(
                                     modifier = Modifier
-                                        .size(40.dp)
+                                        .size(12.dp)
                                         .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.primary),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.People,
-                                        contentDescription = "Contact Icon",
-                                        modifier = Modifier.size(24.dp),
-                                        tint = MaterialTheme.colorScheme.onPrimary
-                                    )
-                                }
-                            }
-                            // Online status indicator
-                            Box(
-                                modifier = Modifier
-                                    .size(12.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        if (System.currentTimeMillis() - (contact?.lastSeen ?: 0) < 300000) { // Less than 5 minutes
-                                            MaterialTheme.colorScheme.tertiary
-                                        } else {
-                                            MaterialTheme.colorScheme.surfaceVariant
-                                        }
-                                    )
-                                    .align(Alignment.BottomEnd)
-                                    .border(
-                                        1.5.dp,
-                                        MaterialTheme.colorScheme.surface,
-                                        CircleShape
-                                    )
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                    }
-                    Text(
-                        text = chatTitle,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            },
-            navigationIcon = {
-                IconButton(onClick = { navController.popBackStack() }) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
-                        tint = MaterialTheme.colorScheme.onPrimary
-                    )
-                }
-            },
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                titleContentColor = MaterialTheme.colorScheme.onPrimary
-            )
-        )
-
-        LazyColumn(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            reverseLayout = false,
-            contentPadding = PaddingValues(bottom = 8.dp, top = 8.dp)
-        ) {
-            items(uiState.messages) { message ->
-                val senderContact by produceState<Contact?>(initialValue = null, message.senderId) {
-                    value = contactRepository.getContactById(message.senderId)
-                }
-                MessageBubble(
-                    message = message,
-                    isCurrentUser = message.senderId == uiState.currentUserId,
-                    contact = senderContact,
-                    isChannel = isChannel,
-                    voicePlayer = voicePlayer,
-                    isPlaying = isPlaying,
-                    currentPosition = currentPosition,
-                    duration = duration,
-                    onPlayPause = { filePath ->
-                        if (isPlaying) {
-                            voicePlayer.pausePlayback()
-                            isPlaying = false
-                        } else {
-                            if (voicePlayer.playVoiceMessage(filePath)) {
-                                isPlaying = true
-                                scope.launch {
-                                    while (isPlaying) {
-                                        kotlinx.coroutines.delay(100)
-                                        currentPosition = voicePlayer.getCurrentPosition()
-                                        duration = voicePlayer.getDuration()
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    navController = navController
-                )
-            }
-        }
-
-        if (isRecording) {
-            RecordingIndicator()
-        }
-
-        recordedFilePath?.let { filePath ->
-            VoiceMessagePreview(
-                filePath = filePath,
-                onCancel = {
-                    File(filePath).delete()
-                    recordedFilePath = null
-                },
-                onSend = {
-                    chatViewModel.sendVoiceMessage(filePath, chatId)
-                    recordedFilePath = null
-                }
-            )
-        }
-
-        val sheetState = rememberModalBottomSheetState()
-
-        if (showAttachmentDialog) {
-            ModalBottomSheet(
-                onDismissRequest = { showAttachmentDialog = false },
-                sheetState = sheetState
-            ) {
-                AttachmentSheetContent(
-                                    onSelect = { type ->
-                                        scope.launch {
-                                            sheetState.hide()
-                                            showAttachmentDialog = false
-                                            when (type) {
-                                                "contact_share" -> {
-                                                    navController.navigate(Screen.ContactSelection.createRoute(chatId))
-                                                }
-                                                else -> {
-                                                    filePickerLauncher.launch(type)
-                                                }
+                                        .background(
+                                            if (System.currentTimeMillis() - (contact?.lastSeen ?: 0) < 300000) {
+                                                MaterialTheme.colorScheme.tertiary
+                                            } else {
+                                                MaterialTheme.colorScheme.surfaceVariant
                                             }
-                                        }
-                                    }                )
-            }
-        }
-
-        // Improved message input area
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp),
-            shape = RoundedCornerShape(24.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant,
-            shadowElevation = 4.dp
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(
-                    onClick = { showAttachmentDialog = true },
-                    modifier = Modifier.size(48.dp)
-                ) {
-                    Icon(
-                        Icons.Default.AttachFile,
-                        contentDescription = "Attach File",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(4.dp))
-
-                OutlinedTextField(
-                    value = messageInput,
-                    onValueChange = { messageInput = it },
-                    placeholder = { Text(text = "Type a message...") },
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 4.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color.Transparent,
-                        unfocusedBorderColor = Color.Transparent,
-                        disabledBorderColor = Color.Transparent
-                    ),
-                    shape = RoundedCornerShape(20.dp),
-                    singleLine = true
-                )
-
-                Spacer(modifier = Modifier.width(4.dp))
-
-                if (messageInput.isNotBlank()) {
-                    IconButton(
-                        onClick = {
-                            chatViewModel.sendTextMessage(messageInput, chatId)
-                            messageInput = ""
-                        },
-                        modifier = Modifier.size(48.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.Send,
-                            contentDescription = "Send Message",
-                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                        .align(Alignment.BottomEnd)
+                                        .border(
+                                            1.5.dp,
+                                            MaterialTheme.colorScheme.surface,
+                                            CircleShape
+                                        )
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                        }
+                        Text(
+                            text = chatTitle,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
-                } else {
-                    IconButton(
-                        onClick = {
-                            if (!isRecording) {
-                                if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                                    if (voiceRecorder.startRecording()) {
-                                        isRecording = true
-                                        recordedFilePath = null
-                                    } else {
-                                        Toast.makeText(context, "Failed to start recording", Toast.LENGTH_SHORT).show()
-                                    }
-                                } else {
-                                    Toast.makeText(context, "Microphone permission required", Toast.LENGTH_LONG).show()
-                                }
+                },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                actions = {
+                    if (isChannel) {
+                        IconButton(onClick = { navController.navigate(Screen.ChannelDetails.createRoute(chatId)) }) {
+                            Icon(Icons.Default.Info, contentDescription = "Channel Info", tint = MaterialTheme.colorScheme.onPrimary)
+                        }
+                    }
+                }
+            )
+
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(bottom = 8.dp, top = 8.dp)
+            ) {
+                items(uiState.messages.size) { index ->
+                    val message = uiState.messages[index]
+                    val prevMessage = uiState.messages.getOrNull(index - 1)
+                    val showDate = prevMessage == null || !isSameDay(prevMessage.timestamp, message.timestamp)
+
+                    if (showDate) {
+                        DateSeparator(timestamp = message.timestamp)
+                    }
+
+                    val senderContact by produceState<Contact?>(initialValue = null, message.senderId) {
+                        value = contactRepository.getContactById(message.senderId)
+                    }
+                    MessageBubble(
+                        message = message,
+                        isCurrentUser = message.senderId == uiState.currentUserId,
+                        contact = senderContact,
+                        isChannel = isChannel,
+                        voicePlayer = voicePlayer,
+                        isPlaying = isPlaying,
+                        currentPosition = currentPosition,
+                        duration = duration,
+                        onPlayPause = { filePath ->
+                            if (isPlaying) {
+                                voicePlayer.pausePlayback()
+                                isPlaying = false
                             } else {
-                                val filePath = voiceRecorder.stopRecording()
-                                if (filePath != null) {
-                                    recordedFilePath = filePath
-                                } else {
-                                    Toast.makeText(context, "Recording failed", Toast.LENGTH_SHORT).show()
+                                if (voicePlayer.playVoiceMessage(filePath)) {
+                                    isPlaying = true
+                                    scope.launch {
+                                        while (isPlaying) {
+                                            kotlinx.coroutines.delay(100)
+                                            currentPosition = voicePlayer.getCurrentPosition()
+                                            duration = voicePlayer.getDuration()
+                                        }
+                                    }
                                 }
-                                isRecording = false
                             }
                         },
-                        modifier = Modifier.size(48.dp)
-                    ) {
-                        Icon(
-                            imageVector = if (!isRecording) Icons.Default.Mic else Icons.Default.Stop,
-                            contentDescription = if (!isRecording) "Record Voice Message" else "Stop Recording",
-                            tint = if (!isRecording) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
-                        )
-                    }
+                        navController = navController
+                    )
                 }
             }
+
+            if (isRecording) {
+                RecordingIndicator()
+            }
+
+            recordedFilePath?.let { filePath ->
+                VoiceMessagePreview(
+                    filePath = filePath,
+                    onCancel = {
+                        File(filePath).delete()
+                        recordedFilePath = null
+                    },
+                    onSend = {
+                        chatViewModel.sendVoiceMessage(filePath, chatId)
+                        recordedFilePath = null
+                    }
+                )
+            }
+
+            val sheetState = rememberModalBottomSheetState()
+
+            if (showAttachmentDialog) {
+                ModalBottomSheet(
+                    onDismissRequest = { showAttachmentDialog = false },
+                    sheetState = sheetState
+                ) {
+                    AttachmentSheetContent(
+                        onSelect = { type ->
+                            scope.launch {
+                                sheetState.hide()
+                                showAttachmentDialog = false
+                                when (type) {
+                                    "contact_share" -> {
+                                        navController.navigate(Screen.ContactSelection.createRoute(chatId))
+                                    }
+                                    else -> {
+                                        filePickerLauncher.launch(type)
+                                    }
+                                }
+                            }
+                        }
+                    )
+                }
+            }
+
+            InputArea(
+                messageInput = messageInput,
+                onMessageInputChange = { messageInput = it },
+                onSendClick = {
+                    chatViewModel.sendTextMessage(messageInput, chatId)
+                    messageInput = ""
+                },
+                onAttachClick = { showAttachmentDialog = true },
+                onRecordClick = {
+                    if (!isRecording) {
+                        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                            if (voiceRecorder.startRecording()) {
+                                isRecording = true
+                                recordedFilePath = null
+                            } else {
+                                Toast.makeText(context, "Failed to start recording", Toast.LENGTH_SHORT).show()
+                            }
+                        } else {
+                            Toast.makeText(context, "Microphone permission required", Toast.LENGTH_LONG).show()
+                        }
+                    } else {
+                        val filePath = voiceRecorder.stopRecording()
+                        if (filePath != null) {
+                            recordedFilePath = filePath
+                        } else {
+                            Toast.makeText(context, "Recording failed", Toast.LENGTH_SHORT).show()
+                        }
+                        isRecording = false
+                    }
+                },
+                isRecording = isRecording
+            )
         }
     }
 }
@@ -419,88 +409,71 @@ fun InputArea(
     onRecordClick: () -> Unit,
     isRecording: Boolean
 ) {
-    Row(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(12.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 8.dp
     ) {
-        // Attach button
-        IconButton(
-            onClick = onAttachClick,
+        Row(
             modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = Icons.Default.AttachFile,
-                contentDescription = "Attach File",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
-        // Text input field with rounded corners and better padding
-        TextField(
-            value = messageInput,
-            onValueChange = onMessageInputChange,
-            modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = 8.dp),
-            placeholder = { Text("Type a message...") },
-            shape = RoundedCornerShape(24.dp),
-            colors = TextFieldDefaults.colors(
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-                disabledIndicatorColor = Color.Transparent
-            ),
-            singleLine = true
-        )
-
-        if (isRecording) {
-            // Stop recording button when recording
             IconButton(
-                onClick = onRecordClick,
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.error)
+                onClick = onAttachClick,
+                modifier = Modifier.size(48.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Default.Stop,
-                    contentDescription = "Stop Recording",
-                    tint = MaterialTheme.colorScheme.onError
+                    Icons.Default.Add,
+                    contentDescription = "Attach File",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-        } else {
-            if (messageInput.isEmpty()) {
-                // Microphone button when no text is entered
-                IconButton(
-                    onClick = onRecordClick,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Mic,
-                        contentDescription = "Record Voice",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            } else {
-                // Send button when text is entered
+
+            Spacer(modifier = Modifier.width(4.dp))
+
+            OutlinedTextField(
+                value = messageInput,
+                onValueChange = onMessageInputChange,
+                placeholder = { Text(text = "Type a message...") },
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 4.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Color.Transparent,
+                    unfocusedBorderColor = Color.Transparent,
+                    disabledBorderColor = Color.Transparent
+                ),
+                shape = RoundedCornerShape(20.dp),
+                singleLine = true
+            )
+
+            Spacer(modifier = Modifier.width(4.dp))
+
+            if (messageInput.isNotBlank()) {
                 IconButton(
                     onClick = onSendClick,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.Send,
-                        contentDescription = "Send",
-                        tint = MaterialTheme.colorScheme.onPrimary
+                        contentDescription = "Send Message",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            } else {
+                IconButton(
+                    onClick = onRecordClick,
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Icon(
+                        imageVector = if (!isRecording) Icons.Default.Mic else Icons.Default.Stop,
+                        contentDescription = if (!isRecording) "Record Voice Message" else "Stop Recording",
+                        tint = if (!isRecording) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
                     )
                 }
             }
@@ -583,7 +556,7 @@ fun AttachmentTypeDialog(
     )
 }
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun MessageBubble(
     message: Message,
@@ -597,240 +570,160 @@ fun MessageBubble(
     onPlayPause: ((String) -> Unit)? = null,
     navController: NavController
 ) {
-    val backgroundColor = if (isCurrentUser) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.surfaceVariant
-    }
-    
-    val textColor = if (isCurrentUser) {
-        MaterialTheme.colorScheme.onPrimary
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
+    val backgroundColor = if (isCurrentUser) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
+    val textColor = if (isCurrentUser) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
 
     val context = LocalContext.current
     val nexaApp = context.applicationContext as NexaApplication
     val memoryManager = remember { nexaApp.memoryManager }
     val scope = rememberCoroutineScope()
 
-    val alignment = if (isCurrentUser) {
-        Alignment.End
-    } else {
-        Alignment.Start
-    }
+    val alignment = if (isCurrentUser) Alignment.End else Alignment.Start
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = 4.dp, horizontal = 8.dp),
         horizontalArrangement = if (isCurrentUser) Arrangement.End else Arrangement.Start
     ) {
-        if (isChannel && !isCurrentUser) {
-            val senderProfileBitmap: Bitmap? = remember(contact?.profilePicture) {
-                contact?.profilePicture?.let { filePath ->
-                    try {
-                        val file = memoryManager.getMediaFile(File(filePath).name)
-                        if (file != null && file.exists()) {
-                            BitmapFactory.decodeFile(file.absolutePath)
-                        } else {
-                            null
-                        }
-                    } catch (e: Exception) {
-                        null
-                    }
-                }
-            }
-            if (senderProfileBitmap != null) {
-                Image(
-                    bitmap = senderProfileBitmap.asImageBitmap(),
-                    contentDescription = "Sender Profile Picture",
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                )
-            } else {
-                Icon(
-                    imageVector = Icons.Default.Person,
-                    contentDescription = "Sender Icon",
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                )
-            }
-            Spacer(modifier = Modifier.width(8.dp))
-        }
         Card(
             modifier = Modifier
                 .wrapContentWidth(align = Alignment.Start, unbounded = false)
-                .widthIn(min = 48.dp, max = 280.dp),
+                .widthIn(min = 48.dp, max = 300.dp)
+                .animateContentSize(),
             colors = CardDefaults.cardColors(containerColor = backgroundColor),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-            shape = if (isCurrentUser) {
-                RoundedCornerShape(
-                    topStart = 20.dp,
-                    topEnd = 4.dp,
-                    bottomStart = 20.dp,
-                    bottomEnd = 20.dp
-                )
-            } else {
-                RoundedCornerShape(
-                    topStart = 4.dp,
-                    topEnd = 20.dp,
-                    bottomStart = 20.dp,
-                    bottomEnd = 20.dp
-                )
-            }
+            shape = speechBubbleShape(isCurrentUser)
         ) {
-            Column(modifier = Modifier.padding(12.dp)) {
+            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                 if (isChannel && !isCurrentUser) {
                     Text(
                         text = contact?.username ?: "Unknown",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(bottom = 4.dp)
                     )
                 }
+
                 when (message.type) {
                     MessageType.TEXT -> {
                         Text(
                             text = message.content,
                             color = textColor,
-                            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp),
-                            lineHeight = 24.sp
-                        )
-                    }
-                    MessageType.VOICE -> {
-                        VoiceMessagePlayer(
-                            filePath = message.filePath ?: "",
-                            isPlaying = isPlaying,
-                            currentPosition = currentPosition,
-                            duration = duration,
-                            onPlayPause = { onPlayPause?.invoke(message.filePath ?: "") }
+                            style = MaterialTheme.typography.bodyLarge,
                         )
                     }
                     MessageType.IMAGE -> {
-                        Box(
+                        val imageFile = remember(message.filePath) {
+                            message.filePath?.let { path ->
+                                memoryManager.getMediaFile(File(path).name)
+                            }
+                        }
+                        AsyncImage(
+                            model = imageFile,
+                            contentDescription = "Image message",
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(200.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                        ) {
-                            AsyncImage(
-                                model = message.filePath,
-                                contentDescription = "Image Message",
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .clickable { 
-                                        val encodedPath = URLEncoder.encode(message.filePath, StandardCharsets.UTF_8.toString())
+                                .heightIn(max = 250.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable {
+                                    val encodedPath = URLEncoder.encode(
+                                        imageFile?.absolutePath ?: "",
+                                        StandardCharsets.UTF_8.toString()
+                                    )
+                                    if (encodedPath.isNotEmpty()) {
                                         navController.navigate(Screen.FullScreenImageViewer.createRoute(encodedPath))
-                                    },
-                                contentScale = ContentScale.Crop
-                            )
-                        }
-                        if (message.content.isNotEmpty()) {
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = message.content,
-                                color = textColor,
-                                style = MaterialTheme.typography.bodyMedium,
-                                lineHeight = 18.sp
-                            )
-                        }
+                                    }
+                                },
+                            contentScale = ContentScale.Crop,
+                            placeholder = painterResource(id = R.drawable.ic_launcher_background), // Add a placeholder
+                            error = painterResource(id = R.drawable.ic_launcher_background) // Add an error placeholder
+                        )
                     }
                     MessageType.VIDEO -> {
                         Box(
+                            contentAlignment = Alignment.Center,
                             modifier = Modifier
+                                .height(150.dp)
                                 .fillMaxWidth()
-                                .height(200.dp)
-                                .clip(RoundedCornerShape(8.dp))
                                 .background(Color.Black)
-                                .clickable { 
-                                    val encodedPath = URLEncoder.encode(message.filePath, StandardCharsets.UTF_8.toString())
+                                .clickable {
+                                    val encodedPath = URLEncoder.encode(
+                                        message.content,
+                                        StandardCharsets.UTF_8.toString()
+                                    )
                                     navController.navigate(Screen.VideoPlayer.createRoute(encodedPath))
                                 }
                         ) {
-                            AsyncImage(
-                                model = message.filePath,
-                                contentDescription = "Video Thumbnail",
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop
-                            )
-                            Icon(
-                                Icons.Default.PlayCircle,
-                                contentDescription = "Play Video",
-                                tint = Color.White,
-                                modifier = Modifier
-                                    .size(60.dp)
-                                    .align(Alignment.Center)
+                            Icon(Icons.Default.Videocam, "Video", tint = Color.White, modifier = Modifier.size(48.dp))
+                        }
+                    }
+                    MessageType.VOICE -> {
+                        if (onPlayPause != null) {
+                            VoiceMessagePlayer(
+                                filePath = message.content,
+                                isPlaying = isPlaying, // This is a simplification
+                                currentPosition = currentPosition,
+                                duration = duration,
+                                onPlayPause = { onPlayPause(message.content) }
                             )
                         }
                     }
                     MessageType.FILE -> {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(
-                                Icons.Default.AttachFile,
-                                contentDescription = "File Message",
-                                tint = textColor
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = message.content,
-                                    color = textColor,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = "File attachment",
-                                    color = textColor.copy(alpha = 0.7f),
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            }
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { /* TODO: Handle file opening */ }) {
+                            Icon(Icons.Default.InsertDriveFile, "File", tint = textColor)
+                            Spacer(Modifier.width(8.dp))
+                            Text(File(message.content).name, color = textColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                     }
                     MessageType.CONTACT_SHARE -> {
-                        val sharedContactId = message.content.substringAfter("Shared contact: ").substringAfter("Received contact: ")
-                        val sharedContact by produceState<Contact?>(initialValue = null, sharedContactId) {
-                            value = nexaApp.contactRepository.getContactById(sharedContactId)
-                        }
-
-                        if (sharedContact != null) {
-                            Column {
-                                Text("Contact Share", style = MaterialTheme.typography.titleMedium, color = textColor)
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text("Name: ${sharedContact!!.username}", color = textColor)
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Button(onClick = {
-                                    scope.launch {
-                                        nexaApp.contactRepository.insertContact(sharedContact!!)
-                                        Toast.makeText(context, "${sharedContact!!.username} added to contacts", Toast.LENGTH_SHORT).show()
-                                    }
-                                }) {
-                                    Text("Add Contact")
-                                }
-                            }
-                        } else {
-                            Text("Loading shared contact...", color = textColor)
+                        val parts = message.content.split(":")
+                        val contactName = if (parts.size > 1) parts[1] else message.content
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { /* TODO: View contact */ }) {
+                            Icon(Icons.Default.Person, "Contact", tint = textColor)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Contact: $contactName", color = textColor)
                         }
                     }
+                    else -> {
+                        Text(
+                            text = message.content,
+                            color = textColor,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
                 }
-                
-                // Timestamp
+
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = android.text.format.DateFormat.format("HH:mm", message.timestamp).toString(),
-                    color = if (isCurrentUser) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.align(Alignment.End)
-                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = android.text.format.DateFormat.format("HH:mm", message.timestamp).toString(),
+                        color = textColor.copy(alpha = 0.7f),
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                    if (isCurrentUser) {
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Icon(
+                            imageVector = Icons.Default.DoneAll,
+                            contentDescription = "Delivered",
+                            tint = if (message.isDelivered) MaterialTheme.colorScheme.tertiary else textColor.copy(alpha = 0.7f),
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
             }
         }
     }
+}
+
+@Composable
+fun speechBubbleShape(isCurrentUser: Boolean): Shape {
+    return RoundedCornerShape(16.dp)
 }
 
 @Composable
@@ -1033,4 +926,30 @@ fun VoiceMessagePreview(
             }
         }
     }
+}
+
+@Composable
+fun DateSeparator(timestamp: Long) {
+    Box(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        Card(
+            modifier = Modifier.align(Alignment.Center),
+            shape = RoundedCornerShape(12.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+        ) {
+            Text(
+                text = android.text.format.DateFormat.format("MMMM dd, yyyy", timestamp).toString(),
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+            )
+        }
+    }
+}
+
+fun isSameDay(timestamp1: Long, timestamp2: Long): Boolean {
+    val cal1 = java.util.Calendar.getInstance()
+    cal1.timeInMillis = timestamp1
+    val cal2 = java.util.Calendar.getInstance()
+    cal2.timeInMillis = timestamp2
+    return cal1.get(java.util.Calendar.YEAR) == cal2.get(java.util.Calendar.YEAR) &&
+            cal1.get(java.util.Calendar.DAY_OF_YEAR) == cal2.get(java.util.Calendar.DAY_OF_YEAR)
 }
