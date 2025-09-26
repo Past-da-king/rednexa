@@ -56,7 +56,7 @@ fun SettingsScreen(navController: NavController) {
     val context = LocalContext.current
     val nexaApp = context.applicationContext as NexaApplication
     val settingsManager = remember { SettingsManager(context) }
-    val settingsViewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.provideFactory(nexaApp.userRepository, settingsManager))
+    val settingsViewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.provideFactory(nexaApp, nexaApp.userRepository, settingsManager))
     val uiState by settingsViewModel.uiState.collectAsState()
     val memoryManager = remember { nexaApp.memoryManager }
 
@@ -129,6 +129,14 @@ fun SettingsScreen(navController: NavController) {
         HorizontalDivider(modifier = Modifier.fillMaxWidth())
         Spacer(modifier = Modifier.height(16.dp))
 
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Online Status")
+            Spacer(modifier = Modifier.weight(1f))
+            Switch(
+                checked = uiState.isOnline,
+                onCheckedChange = { settingsViewModel.updateIsOnline(it) }
+            )
+        }
 
         OutlinedTextField(
             value = uiState.maxHops.toString(),

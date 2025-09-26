@@ -1,5 +1,6 @@
 package com.example.rednexa.network
 
+import com.example.rednexa.model.Comment
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -79,5 +80,43 @@ sealed class NetworkMessage {
     data class ContactShare(
         val contact: com.example.rednexa.storage.ContactEntity,
         val timestamp: Long
+    ) : NetworkMessage()
+
+    @Serializable
+    data class ChannelInvitation(
+        val channelId: String,
+        val channelName: String,
+        val description: String?,
+        val adminId: String,
+        val timestamp: Long,
+        val signature: String // Signature from the admin for authenticity
+    ) : NetworkMessage()
+
+    @Serializable
+    data class FeedSyncRequest(
+        val knownPosts: Map<String, Long> // Map of postId to timestamp
+    ) : NetworkMessage()
+
+    @Serializable
+    data class FeedSyncResponse(
+        val missingPostIds: List<String>,
+        val newPostsMetadata: Map<String, Long> // Metadata of posts the sender has that receiver might not
+    ) : NetworkMessage()
+
+    @Serializable
+    data class PostContent(
+        val post: com.example.rednexa.model.Post,
+        val imageData: String? = null,
+        val hops: Int = 0
+    ) : NetworkMessage()
+
+    @Serializable
+    data class PostContentRequest(
+        val postId: String
+    ) : NetworkMessage()
+
+    @Serializable
+    data class NewComment(
+        val comment: Comment
     ) : NetworkMessage()
 }

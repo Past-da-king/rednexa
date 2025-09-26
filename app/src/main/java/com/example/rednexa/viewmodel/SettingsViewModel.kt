@@ -1,24 +1,27 @@
 package com.example.rednexa.viewmodel
 
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.rednexa.NexaApplication
+import com.example.rednexa.background.ServiceManager
 import com.example.rednexa.data.UserRepository
 import com.example.rednexa.model.User
 import com.example.rednexa.settings.SettingsManager
+import com.example.rednexa.utils.MemoryManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
-import com.example.rednexa.NexaApplication
-import com.example.rednexa.utils.MemoryManager
 import java.util.UUID
 
 data class SettingsUiState(
     val currentUser: User? = null,
     val username: String = "",
     val profilePicture: String? = null,
+    val isOnline: Boolean = true,
     val maxHops: Int = 10,
     val requirePinLock: Boolean = false,
     val autoDeleteOldMessages: Boolean = true,
@@ -29,12 +32,13 @@ data class SettingsUiState(
     val error: String? = null
 )
 
-class SettingsViewModel(private val userRepository: UserRepository, private val settingsManager: SettingsManager) : ViewModel() {
+class SettingsViewModel(private val application: Application, private val userRepository: UserRepository, private val settingsManager: SettingsManager) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
 
-    private val memoryManager: MemoryManager by lazy { NexaApplication.instance.memoryManager }
+    private val memoryManager: MemoryManager by lazy { (application as NexaApplication).memoryManager }
+    private val serviceManager: ServiceManager by lazy { ServiceManager(application.applicationContext) }
 
     init {
         loadSettings()
@@ -49,6 +53,7 @@ class SettingsViewModel(private val userRepository: UserRepository, private val 
                         currentUser = user,
                         username = user?.username ?: "",
                         profilePicture = user?.profilePicture, // This will now be the file path
+                        isOnline = settingsManager.isOnline,
                         maxHops = settingsManager.maxHops,
                         requirePinLock = settingsManager.requirePinLock,
                         autoDeleteOldMessages = settingsManager.autoDeleteOldMessages,
@@ -61,6 +66,16 @@ class SettingsViewModel(private val userRepository: UserRepository, private val 
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(isLoading = false, error = e.localizedMessage)
             }
+        }
+    }
+
+    fun updateIsOnline(isOnline: Boolean) {
+        settingsManager.isOnline = isOnline
+        _uiState.value = _uiState.value.copy(isOnline = isOnline)
+        if (isOnline) {
+            serviceManager.startBackgroundService()
+        } else {
+            serviceManager.stopBackgroundService()
         }
     }
 
@@ -124,12 +139,13 @@ class SettingsViewModel(private val userRepository: UserRepository, private val 
 
     companion object {
         fun provideFactory(
+            application: Application,
             userRepository: UserRepository,
             settingsManager: SettingsManager
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return SettingsViewModel(userRepository, settingsManager) as T
+                return SettingsViewModel(application, userRepository, settingsManager) as T
             }
         }
     }

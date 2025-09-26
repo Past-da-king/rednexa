@@ -3,7 +3,7 @@ package com.example.rednexa.model
 import com.example.rednexa.storage.MessageEntity
 
 enum class MessageType {
-    TEXT, VOICE, IMAGE, VIDEO, FILE, CONTACT_SHARE
+    TEXT, VOICE, IMAGE, VIDEO, FILE, CONTACT_SHARE, CHANNEL_INVITATION
 }
 
 data class Message(
@@ -16,7 +16,8 @@ data class Message(
     val hops: Int,
     val isDelivered: Boolean,
     val filePath: String?,
-    val signature: String
+    val signature: String,
+    val finalRecipientId: String
 )
 
 fun Message.toMessageEntity(): MessageEntity {
@@ -30,6 +31,7 @@ fun Message.toMessageEntity(): MessageEntity {
         hops = hops,
         isDelivered = isDelivered,
         filePath = filePath,
-        signature = signature
+        signature = signature,
+        finalRecipientId = finalRecipientId
     )
 }

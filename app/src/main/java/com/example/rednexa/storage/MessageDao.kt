@@ -30,6 +30,9 @@ interface MessageDao {
     @Query("DELETE FROM messages WHERE timestamp < :cutoffTime")
     suspend fun deleteMessagesOlderThan(cutoffTime: Long)
 
+    @Query("DELETE FROM messages WHERE id = :messageId")
+    suspend fun deleteMessage(messageId: String)
+
     @Query("DELETE FROM messages")
     suspend fun deleteAllMessages()
 }

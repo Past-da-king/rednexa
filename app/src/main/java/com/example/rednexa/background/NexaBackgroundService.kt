@@ -13,6 +13,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.example.rednexa.NexaApplication
 import com.example.rednexa.R
+import com.example.rednexa.settings.SettingsManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -26,6 +27,7 @@ class NexaBackgroundService : Service() {
     private val serviceScope = CoroutineScope(Dispatchers.IO + serviceJob)
 
     private val nexaApp by lazy { application as NexaApplication }
+    private val settingsManager by lazy { SettingsManager(this) }
     private val connectionManager by lazy { nexaApp.connectionManager }
     private val messageRouter by lazy { nexaApp.messageRouter }
     private val cryptoManager by lazy { nexaApp.cryptoManager }
@@ -51,6 +53,13 @@ class NexaBackgroundService : Service() {
 
             override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
                 Log.d("NexaBackgroundService", "Service onStartCommand")
+
+                if (!settingsManager.isOnline) {
+                    Log.d("NexaBackgroundService", "User is offline. Stopping service.")
+                    stopSelf()
+                    return START_NOT_STICKY
+                }
+
                 if (!isRunning) {
                     isRunning = true
                     startBackgroundOperations()

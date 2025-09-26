@@ -74,7 +74,8 @@ class ChatViewModel(private val messageRepository: MessageRepository, private va
             hops = 0,
             isDelivered = false,
             filePath = null,
-            signature = ""
+            signature = "",
+            finalRecipientId = recipientId
         )
         sendMessage(message)
     }
@@ -91,7 +92,8 @@ class ChatViewModel(private val messageRepository: MessageRepository, private va
             hops = 0,
             isDelivered = false,
             filePath = filePath,
-            signature = ""
+            signature = "",
+            finalRecipientId = recipientId
         )
         sendMessage(message)
     }
@@ -118,7 +120,8 @@ class ChatViewModel(private val messageRepository: MessageRepository, private va
                 hops = 0,
                 isDelivered = false,
                 filePath = copiedFile.absolutePath, // Use local file path
-                signature = ""
+                signature = "",
+                finalRecipientId = chatId
             )
             sendMessage(message)
         }

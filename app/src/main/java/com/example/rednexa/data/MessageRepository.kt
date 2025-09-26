@@ -51,7 +51,8 @@ fun MessageEntity.toMessage(): Message {
         hops = hops,
         isDelivered = isDelivered,
         filePath = filePath,
-        signature = signature
+        signature = signature,
+        finalRecipientId = finalRecipientId
     )
 }
 
@@ -66,6 +67,7 @@ fun Message.toMessageEntity(): MessageEntity {
         hops = hops,
         isDelivered = isDelivered,
         filePath = filePath,
-        signature = signature
+        signature = signature,
+        finalRecipientId = finalRecipientId
     )
 }

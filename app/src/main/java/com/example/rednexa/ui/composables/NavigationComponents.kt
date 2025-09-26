@@ -26,6 +26,7 @@ fun BottomNav(navController: NavController) {
 
         BottomNavItem(navController, Screen.Friends, Icons.Filled.Chat, "Friends", currentRoute)
         BottomNavItem(navController, Screen.Channels, Icons.Filled.Group, "Channels", currentRoute)
+        BottomNavItem(navController, Screen.Feed, Icons.Filled.RssFeed, "Feed", currentRoute)
         BottomNavItem(navController, Screen.Discovery, Icons.Filled.Search, "Discovery", currentRoute)
         BottomNavItem(navController, Screen.Settings, Icons.Filled.Settings, "Settings", currentRoute)
     }

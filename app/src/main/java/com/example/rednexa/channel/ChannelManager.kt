@@ -198,4 +198,38 @@ class ChannelManager(
         val channel = channelDao.getChannelById(channelId)
         return channel?.createdBy == userId
     }
+
+    suspend fun handleChannelInvitation(invitation: NetworkMessage.ChannelInvitation, fromPeerId: String) {
+        val existingChannel = channelDao.getChannelById(invitation.channelId)
+        if (existingChannel == null) {
+            // Invitations are for private channels, so isPublic should be false
+            val newChannel = com.example.rednexa.storage.ChannelEntity(
+                id = invitation.channelId,
+                name = invitation.channelName,
+                description = invitation.description,
+                createdBy = invitation.adminId,
+                members = Json.encodeToString(emptyList<String>()), // Members will be added upon acceptance
+                createdAt = invitation.timestamp,
+                isPublic = false // Private channel
+            )
+            channelDao.insertChannel(newChannel)
+            Log.d("ChannelManager", "Received and added new private channel invitation: ${newChannel.name}")
+
+            // Ensure the admin is in the contact list
+            if (contactDao.getContactById(invitation.adminId) == null) {
+                val newContact = com.example.rednexa.storage.ContactEntity(
+                    userId = invitation.adminId,
+                    username = "Unknown Admin", // Placeholder
+                    publicKey = "", // Placeholder
+                    signingPublicKey = "", // Placeholder
+                    lastSeen = System.currentTimeMillis(),
+                    isTrusted = false
+                )
+                contactDao.insertContact(newContact)
+                Log.d("ChannelManager", "Added new contact (placeholder) for channel admin: ${invitation.adminId}")
+            }
+        } else {
+            Log.d("ChannelManager", "Received invitation for existing channel: ${existingChannel.name}. No action taken.")
+        }
+    }
 }

@@ -16,9 +16,10 @@ interface DataReceiver {
     fun onDataReceived(data: ByteArray, fromEndpointId: String)
     fun onEndpointFound(endpointId: String, info: DiscoveredEndpointInfo)
     fun onEndpointLost(endpointId: String)
+    fun onConnectionEstablished(endpointId: String, userId: String)
 }
 
-open class ConnectionManager(private val context: Context, private val dataReceiver: DataReceiver) {
+open class ConnectionManager(private val context: Context, var dataReceiver: DataReceiver) {
 
     private val connectionsClient: ConnectionsClient = Nearby.getConnectionsClient(context)
     private val activeConnections = ConcurrentHashMap<String, String>() // Endpoint ID -> User ID
@@ -40,7 +41,6 @@ open class ConnectionManager(private val context: Context, private val dataRecei
     fun startAdvertising(username: String) {
         if (!isLocationEnabled()) {
             Log.w(TAG, "Location Services are disabled. Advertising may not work.")
-            // Optionally, you could throw an exception or show a user-facing message
         }
         if (isAdvertising) {
             Log.d(TAG, "Advertising is already running.")
@@ -48,6 +48,7 @@ open class ConnectionManager(private val context: Context, private val dataRecei
         }
         this.localUsername = username
         val advertisingOptions = AdvertisingOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).build()
+        Log.i(TAG, "Starting advertising as '$username'")
         connectionsClient.startAdvertising(
             username,
             SERVICE_ID,
@@ -55,74 +56,91 @@ open class ConnectionManager(private val context: Context, private val dataRecei
             advertisingOptions
         ).addOnSuccessListener {
             isAdvertising = true
-            Log.d(TAG, "Advertising started successfully.")
+            Log.i(TAG, "Advertising started successfully.")
         }.addOnFailureListener { e ->
             isAdvertising = false
-            Log.e(TAG, "Advertising failed.", e)
+            Log.e(TAG, "Advertising failed to start.", e)
         }
     }
 
     fun stopAdvertising() {
         connectionsClient.stopAdvertising()
         isAdvertising = false
-        Log.d(TAG, "Advertising stopped.")
+        Log.i(TAG, "Advertising stopped.")
     }
 
     fun startDiscovery() {
         if (!isLocationEnabled()) {
             Log.w(TAG, "Location Services are disabled. Discovery may not work.")
-            // Optionally, you could throw an exception or show a user-facing message
         }
         if (isDiscovering) {
             Log.d(TAG, "Discovery is already running.")
             return
         }
         val discoveryOptions = DiscoveryOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).build()
+        Log.i(TAG, "Starting discovery for service ID: $SERVICE_ID")
         connectionsClient.startDiscovery(
             SERVICE_ID,
             endpointDiscoveryCallback,
             discoveryOptions
         ).addOnSuccessListener {
             isDiscovering = true
-            Log.d(TAG, "Discovery started successfully.")
+            Log.i(TAG, "Discovery started successfully.")
         }.addOnFailureListener { e ->
             isDiscovering = false
-            Log.e(TAG, "Discovery failed.", e)
+            Log.e(TAG, "Discovery failed to start.", e)
         }
     }
 
     fun stopDiscovery() {
         connectionsClient.stopDiscovery()
         isDiscovering = false
-        Log.d(TAG, "Discovery stopped.")
+        Log.i(TAG, "Discovery stopped.")
     }
 
     open fun connectToPeer(endpointId: String, username: String) {
+        Log.d(TAG, "Requesting connection to endpoint '$endpointId' as user '$username'")
         connectionsClient.requestConnection(username, endpointId, connectionLifecycleCallback)
             .addOnSuccessListener {
-                Log.d(TAG, "Connection requested to $endpointId.")
+                Log.i(TAG, "Connection request to $endpointId sent successfully.")
             }.addOnFailureListener { e ->
                 Log.e(TAG, "Connection request to $endpointId failed.", e)
             }
     }
 
     fun sendToPeer(endpointId: String, data: ByteArray) {
+        Log.d(TAG, "Sending ${data.size} bytes to endpoint '$endpointId'")
         val payload = Payload.fromBytes(data)
-        connectionsClient.sendPayload(endpointId, payload)
+        connectionsClient.sendPayload(endpointId, payload).addOnFailureListener { e ->
+            Log.e(TAG, "Failed to send payload to $endpointId", e)
+        }
     }
 
     fun broadcastToAllPeers(data: ByteArray) {
         val payload = Payload.fromBytes(data)
-        connectionsClient.sendPayload(activeConnections.keys.toList(), payload)
-        Log.d(TAG, "Broadcasted data to ${activeConnections.size} peers.")
+        val endpointIds = activeConnections.keys.toList()
+        if (endpointIds.isEmpty()) {
+            Log.d(TAG, "No active connections to broadcast to.")
+            return
+        }
+        Log.d(TAG, "Broadcasting ${data.size} bytes to ${endpointIds.size} peers: ${endpointIds.joinToString()}")
+        connectionsClient.sendPayload(endpointIds, payload).addOnFailureListener { e ->
+            Log.e(TAG, "Failed to broadcast payload to endpoints: ${endpointIds.joinToString()}", e)
+        }
     }
 
     fun disconnectFromAll() {
-        for (endpointId in activeConnections.keys) {
+        val endpointIds = activeConnections.keys.toList()
+        if (endpointIds.isEmpty()) {
+            Log.d(TAG, "No active connections to disconnect from.")
+            return
+        }
+        Log.i(TAG, "Disconnecting from all ${endpointIds.size} endpoints.")
+        for (endpointId in endpointIds) {
             connectionsClient.disconnectFromEndpoint(endpointId)
         }
         activeConnections.clear()
-        Log.d(TAG, "Disconnected from all endpoints.")
+        Log.i(TAG, "Finished disconnecting from all endpoints.")
     }
 
     fun getActiveConnections(): Map<String, String> {
@@ -131,53 +149,53 @@ open class ConnectionManager(private val context: Context, private val dataRecei
 
     private val endpointDiscoveryCallback = object : EndpointDiscoveryCallback() {
         override fun onEndpointFound(endpointId: String, discoveredEndpointInfo: DiscoveredEndpointInfo) {
-            Log.d(TAG, "Endpoint found: $endpointId, info: ${discoveredEndpointInfo.endpointName}")
+            Log.i(TAG, "Endpoint found: id=$endpointId, name=${discoveredEndpointInfo.endpointName}")
             dataReceiver.onEndpointFound(endpointId, discoveredEndpointInfo)
         }
 
         override fun onEndpointLost(endpointId: String) {
-            Log.d(TAG, "Endpoint lost: $endpointId")
+            Log.i(TAG, "Endpoint lost: id=$endpointId")
             dataReceiver.onEndpointLost(endpointId)
         }
     }
 
     private val connectionLifecycleCallback = object : ConnectionLifecycleCallback() {
         override fun onConnectionInitiated(endpointId: String, connectionInfo: ConnectionInfo) {
-            Log.d(TAG, "Connection initiated from: $endpointId, name: ${connectionInfo.endpointName}")
-            // Store pending connection info
+            Log.i(TAG, "Connection initiated: id=$endpointId, name=${connectionInfo.endpointName}, auth=${connectionInfo.authenticationDigits}")
             pendingConnections[endpointId] = connectionInfo.endpointName
-            // Automatically accept connections
             connectionsClient.acceptConnection(endpointId, payloadCallback)
+            Log.d(TAG, "Auto-accepting connection from $endpointId")
         }
 
         override fun onConnectionResult(endpointId: String, result: ConnectionResolution) {
-            val endpointName = pendingConnections.remove(endpointId) // Remove from pending regardless of result
+            val endpointName = pendingConnections.remove(endpointId)
             when (result.status.statusCode) {
                 ConnectionsStatusCodes.STATUS_OK -> {
-                    Log.d(TAG, "Connection successful with $endpointId")
+                    Log.i(TAG, "Connection successful with $endpointId (name: $endpointName)")
                     if (endpointName != null) {
                         activeConnections[endpointId] = endpointName
+                        dataReceiver.onConnectionEstablished(endpointId, endpointName)
                     } else {
-                        Log.e(TAG, "Endpoint name not found for successful connection $endpointId")
+                        Log.e(TAG, "Endpoint name not found for successful connection $endpointId. This should not happen.")
                     }
                 }
                 ConnectionsStatusCodes.STATUS_CONNECTION_REJECTED -> {
-                    Log.w(TAG, "Connection rejected by $endpointId")
+                    Log.w(TAG, "Connection rejected by $endpointId (name: $endpointName)")
                     activeConnections.remove(endpointId)
                 }
                 ConnectionsStatusCodes.STATUS_ERROR -> {
-                    Log.e(TAG, "Connection error with $endpointId")
+                    Log.e(TAG, "Connection error with $endpointId (name: $endpointName). Status: ${result.status}")
                     activeConnections.remove(endpointId)
                 }
                 else -> {
-                    Log.e(TAG, "Unknown connection result with $endpointId: ${result.status.statusCode}")
+                    Log.e(TAG, "Unknown connection result with $endpointId (name: $endpointName). Status: ${result.status}")
                     activeConnections.remove(endpointId)
                 }
             }
         }
 
         override fun onDisconnected(endpointId: String) {
-            Log.d(TAG, "Disconnected from $endpointId")
+            Log.i(TAG, "Disconnected from endpoint: $endpointId")
             activeConnections.remove(endpointId)
         }
     }
@@ -187,14 +205,16 @@ open class ConnectionManager(private val context: Context, private val dataRecei
             if (payload.type == Payload.Type.BYTES) {
                 val receivedBytes = payload.asBytes()
                 if (receivedBytes != null) {
-                    Log.d(TAG, "Payload received from $endpointId")
+                    Log.d(TAG, "Payload of ${receivedBytes.size} bytes received from $endpointId")
                     dataReceiver.onDataReceived(receivedBytes, endpointId)
                 }
+            } else {
+                Log.w(TAG, "Received non-BYTES payload from $endpointId. Type: ${payload.type}")
             }
         }
 
         override fun onPayloadTransferUpdate(endpointId: String, update: PayloadTransferUpdate) {
-            // Handle payload transfer updates (e.g., for files)
+            Log.d(TAG, "Payload transfer update from $endpointId: status=${update.status}, bytes=${update.bytesTransferred}/${update.totalBytes}")
         }
     }
 }

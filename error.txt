@@ -1,40 +1,53 @@
-2025-09-25 17:50:29.717 24548-24548 InputMethodManagerUtils com.example.rednexa                  D  startInputInner - Id : 0
-2025-09-25 17:50:29.717 24548-24548 InputMethodManager      com.example.rednexa                  I  startInputInner - IInputMethodManagerGlobalInvoker.startInputOrWindowGainedFocus
-2025-09-25 17:50:29.778 24548-26806 InputTransport          com.example.rednexa                  D  Input channel constructed: 'ClientS', fd=160
-2025-09-25 17:50:30.831 25048-28610 NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [NETWORK][BLE][START_DISCOVERING][L2CAP_FETCH_ADVERTISEMENT_FAILED][UNKNOWN], service-id="NearbyConnections.EnvironmentMonitor, NearbySharing, com.example.rednexa.SERVICE_ID"
-2025-09-25 17:50:34.196 24548-24548 VRI[MainAc...y]@f59157f com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
-2025-09-25 17:50:34.613 25048-28611 NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [NETWORK][BLE][START_DISCOVERING][L2CAP_FETCH_ADVERTISEMENT_FAILED][UNKNOWN], service-id="NearbyConnections.EnvironmentMonitor, com.example.rednexa.SERVICE_ID, NearbyConnections.TxAdvertisement"
-2025-09-25 17:50:34.665 24548-24849 ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-25 17:50:34.666 24548-24849 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement. Profile picture data included: false
-2025-09-25 17:50:37.339 25048-28609 NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [NETWORK][BLE][START_DISCOVERING][L2CAP_FETCH_ADVERTISEMENT_FAILED][UNKNOWN], service-id="NearbyConnections.EnvironmentMonitor, NearbySharing, com.example.rednexa.SERVICE_ID"
-2025-09-25 17:50:39.695 24548-24849 ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-25 17:50:39.696 24548-24849 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement. Profile picture data included: false
-2025-09-25 17:50:42.847 25048-27168 NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [NETWORK][BLE][START_DISCOVERING][GATT_FETCH_ADVERTISEMENT_FAILED][TIMEOUT], service-id="NearbyConnections.EnvironmentMonitor, NearbySharing, com.example.rednexa.SERVICE_ID"
-2025-09-25 17:50:42.932 25048-28545 NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [NETWORK][BLE][START_DISCOVERING][GATT_FETCH_ADVERTISEMENT_FAILED][UNKNOWN], service-id="NearbyConnections.EnvironmentMonitor, NearbySharing, com.example.rednexa.SERVICE_ID"
-2025-09-25 17:50:43.853 24548-24579 MessageRouter           com.example.rednexa                  D  Retrying 0 pending messages.
-2025-09-25 17:50:44.714 24548-24849 ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-25 17:50:44.715 24548-24849 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement. Profile picture data included: false
-2025-09-25 17:50:47.375 25048-28545 NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [NETWORK][BLE][START_DISCOVERING][L2CAP_FETCH_ADVERTISEMENT_FAILED][UNKNOWN], service-id="NearbyConnections.EnvironmentMonitor, NearbySharing, com.example.rednexa.SERVICE_ID, NearbyConnections.TxAdvertisement"
-2025-09-25 17:50:49.742 24548-24849 ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-25 17:50:49.743 24548-24849 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement. Profile picture data included: false
-2025-09-25 17:50:52.541 25048-27168 NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [NETWORK][BLE][START_DISCOVERING][L2CAP_FETCH_ADVERTISEMENT_FAILED][UNKNOWN], service-id="NearbyConnections.EnvironmentMonitor, NearbySharing, com.example.rednexa.SERVICE_ID, NearbyConnections.TxAdvertisement"
-2025-09-25 17:50:54.765 24548-24579 ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-25 17:50:54.765 24548-24579 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement. Profile picture data included: false
-2025-09-25 17:50:59.238 25048-28609 NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [NETWORK][BLE][START_DISCOVERING][L2CAP_FETCH_ADVERTISEMENT_FAILED][UNKNOWN], service-id="NearbyConnections.EnvironmentMonitor, NearbySharing, com.example.rednexa.SERVICE_ID, NearbyConnections.TxAdvertisement"
-2025-09-25 17:50:59.794 24548-24579 ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-25 17:50:59.795 24548-24579 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement. Profile picture data included: false
-2025-09-25 17:51:04.823 24548-24579 ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-25 17:51:04.823 24548-24579 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement. Profile picture data included: false
-2025-09-25 17:51:05.752 25048-28610 NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [NETWORK][BLE][START_DISCOVERING][L2CAP_FETCH_ADVERTISEMENT_FAILED][UNKNOWN], service-id="NearbyConnections.EnvironmentMonitor, NearbySharing, com.example.rednexa.SERVICE_ID, NearbyConnections.TxAdvertisement"
-2025-09-25 17:51:06.222 24548-24548 VRI[MainAc...y]@f59157f com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
-2025-09-25 17:51:07.605 24548-24548 VRI[MainAc...y]@f59157f com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
-2025-09-25 17:51:08.498 24548-24548 VRI[MainAc...y]@f59157f com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
-2025-09-25 17:51:09.852 24548-24579 ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-25 17:51:09.852 24548-24579 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement. Profile picture data included: false
-2025-09-25 17:51:10.129 24548-24548 VRI[MainAc...y]@f59157f com.example.rednexa                  I  onDisplayChanged oldDisplayState=2 newDisplayState=2
-2025-09-25 17:51:11.265 25048-28545 NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [NETWORK][BLE][START_DISCOVERING][GATT_FETCH_ADVERTISEMENT_FAILED][TIMEOUT], service-id="NearbyConnections.EnvironmentMonitor, NearbySharing, com.example.rednexa.SERVICE_ID, NearbyConnections.TxAdvertisement"
-2025-09-25 17:51:11.304 25048-27168 NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [NETWORK][BLE][START_DISCOVERING][GATT_FETCH_ADVERTISEMENT_FAILED][UNKNOWN], service-id="NearbyConnections.EnvironmentMonitor, NearbySharing, com.example.rednexa.SERVICE_ID, NearbyConnections.TxAdvertisement"
-2025-09-25 17:51:11.582 25048-24865 NearbyMediums           com.google.android.gms.persistent    E  MEDIUM_ERROR [SYSTEM][WIFI_LAN][START_LISTENING_INCOMING_CONNECTION][ACCEPT_CONNECTION_FAILED][SOCKET_CLOSED], service-id=com.example.rednexa.SERVICE_ID
-2025-09-25 17:51:13.856 24548-24579 MessageRouter           com.example.rednexa                  D  Retrying 0 pending messages.
-2025-09-25 17:51:14.862 24548-24579 ConnectionManager       com.example.rednexa                  D  Broadcasted data to 0 peers.
-2025-09-25 17:51:14.862 24548-24579 DiscoveryManager        com.example.rednexa                  D  Sent periodic DiscoveryAnnouncement. Profile picture data included: false
+> Task :app:compileDebugKotlin
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:61:17 Conflicting declarations:
+val scope: CoroutineScope
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:62:17 Conflicting declarations:
+var discoveryJob: Job?
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:70:17 Conflicting declarations:
+val scope: CoroutineScope
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:71:17 Conflicting declarations:
+var discoveryJob: Job?
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:74:98 Overload resolution ambiguity between candidates:
+val scope: CoroutineScope
+val scope: CoroutineScope
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:81:9 Overload resolution ambiguity between candidates:
+val scope: CoroutineScope
+val scope: CoroutineScope
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:99:9 Overload resolution ambiguity between candidates:
+val scope: CoroutineScope
+val scope: CoroutineScope
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:111:9 Overload resolution ambiguity between candidates:
+val scope: CoroutineScope
+val scope: CoroutineScope
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:123:9 Overload resolution ambiguity between candidates:
+val scope: CoroutineScope
+val scope: CoroutineScope
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:143:9 Overload resolution ambiguity between candidates:
+var discoveryJob: Job?
+var discoveryJob: Job?
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:143:23 Overload resolution ambiguity between candidates:
+fun CoroutineContext.cancel(cause: CancellationException? = ...): Unit
+fun CoroutineScope.cancel(cause: CancellationException? = ...): Unit
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:144:9 Overload resolution ambiguity between candidates:
+var discoveryJob: Job?
+var discoveryJob: Job?
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:144:24 Overload resolution ambiguity between candidates:
+val scope: CoroutineScope
+val scope: CoroutineScope
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:185:9 Overload resolution ambiguity between candidates:
+var discoveryJob: Job?
+var discoveryJob: Job?
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:185:23 Overload resolution ambiguity between candidates:
+fun CoroutineContext.cancel(cause: CancellationException? = ...): Unit
+fun CoroutineScope.cancel(cause: CancellationException? = ...): Unit
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:186:9 Overload resolution ambiguity between candidates:
+var discoveryJob: Job?
+var discoveryJob: Job?
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:308:9 Overload resolution ambiguity between candidates:
+val scope: CoroutineScope
+val scope: CoroutineScope
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:308:15 Overload resolution ambiguity between candidates:
+fun CoroutineContext.cancel(cause: CancellationException? = ...): Unit
+fun CoroutineScope.cancel(cause: CancellationException? = ...): Unit
+
+> Task :app:compileDebugKotlin FAILED

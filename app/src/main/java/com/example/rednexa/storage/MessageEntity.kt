@@ -14,5 +14,6 @@ data class MessageEntity(
     val hops: Int,
     val isDelivered: Boolean,
     val filePath: String?,
-    val signature: String // Add signature for message integrity
+    val signature: String, // Add signature for message integrity
+    val finalRecipientId: String
 )

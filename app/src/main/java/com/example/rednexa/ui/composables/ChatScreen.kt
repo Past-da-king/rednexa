@@ -70,6 +70,8 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
+import kotlinx.serialization.json.Json
+import com.example.rednexa.network.NetworkMessage
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -680,21 +682,37 @@ fun MessageBubble(
                             Text(File(message.content).name, color = textColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                     }
-                    MessageType.CONTACT_SHARE -> {
-                        val sharedContactUserId = message.filePath // userId is now stored in filePath
-                        val contactRepository = remember { nexaApp.contactRepository }
-                        val sharedContact by produceState<Contact?>(initialValue = null, sharedContactUserId) {
-                            value = sharedContactUserId?.let { contactRepository.getContactById(it) }
-                        }
-
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable {
-                            sharedContact?.let {
-                                navController.navigate(Screen.Chat.createRoute(it.userId, isChannel = false))
+                    MessageType.CHANNEL_INVITATION -> {
+                        val invitation = Json.decodeFromString<NetworkMessage.ChannelInvitation>(message.content)
+                        Column {
+                            Text(
+                                text = "You have been invited to join channel: ${invitation.channelName}",
+                                color = textColor,
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(horizontalArrangement = Arrangement.SpaceAround, modifier = Modifier.fillMaxWidth()) {
+                                Button(onClick = {
+                                    scope.launch {
+                                        // Send JoinRequest
+                                        nexaApp.channelManager.sendJoinRequest(invitation.channelId, invitation.adminId)
+                                        // Update local message status
+                                        val updatedMessage = message.copy(content = "Invitation to ${invitation.channelName} accepted.", type = MessageType.TEXT)
+                                        nexaApp.messageRepository.updateMessage(updatedMessage)
+                                    }
+                                }) {
+                                    Text("Accept")
+                                }
+                                Button(onClick = {
+                                    scope.launch {
+                                        // Update local message status
+                                        val updatedMessage = message.copy(content = "Invitation to ${invitation.channelName} declined.", type = MessageType.TEXT)
+                                        nexaApp.messageRepository.updateMessage(updatedMessage)
+                                    }
+                                }) {
+                                    Text("Decline")
+                                }
                             }
-                        }) {
-                            Icon(Icons.Default.Person, "Contact", tint = textColor)
-                            Spacer(Modifier.width(8.dp))
-                            Text(message.content, color = textColor)
                         }
                     }
                     else -> {

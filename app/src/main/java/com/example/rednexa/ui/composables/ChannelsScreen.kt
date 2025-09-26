@@ -73,16 +73,16 @@ fun ChannelsScreen(navController: NavController) {
                     }
                 )
             },
-            floatingActionButton = {
-                FloatingActionButton(
-                    onClick = { navController.navigate(Screen.CreateChannel.route) },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ) {
-                    Icon(Icons.Default.Add, "Create Channel")
-                }
-            }
-        ) { paddingValues ->
+                    floatingActionButton = {
+                        FloatingActionButton(
+                            onClick = { navController.navigate(Screen.CreateChannel.route) },
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ) {
+                            Icon(Icons.Default.Add, "Create Channel")
+                        }
+                    },
+                    bottomBar = { BottomNav(navController) }        ) { paddingValues ->
             Column(
                 modifier = Modifier
                     .fillMaxSize()

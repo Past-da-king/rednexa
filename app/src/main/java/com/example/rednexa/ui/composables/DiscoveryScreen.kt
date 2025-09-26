@@ -48,7 +48,7 @@ fun DiscoveryScreen(navController: NavController) {
     val context = LocalContext.current
     val nexaApp = context.applicationContext as NexaApplication
     val scope = rememberCoroutineScope()
-    val discoveryViewModel: DiscoveryViewModel = viewModel(factory = DiscoveryViewModel.provideFactory(nexaApp.discoveryManager))
+    val discoveryViewModel: DiscoveryViewModel = viewModel(factory = DiscoveryViewModel.provideFactory(nexaApp.discoveryManager, nexaApp.channelRepository))
     val uiState by discoveryViewModel.uiState.collectAsState()
 
     var showQrCode by remember { mutableStateOf(false) }
@@ -133,6 +133,23 @@ fun DiscoveryScreen(navController: NavController) {
                     items(uiState.nearbyPeers) { peer ->
                         PeerItem(peer = peer) { selectedPeer ->
                             discoveryViewModel.connectToPeer(selectedPeer)
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text("Discoverable Public Channels", style = MaterialTheme.typography.headlineMedium)
+                Spacer(modifier = Modifier.height(8.dp))
+
+                if (uiState.discoverablePublicChannels.isEmpty()) {
+                    Text("No public channels discovered yet.")
+                } else {
+                    LazyColumn() {
+                        items(uiState.discoverablePublicChannels) { channel ->
+                            PublicChannelItem(channel = channel) { selectedChannel ->
+                                navController.navigate(Screen.Chat.createRoute(selectedChannel.id, isChannel = true))
+                            }
                         }
                     }
                 }
@@ -291,5 +308,32 @@ fun formatTimestamp(timestamp: Long): String {
         diff < 60 * 60 * 1000 -> "${diff / (60 * 1000)} minutes ago"
         diff < 24 * 60 * 60 * 1000 -> "${diff / (60 * 60 * 1000)} hours ago"
         else -> "${diff / (24 * 60 * 60 * 1000)} days ago"
+    }
+}
+
+@Composable
+fun PublicChannelItem(channel: com.example.rednexa.model.Channel, onClick: (com.example.rednexa.model.Channel) -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { onClick(channel) },
+        elevation = CardDefaults.cardElevation(2.dp)
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp).fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Public, // Public channel icon
+                contentDescription = "Public Channel Icon",
+                modifier = Modifier.padding(end = 12.dp).size(24.dp)
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Column() {
+                Text(channel.name, style = MaterialTheme.typography.titleMedium)
+                Text(channel.description ?: "No description", style = MaterialTheme.typography.bodySmall)
+            }
+            Button(onClick = { onClick(channel) }) {
+                Text("View")
+            }
+        }
     }
 }

@@ -8,6 +8,7 @@ import com.example.rednexa.messaging.MessageRouter
 import com.example.rednexa.network.ConnectionManager
 import com.example.rednexa.network.NetworkMessage
 import com.example.rednexa.network.NetworkPacket
+import com.example.rednexa.network.DataReceiver
 import com.example.rednexa.storage.ContactDao
 import com.example.rednexa.storage.ContactEntity
 import com.example.rednexa.storage.UserDao
@@ -56,62 +57,113 @@ class DiscoveryManager(
     val connectionManager: ConnectionManager,
     private val memoryManager: MemoryManager,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
-) {
-    private val scope = CoroutineScope(SupervisorJob() + dispatcher)
-    private var discoveryJob: Job? = null
+) : DataReceiver {
+    private val discoveryScope = CoroutineScope(SupervisorJob() + dispatcher)
+    private var periodicAnnouncementJob: Job? = null
+
+    lateinit var messageRouter: MessageRouter
+        private set
+
+    fun initMessageRouter(router: MessageRouter) {
+        messageRouter = router
+    }
 
     private val _nearbyPeers = MutableStateFlow<Map<String, PeerInfo>>(ConcurrentHashMap())
-    val nearbyPeers: StateFlow<List<PeerInfo>> = _nearbyPeers.map { it.values.toList() }.stateIn(scope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val nearbyPeers: StateFlow<List<PeerInfo>> = _nearbyPeers.map { it.values.toList() }.stateIn(discoveryScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    init {
+        connectionManager.dataReceiver = this
+        Log.d(TAG, "DiscoveryManager initialized.")
+    }
 
     fun startDiscovery() {
-        scope.launch {
-            val user = userDao.getUser() ?: return@launch
+        Log.i(TAG, "Starting discovery process...")
+        discoveryScope.launch {
+            val user = userDao.getUser()
+            if (user == null) {
+                Log.e(TAG, "Cannot start discovery, no local user found.")
+                return@launch
+            }
             connectionManager.startAdvertising(user.username)
             connectionManager.startDiscovery()
-            startPeriodicAnnouncement(TimeUnit.SECONDS.toMillis(5)) // Default fast announcement
+            startPeriodicAnnouncement(TimeUnit.SECONDS.toMillis(15))
         }
     }
 
     fun stopDiscovery() {
+        Log.i(TAG, "Stopping discovery process...")
         connectionManager.stopAdvertising()
         connectionManager.stopDiscovery()
         stopPeriodicAnnouncement()
     }
 
-    fun onEndpointFound(endpointId: String, info: DiscoveredEndpointInfo) {
-        Log.d("DiscoveryManager", "Discovered endpoint: $endpointId (${info.endpointName})")
-        // We can request a connection immediately or wait for user action.
-        // For a seamless experience, we can try to connect automatically.
-        scope.launch {
-            val user = userDao.getUser() ?: return@launch
+    override fun onEndpointFound(endpointId: String, info: DiscoveredEndpointInfo) {
+        Log.d(TAG, "onEndpointFound: id=$endpointId, name=${info.endpointName}")
+        discoveryScope.launch {
+            val user = userDao.getUser()
+            if (user == null) {
+                Log.e(TAG, "Cannot connect to peer, no local user found.")
+                return@launch
+            }
             connectionManager.connectToPeer(endpointId, user.username)
         }
     }
 
-    fun onEndpointLost(endpointId: String) {
-        Log.d("DiscoveryManager", "Endpoint lost: $endpointId")
+    override fun onEndpointLost(endpointId: String) {
+        Log.i(TAG, "onEndpointLost: id=$endpointId. Removing from nearby peers.")
         _nearbyPeers.value = _nearbyPeers.value - endpointId
     }
 
+    override fun onDataReceived(data: ByteArray, fromEndpointId: String) {
+        Log.d(TAG, "onDataReceived: ${data.size} bytes from $fromEndpointId. Passing to MessageRouter.")
+        discoveryScope.launch {
+            try {
+                val networkPacket = Json.decodeFromString<NetworkPacket>(String(data, StandardCharsets.UTF_8))
+                messageRouter.receiveMessage(networkPacket, fromEndpointId)
+            } catch (e: Exception) {
+                Log.e(TAG, "onDataReceived: Error decoding or routing received data", e)
+            }
+        }
+    }
+
+    override fun onConnectionEstablished(endpointId: String, userId: String) {
+        Log.i(TAG, "onConnectionEstablished: endpoint=$endpointId, userId=$userId. Initiating feed sync.")
+        discoveryScope.launch {
+            initiateFeedSync(endpointId)
+        }
+    }
+
+    private suspend fun initiateFeedSync(endpointId: String) {
+        Log.d(TAG, "initiateFeedSync: Preparing to send known posts to endpoint $endpointId")
+        val localPosts = messageRouter.postRepository.getAllPostsSortedByTimestampDesc().first()
+        val knownPosts = localPosts.associate { it.postId to it.timestamp }
+        val feedSyncRequest = NetworkMessage.FeedSyncRequest(knownPosts = knownPosts)
+        val currentUser = userDao.getUser()
+        if (currentUser == null) {
+            Log.e(TAG, "initiateFeedSync: Cannot send sync request, no local user.")
+            return
+        }
+        val networkPacket = NetworkPacket(
+            type = NetworkMessage.FeedSyncRequest::class.simpleName!!,
+            payload = Json.encodeToString(feedSyncRequest),
+            senderId = currentUser.id,
+            timestamp = System.currentTimeMillis()
+        )
+        connectionManager.sendToPeer(endpointId, Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8))
+        Log.i(TAG, "Sent FeedSyncRequest to $endpointId with ${knownPosts.size} known posts.")
+    }
+
     fun startPeriodicAnnouncement(delayMillis: Long) {
-        discoveryJob?.cancel()
-        discoveryJob = scope.launch {
+        Log.i(TAG, "Starting periodic announcements every $delayMillis ms.")
+        periodicAnnouncementJob?.cancel()
+        periodicAnnouncementJob = discoveryScope.launch {
             while (true) {
                 val currentUser = userDao.getUser()
                 if (currentUser != null) {
-                    val availableChannels = channelRepository.getAllChannels().first().map { it.id }
-                    val profilePictureData: String? = currentUser.profilePicture?.let { path ->
-                        Log.d("DiscoveryManager", "Preparing profile picture for announcement from path: $path")
-                        val file = File(path)
-                        if (file.exists()) {
-                            val data = file.readBytes()
-                            val base64Data = CryptoUtils.encodeBase64(data)
-                            Log.d("DiscoveryManager", "Profile picture data size (bytes): ${data.size}, Base64 size: ${base64Data.length}")
-                            base64Data
-                        } else {
-                            Log.w("DiscoveryManager", "Profile picture file not found at path: $path")
-                            null
-                        }
+                    val availableChannels = channelRepository.getAllChannels().first().filter { it.isPublic }.map { it.id }
+                    val profilePictureData: String? = currentUser.profilePicture?.let {
+                        val file = File(it)
+                        if (file.exists()) CryptoUtils.encodeBase64(file.readBytes()) else null
                     }
                     val announcement = NetworkMessage.DiscoveryAnnouncement(
                         userId = currentUser.id,
@@ -128,7 +180,9 @@ class DiscoveryManager(
                         timestamp = System.currentTimeMillis()
                     )
                     connectionManager.broadcastToAllPeers(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8))
-                    Log.d("DiscoveryManager", "Sent periodic DiscoveryAnnouncement. Profile picture data included: ${profilePictureData != null}")
+                    Log.d(TAG, "Broadcasted periodic DiscoveryAnnouncement.")
+                } else {
+                    Log.w(TAG, "Skipping periodic announcement, no current user found.")
                 }
                 delay(delayMillis)
             }
@@ -136,28 +190,29 @@ class DiscoveryManager(
     }
 
     fun stopPeriodicAnnouncement() {
-        discoveryJob?.cancel()
-        discoveryJob = null
+        Log.i(TAG, "Stopping periodic announcements.")
+        periodicAnnouncementJob?.cancel()
+        periodicAnnouncementJob = null
     }
 
     suspend fun handleDiscoveryAnnouncement(announcement: NetworkMessage.DiscoveryAnnouncement, fromEndpointId: String) {
+        Log.d(TAG, "handleDiscoveryAnnouncement from ${announcement.username} (id: ${announcement.userId}) on endpoint $fromEndpointId")
         val currentUser = userDao.getUser()
         if (currentUser?.id == announcement.userId) {
-            return // Don't process our own announcements
+            Log.d(TAG, "Ignoring our own discovery announcement.")
+            return
         }
 
         val existingContact = contactDao.getContactById(announcement.userId)
-
         var savedProfilePicturePath: String? = null
-        announcement.profilePictureData?.let { base64Data ->
-            Log.d("DiscoveryManager", "Received DiscoveryAnnouncement from ${announcement.username} with profile picture data.")
+        announcement.profilePictureData?.let {
             try {
-                val imageBytes = CryptoUtils.decodeBase64(base64Data)
-                val fileName = "profile_${announcement.userId}.png" // Or derive from original filename if available
+                val imageBytes = CryptoUtils.decodeBase64(it)
+                val fileName = "profile_${announcement.userId}.png"
                 savedProfilePicturePath = memoryManager.saveMediaFile(fileName, imageBytes)
-                Log.d("DiscoveryManager", "Decoded and saved profile picture for ${announcement.username} to $savedProfilePicturePath")
+                Log.d(TAG, "Decoded and saved profile picture for ${announcement.username} to $savedProfilePicturePath")
             } catch (e: Exception) {
-                Log.e("DiscoveryManager", "Error decoding or saving profile picture for ${announcement.username}: ${e.message}", e)
+                Log.e(TAG, "Error decoding or saving profile picture for ${announcement.username}", e)
             }
         }
 
@@ -172,16 +227,16 @@ class DiscoveryManager(
                 profilePicture = savedProfilePicturePath
             )
             contactDao.insertContact(newContact)
-            Log.d("DiscoveryManager", "Added new contact from discovery: ${announcement.username}")
+            Log.i(TAG, "Added new contact from discovery: ${announcement.username} (id: ${announcement.userId})")
         } else {
             contactDao.updateContact(existingContact.copy(
                 username = announcement.username,
                 publicKey = announcement.publicKey,
                 signingPublicKey = announcement.signingPublicKey,
                 lastSeen = System.currentTimeMillis(),
-                profilePicture = savedProfilePicturePath ?: existingContact.profilePicture // Only update if new data is available
+                profilePicture = savedProfilePicturePath ?: existingContact.profilePicture
             ))
-            Log.d("DiscoveryManager", "Updated existing contact from discovery: ${announcement.username}")
+            Log.d(TAG, "Updated existing contact from discovery: ${announcement.username}")
         }
 
         val peerInfo = PeerInfo(
@@ -191,18 +246,20 @@ class DiscoveryManager(
             publicKey = announcement.publicKey,
             signingPublicKey = announcement.signingPublicKey,
             lastSeen = System.currentTimeMillis(),
-            profilePicture = savedProfilePicturePath ?: existingContact?.profilePicture // Use saved path or existing
+            profilePicture = savedProfilePicturePath ?: existingContact?.profilePicture
         )
         _nearbyPeers.value = _nearbyPeers.value + (fromEndpointId to peerInfo)
+        Log.d(TAG, "Updated nearbyPeers map with info for ${peerInfo.username}")
     }
 
     fun getEndpointIdForUser(userId: String): String? {
-        return _nearbyPeers.value.values.find { it.userId == userId }?.endpointId
+        val endpointId = _nearbyPeers.value.values.find { it.userId == userId }?.endpointId
+        Log.d(TAG, "getEndpointIdForUser: Mapped userId '$userId' to endpointId '$endpointId'")
+        return endpointId
     }
 
-    // --- QR Code Functionality ---
-
     fun generateConnectionQR(userId: String, username: String, publicKey: String, signingPublicKey: String, size: Int = 512): Bitmap {
+        Log.d(TAG, "Generating QR code for user $username (id: $userId)")
         val connectionInfo = Json.encodeToString(
             mapOf(
                 "userId" to userId,
@@ -221,7 +278,6 @@ class DiscoveryManager(
         val width = bitMatrix.width
         val height = bitMatrix.height
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.RGB_565)
-
         for (x in 0 until width) {
             for (y in 0 until height) {
                 bitmap.setPixel(x, y, if (bitMatrix[x, y]) android.graphics.Color.BLACK else android.graphics.Color.WHITE)
@@ -231,13 +287,14 @@ class DiscoveryManager(
     }
 
     suspend fun processQRCode(qrContent: String): ContactEntity? {
+        Log.d(TAG, "Processing QR code content: $qrContent")
         return try {
             val connectionData = Json.decodeFromString<Map<String, String>>(qrContent)
 
-            val userId = connectionData["userId"] ?: return null
-            val username = connectionData["username"] ?: return null
-            val publicKey = connectionData["publicKey"] ?: return null
-            val signingPublicKey = connectionData["signingPublicKey"] ?: return null
+            val userId = connectionData["userId"] ?: throw IllegalArgumentException("QR code missing userId")
+            val username = connectionData["username"] ?: throw IllegalArgumentException("QR code missing username")
+            val publicKey = connectionData["publicKey"] ?: throw IllegalArgumentException("QR code missing publicKey")
+            val signingPublicKey = connectionData["signingPublicKey"] ?: throw IllegalArgumentException("QR code missing signingPublicKey")
 
             val contact = ContactEntity(
                 userId = userId,
@@ -245,21 +302,24 @@ class DiscoveryManager(
                 publicKey = publicKey,
                 signingPublicKey = signingPublicKey,
                 lastSeen = System.currentTimeMillis(),
-                isTrusted = true // QR codes create trusted connections
+                isTrusted = true
             )
             contactDao.insertContact(contact)
-            Log.d("DiscoveryManager", "Processed QR code and added trusted contact: $username")
-            // After processing QR, we don't have an endpoint ID, so we can't connect directly.
-            // The user will appear in the nearby list when discovered via the network.
+            Log.i(TAG, "Processed QR code and added trusted contact: $username (id: $userId)")
             contact
         } catch (e: Exception) {
-            Log.e("DiscoveryManager", "Error processing QR code: ${e.message}", e)
+            Log.e(TAG, "Error processing QR code: ${e.message}", e)
             null
         }
     }
 
     fun destroy() {
-        scope.cancel()
+        Log.i(TAG, "Destroying DiscoveryManager and stopping discovery.")
+        discoveryScope.cancel()
         stopDiscovery()
+    }
+
+    companion object {
+        private const val TAG = "DiscoveryManager"
     }
 }

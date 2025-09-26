@@ -47,6 +47,10 @@ class SettingsManager(private val context: Context) {
         get() = prefs.getBoolean("notification_sound", true)
         set(value) = prefs.edit().putBoolean("notification_sound", value).apply()
 
+    var isOnline: Boolean
+        get() = prefs.getBoolean("is_online", true)
+        set(value) = prefs.edit().putBoolean("is_online", value).apply()
+
     // Function to request battery optimization exemption
     fun requestBatteryOptimizationExemption() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {

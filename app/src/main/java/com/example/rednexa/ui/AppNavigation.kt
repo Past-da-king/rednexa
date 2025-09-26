@@ -14,6 +14,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.rednexa.NexaApplication
 import com.example.rednexa.ui.composables.*
+import com.example.rednexa.ui.composables.FeedScreen
 
 sealed class Screen(val route: String) {
     object Friends : Screen("friends")
@@ -38,6 +39,10 @@ sealed class Screen(val route: String) {
     }
     object Groups : Screen("groups")
     object Channels : Screen("channels")
+    object Feed : Screen("feed")
+    object PostDetails : Screen("post_details/{postId}") {
+        fun createRoute(postId: String) = "post_details/$postId"
+    }
     object ContactSelection : Screen("contact_selection/{chatId}") {
         fun createRoute(chatId: String) = "contact_selection/$chatId"
     }
@@ -114,6 +119,18 @@ fun AppNavigation() {
         composable(Screen.Channels.route) {
             // Assuming ChannelsScreen will be created next
             ChannelsScreen(navController = navController)
+        }
+        composable(Screen.Feed.route) {
+            FeedScreen(navController = navController)
+        }
+        composable(
+            route = Screen.PostDetails.route,
+            arguments = listOf(navArgument("postId") { type = NavType.StringType })
+        ) {
+            val postId = it.arguments?.getString("postId")
+            if (postId != null) {
+                PostDetailsScreen(navController = navController, postId = postId)
+            }
         }
         composable(
             route = Screen.FullScreenImageViewer.route,

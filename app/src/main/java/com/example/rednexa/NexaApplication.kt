@@ -5,6 +5,7 @@ import android.util.Log
 import com.example.rednexa.channel.ChannelManager
 import com.example.rednexa.crypto.CryptoManager
 import com.example.rednexa.data.ChannelRepository
+import com.example.rednexa.data.CommentRepository
 import com.example.rednexa.data.ContactRepository
 import com.example.rednexa.data.MessageRepository
 import com.example.rednexa.data.UserRepository
@@ -39,49 +40,20 @@ class NexaApplication : Application(), DataReceiver {
     val messageRepository: MessageRepository by lazy { MessageRepository(database.messageDao()) }
     val contactRepository: ContactRepository by lazy { ContactRepository(database.contactDao()) }
     val channelRepository: ChannelRepository by lazy { ChannelRepository(database.channelDao()) }
+    val postRepository: com.example.rednexa.data.PostRepository by lazy { com.example.rednexa.data.PostRepository(database.postDao()) }
+    val commentRepository: CommentRepository by lazy { CommentRepository(database.commentDao()) }
     val memoryManager: MemoryManager by lazy { MemoryManager(this, messageRepository, applicationScope) }
 
     val connectionManager: ConnectionManager by lazy { ConnectionManager(this, this) }
     private val connectionManagerMessageSender: ConnectionManagerMessageSender by lazy { ConnectionManagerMessageSender(connectionManager) }
 
-    val channelManager: ChannelManager by lazy {
-        ChannelManager(
-            context = this,
-            userDao = database.userDao(),
-            channelDao = database.channelDao(),
-            contactDao = database.contactDao(),
-            connectionManager = connectionManager,
-            cryptoManager = cryptoManager,
-            scope = applicationScope
-        ).also {
-            it.initDiscoveryManager(discoveryManager)
-        }
-    }
-
-    val messageRouter: MessageRouter by lazy {
-        MessageRouter(
-            userDao = database.userDao(),
-            messageDao = database.messageDao(),
-            contactDao = database.contactDao(),
-            cryptoManager = cryptoManager,
-            messageSender = connectionManagerMessageSender,
-            memoryManager = memoryManager,
-            scope = applicationScope,
-            channelManager = channelManager
-        )
-    }
-
-    val discoveryManager: DiscoveryManager by lazy {
-        DiscoveryManager(
-            context = this,
-            userDao = database.userDao(),
-            contactDao = database.contactDao(),
-            channelRepository = channelRepository,
-            connectionManager = connectionManager,
-            memoryManager = memoryManager,
-            dispatcher = Dispatchers.IO
-        )
-    }
+    // Declare as lateinit vars to allow for later initialization/injection
+    lateinit var discoveryManager: DiscoveryManager
+        private set
+    lateinit var messageRouter: MessageRouter
+        private set
+    lateinit var channelManager: ChannelManager
+        private set
 
     private val _isManagersInitialized = MutableStateFlow(false)
     val isManagersInitialized: StateFlow<Boolean> = _isManagersInitialized
@@ -91,10 +63,53 @@ class NexaApplication : Application(), DataReceiver {
         instance = this
         if (!isRunningTest()) {
             Log.d("NexaApplication", "Application onCreate - Initializing managers")
-            // Trigger lazy initialization
-            channelManager
-            messageRouter
-            discoveryManager
+
+            // Initialize managers in an order that avoids circular constructor dependencies
+            // and then inject dependencies using init methods.
+
+            // 1. Initialize ChannelManager (least dependencies initially)
+            channelManager = ChannelManager(
+                context = this,
+                userDao = database.userDao(),
+                channelDao = database.channelDao(),
+                contactDao = database.contactDao(),
+                connectionManager = connectionManager,
+                cryptoManager = cryptoManager,
+                scope = applicationScope
+            )
+
+            // 2. Initialize MessageRouter (needs channelManager, postRepository)
+            messageRouter = MessageRouter(
+                userDao = database.userDao(),
+                messageDao = database.messageDao(),
+                contactDao = database.contactDao(),
+                cryptoManager = cryptoManager,
+                messageSender = connectionManagerMessageSender,
+                memoryManager = memoryManager,
+                scope = applicationScope,
+                postRepository = postRepository,
+                commentRepository = commentRepository
+            )
+            messageRouter.initChannelManager(channelManager)
+
+            // 3. Initialize DiscoveryManager (needs messageRouter)
+            discoveryManager = DiscoveryManager(
+                context = this,
+                userDao = database.userDao(),
+                contactDao = database.contactDao(),
+                channelRepository = channelRepository,
+                connectionManager = connectionManager,
+                memoryManager = memoryManager,
+                dispatcher = Dispatchers.IO
+            )
+            discoveryManager.initMessageRouter(messageRouter)
+
+            // ChannelManager also needs DiscoveryManager
+            channelManager.initDiscoveryManager(discoveryManager)
+
+            // MessageRouter also needs DiscoveryManager
+            messageRouter.initDiscoveryManager(discoveryManager)
+
             _isManagersInitialized.value = true
         }
     }
@@ -148,6 +163,11 @@ class NexaApplication : Application(), DataReceiver {
 
     override fun onEndpointLost(endpointId: String) {
         discoveryManager.onEndpointLost(endpointId)
+    }
+
+    override fun onConnectionEstablished(endpointId: String, userId: String) {
+        // Delegate to DiscoveryManager to handle the established connection, e.g., initiate feed sync
+        discoveryManager.onConnectionEstablished(endpointId, userId)
     }
 
     companion object {
