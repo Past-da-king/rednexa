@@ -45,4 +45,4 @@ I will implement a more robust and intelligent message forwarding strategy withi
     *   Maintaining a history of which peers have already forwarded a specific message.
     *   Selecting a subset of optimal peers to forward to, rather than a blanket broadcast.
     *   Implementing a "gossip" protocol where peers exchange information about messages they hold and their knowledge of the network.
-    *   These enhancements are beyond the scope of the immediate bug fix but represent valuable future work for a highly optimized and resilient DTN system. For the current task, the refined `seenMessages` logic and intelligent peer filtering will significantly improve the forwarding reliability and prevent loops.
+    *   These enhancements are beyond the scope of the immediate bug fix but represent valuable future work for a highly optimized and resilient DTN system. For the current task, the refined `seenMessages` logic and intelligent peer filtering will significantly improve the forwarding reliability and prevent loops.![alt text](image-6.png)![alt text](image-7.png)

@@ -77,8 +77,9 @@ class SettingsViewModel(private val userRepository: UserRepository, private val 
     fun updateProfilePicture(imageData: ByteArray?) {
         viewModelScope.launch {
             val filePath = if (imageData != null) {
-                val fileName = "profile_${UUID.randomUUID()}.png"
-                memoryManager.saveMediaFile(fileName, imageData)
+                val compressedImageData = memoryManager.compressImage(imageData, 30) // Target 30KB
+                val fileName = "profile_${UUID.randomUUID()}.jpg"
+                memoryManager.saveMediaFile(fileName, compressedImageData)
             } else {
                 null
             }

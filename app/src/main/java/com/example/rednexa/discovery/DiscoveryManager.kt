@@ -104,7 +104,10 @@ class DiscoveryManager(
                         Log.d("DiscoveryManager", "Preparing profile picture for announcement from path: $path")
                         val file = File(path)
                         if (file.exists()) {
-                            CryptoUtils.encodeBase64(file.readBytes())
+                            val data = file.readBytes()
+                            val base64Data = CryptoUtils.encodeBase64(data)
+                            Log.d("DiscoveryManager", "Profile picture data size (bytes): ${data.size}, Base64 size: ${base64Data.length}")
+                            base64Data
                         } else {
                             Log.w("DiscoveryManager", "Profile picture file not found at path: $path")
                             null

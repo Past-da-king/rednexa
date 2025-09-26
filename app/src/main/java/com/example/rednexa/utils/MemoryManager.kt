@@ -134,4 +134,19 @@ class MemoryManager(private val context: Context, private val messageRepository:
             )
         }
     }
+
+    fun compressImage(imageData: ByteArray, maxSizeKB: Int = 30): ByteArray {
+        val bitmap = BitmapFactory.decodeByteArray(imageData, 0, imageData.size)
+        var quality = 90
+        var compressedData: ByteArray
+
+        do {
+            val stream = ByteArrayOutputStream()
+            bitmap.compress(Bitmap.CompressFormat.JPEG, quality, stream)
+            compressedData = stream.toByteArray()
+            quality -= 10
+        } while (compressedData.size > maxSizeKB * 1024 && quality > 10)
+
+        return compressedData
+    }
 }
