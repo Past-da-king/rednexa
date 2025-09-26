@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -699,7 +700,7 @@ fun MessageBubble(
                                 }
                             }
                         }) {
-                            Icon(Icons.Default.InsertDriveFile, "File", tint = textColor)
+                            Icon(Icons.AutoMirrored.Filled.InsertDriveFile, "File", tint = textColor)
                             Spacer(Modifier.width(8.dp))
                             Text(File(message.content).name, color = textColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }

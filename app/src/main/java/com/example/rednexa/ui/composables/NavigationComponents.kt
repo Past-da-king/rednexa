@@ -3,6 +3,7 @@ package com.example.rednexa.ui.composables
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -24,7 +25,7 @@ fun BottomNav(navController: NavController) {
         val navBackStackEntry by navController.currentBackStackEntryAsState()
         val currentRoute = navBackStackEntry?.destination?.route
 
-        BottomNavItem(navController, Screen.Friends, Icons.Filled.Chat, "Friends", currentRoute)
+        BottomNavItem(navController, Screen.Friends, Icons.AutoMirrored.Filled.Chat, "Friends", currentRoute)
         BottomNavItem(navController, Screen.Channels, Icons.Filled.Group, "Channels", currentRoute)
         BottomNavItem(navController, Screen.Feed, Icons.Filled.RssFeed, "Feed", currentRoute)
         BottomNavItem(navController, Screen.Discovery, Icons.Filled.Search, "Discovery", currentRoute)

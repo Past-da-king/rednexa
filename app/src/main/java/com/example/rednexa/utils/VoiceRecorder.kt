@@ -27,11 +27,7 @@ class VoiceRecorder(private val context: Context) {
             val fileName = "voice_${System.currentTimeMillis()}.aac"
             outputFile = File(context.getExternalFilesDir(null), fileName)
             
-            mediaRecorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                MediaRecorder(context)
-            } else {
-                MediaRecorder()
-            }
+            mediaRecorder = MediaRecorder(context)
 
             mediaRecorder?.apply {
                 setAudioSource(MediaRecorder.AudioSource.MIC)

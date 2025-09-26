@@ -10,7 +10,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Comment
+import androidx.compose.material.icons.automirrored.filled.Comment
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -125,7 +125,7 @@ fun PostItem(postWithAuthor: PostWithAuthor, onPostClick: () -> Unit, isClickabl
                     style = MaterialTheme.typography.bodySmall
                 )
                 Spacer(modifier = Modifier.weight(1f))
-                Icon(Icons.Default.Comment, contentDescription = "Comment count", modifier = Modifier.size(16.dp))
+                Icon(Icons.AutoMirrored.Filled.Comment, contentDescription = "Comment count", modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(text = postWithAuthor.commentCount.toString(), style = MaterialTheme.typography.bodySmall)
             }

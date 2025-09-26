@@ -328,6 +328,7 @@ class MessageRouter(
         }
     }
 
+    @Suppress("ConstantConditionIf")
     private suspend fun forwardMessage(messageEntity: MessageEntity, currentUserId: String, fromPeerId: String) {
         Log.d("MessageRouter", "Attempting to forward message ${messageEntity.id} from ${messageEntity.senderId} to ${messageEntity.finalRecipientId} with hop count ${messageEntity.hops + 1}")
 
@@ -345,13 +346,8 @@ class MessageRouter(
         // Get all currently connected peers (user IDs)
         val allConnectedPeers = messageSender.getAvailablePeerIds()
 
-        // Filter out the immediate sender (fromPeerId), the original sender, and the final recipient
-        val eligiblePeers = allConnectedPeers.filter { peerId ->
-            peerId != fromPeerId && peerId != messageEntity.senderId && peerId != messageEntity.finalRecipientId
-        }.toMutableList()
-
-        // Try to send directly to the final recipient if they are connected
-        if (eligiblePeers.contains(messageEntity.finalRecipientId)) {
+        // 1. Try to send directly to the final recipient if they are connected
+        if (allConnectedPeers.contains(messageEntity.finalRecipientId)) {
             val networkPacket = NetworkPacket(
                 type = NetworkMessage.ChatMessage::class.simpleName!!,
                 payload = Json.encodeToString(nextHopChatMessage),
@@ -364,6 +360,12 @@ class MessageRouter(
             messageDao.updateMessage(messageEntity.copy(isDelivered = true))
             return
         }
+
+        // 2. If not delivered directly, forward to intermediaries
+        // Filter out the immediate sender (fromPeerId), the original sender, and the final recipient
+        val eligiblePeers = allConnectedPeers.filter { peerId ->
+            peerId != fromPeerId && peerId != messageEntity.senderId && peerId != messageEntity.finalRecipientId
+        }.toMutableList()
 
         // If not delivered directly, forward to at least 5 random eligible intermediaries
         val numIntermediariesToForward = 5
