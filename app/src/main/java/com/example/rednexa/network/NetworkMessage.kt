@@ -40,7 +40,8 @@ sealed class NetworkMessage {
         val channelName: String,
         val description: String?,
         val adminId: String,
-        val isPublic: Boolean
+        val isPublic: Boolean,
+        val members: List<String> // Added to include all members in the announcement
     ) : NetworkMessage()
 
     @Serializable

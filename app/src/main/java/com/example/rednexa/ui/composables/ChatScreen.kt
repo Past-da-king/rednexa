@@ -30,7 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
+
 //import androidx.compose.ui.graphics.GenericShape
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.ui.geometry.Rect
@@ -593,7 +593,11 @@ fun MessageBubble(
                 .animateContentSize(),
             colors = CardDefaults.cardColors(containerColor = backgroundColor),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-            shape = speechBubbleShape(isCurrentUser)
+            shape = if (isCurrentUser) {
+                RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 16.dp, bottomEnd = 4.dp)
+            } else {
+                RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 4.dp, bottomEnd = 16.dp)
+            }
         ) {
             Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                 if (isChannel && !isCurrentUser) {
@@ -677,12 +681,20 @@ fun MessageBubble(
                         }
                     }
                     MessageType.CONTACT_SHARE -> {
-                        val parts = message.content.split(":")
-                        val contactName = if (parts.size > 1) parts[1] else message.content
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { /* TODO: View contact */ }) {
+                        val sharedContactUserId = message.filePath // userId is now stored in filePath
+                        val contactRepository = remember { nexaApp.contactRepository }
+                        val sharedContact by produceState<Contact?>(initialValue = null, sharedContactUserId) {
+                            value = sharedContactUserId?.let { contactRepository.getContactById(it) }
+                        }
+
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable {
+                            sharedContact?.let {
+                                navController.navigate(Screen.Chat.createRoute(it.userId, isChannel = false))
+                            }
+                        }) {
                             Icon(Icons.Default.Person, "Contact", tint = textColor)
                             Spacer(Modifier.width(8.dp))
-                            Text("Contact: $contactName", color = textColor)
+                            Text(message.content, color = textColor)
                         }
                     }
                     else -> {
@@ -721,10 +733,6 @@ fun MessageBubble(
     }
 }
 
-@Composable
-fun speechBubbleShape(isCurrentUser: Boolean): Shape {
-    return RoundedCornerShape(16.dp)
-}
 
 @Composable
 fun RecordingIndicator() {

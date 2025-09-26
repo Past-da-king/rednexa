@@ -15,26 +15,32 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
+import androidx.compose.ui.graphics.Color
+
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
+    primary = Color(0xFFE0E0B0), // Muted yellow/beige for sender in dark theme
+    onPrimary = Color(0xFF1C1B1F),
     secondary = PurpleGrey80,
-    tertiary = Pink80
+    tertiary = Teal700,
+    background = Color(0xFF121212), // Very dark background
+    onBackground = Color(0xFFF0F0F0),
+    surface = Color(0xFF121212), // Dark surface
+    onSurface = Color(0xFFF0F0F0),
+    surfaceVariant = Color(0xFF606060), // Lighter dark grey for recipient in dark theme
+    onSurfaceVariant = Color(0xFFF0F0F0)
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
+    primary = Color(0xFFF0F0C0), // Muted yellow/beige for sender bubble
+    onPrimary = Color(0xFF1C1B1F),
     secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    tertiary = Teal200,
+    background = Color(0xFF1C1B1F), // Very dark background
+    onBackground = Color(0xFFE0E0E0),
+    surface = Color(0xFF1C1B1F), // Dark surface
+    onSurface = Color(0xFFE0E0E0),
+    surfaceVariant = Color(0xFF424242), // Dark grey for recipient bubble
+    onSurfaceVariant = Color(0xFFE0E0E0)
 )
 
 @Composable

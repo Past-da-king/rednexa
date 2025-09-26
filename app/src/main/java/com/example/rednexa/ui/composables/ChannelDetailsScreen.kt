@@ -41,7 +41,7 @@ fun ChannelDetailsScreen(navController: NavController, channelId: String?) {
 
     val context = LocalContext.current
     val nexaApp = context.applicationContext as NexaApplication
-    val channelDetailsViewModel: ChannelDetailsViewModel = viewModel(factory = ChannelDetailsViewModel.provideFactory(nexaApp.channelRepository, nexaApp.channelManager, channelId))
+    val channelDetailsViewModel: ChannelDetailsViewModel = viewModel(factory = ChannelDetailsViewModel.provideFactory(nexaApp.channelRepository, nexaApp.channelManager, nexaApp.contactRepository, channelId))
     val uiState by channelDetailsViewModel.uiState.collectAsState()
 
     Scaffold(
@@ -77,12 +77,12 @@ fun ChannelDetailsScreen(navController: NavController, channelId: String?) {
                 Spacer(modifier = Modifier.height(8.dp))
 
                 LazyColumn(modifier = Modifier.weight(1f)) {
-                    items(channel.members) { memberId ->
+                    items(uiState.memberContacts) { contact ->
                         Card(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                         ) {
-                            Text(memberId, modifier = Modifier.padding(16.dp))
+                            Text(contact.username, modifier = Modifier.padding(16.dp))
                         }
                     }
                 }

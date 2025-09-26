@@ -149,11 +149,10 @@ class MessageRouter(
 
         if (isChannelMessage) {
             val channelMembers = channelManager.getChannelMembers(chatMessage.recipientId)
+            Log.d("MessageRouter", "handleChatMessage: Channel message for channel ${chatMessage.recipientId}. Current user ${currentUserId}. Is member: ${channelMembers.contains(currentUserId)}")
             if (channelMembers.contains(currentUserId)) {
                 // Message is for a channel I am a member of
                 saveAndProcessMessage(chatMessage, senderContact.publicKey)
-                // Forward to other members
-                forwardMessageToChannel(chatMessage, currentUserId, channelMembers)
             }
         } else if (chatMessage.recipientId == currentUserId) {
             // Direct message for me
@@ -200,7 +199,7 @@ class MessageRouter(
 
             sendDeliveryReceipt(chatMessage.messageId, chatMessage.senderId)
         } else {
-            Log.e("MessageRouter", "Failed to decrypt message ${chatMessage.messageId}")
+            Log.e("MessageRouter", "Failed to decrypt message ${chatMessage.messageId} for recipient ${chatMessage.recipientId}")
         }
     }
 
@@ -286,14 +285,14 @@ class MessageRouter(
         if (isChannelMessage) {
             val channelMembers = channelManager.getChannelMembers(messageEntity.recipientId)
             for (memberId in channelMembers) {
-                if (memberId == currentUser.id) continue
+                if (memberId == currentUser.id) continue // Don't send to self
 
                 val memberContact = contactDao.getContactById(memberId)
                 if (memberContact == null) {
                     Log.e("MessageRouter", "Channel member contact not found for ID: $memberId. Skipping message.")
                     continue
                 }
-
+                Log.d("MessageRouter", "Sending channel message ${messageEntity.id} to member $memberId (contact found: ${memberContact != null})")
                 sendEncryptedMessageToRecipient(messageEntity, currentUser.toUser(), memberContact.toContact())
             }
         } else {
@@ -332,10 +331,11 @@ class MessageRouter(
         val encryptedContent = cryptoManager.encryptMessage(contentToEncrypt, recipientContact.publicKey)
         val signature = cryptoManager.signMessage(encryptedContent)
 
+        Log.d("MessageRouter", "sendEncryptedMessageToRecipient: Sending message ${originalMessage.id} to recipientContact.userId: ${recipientContact.userId}, chatMessage.recipientId (channelId): ${originalMessage.recipientId}")
         val chatMessage = NetworkMessage.ChatMessage(
             messageId = finalMessageEntity.id,
             senderId = sender.id,
-            recipientId = recipientContact.userId,
+            recipientId = originalMessage.recipientId, // Use originalMessage.recipientId (channelId) for channel messages
             encryptedContent = encryptedContent,
             messageType = finalMessageEntity.type,
             timestamp = finalMessageEntity.timestamp,
@@ -438,12 +438,12 @@ class MessageRouter(
             id = UUID.randomUUID().toString(),
             senderId = currentUser.id,
             recipientId = recipientId,
-            content = "Shared contact: ${contactToShare.userId}", // Changed to userId
+            content = "Shared contact: ${contactToShare.username}",
             type = MessageType.CONTACT_SHARE.name,
             timestamp = System.currentTimeMillis(),
             hops = 0,
             isDelivered = true, // Mark as delivered locally
-            filePath = null,
+            filePath = contactToShare.userId, // Store the userId here for robust lookup
             signature = ""
         )
         messageDao.insertMessage(localMessage)
@@ -459,12 +459,12 @@ class MessageRouter(
             id = UUID.randomUUID().toString(),
             senderId = senderId,
             recipientId = currentUserId, // The current user is the recipient of this message
-            content = "Received contact: ${contactShare.contact.userId}", // Changed to userId
+            content = "Received contact: ${contactShare.contact.username}",
             type = MessageType.CONTACT_SHARE.name,
             timestamp = contactShare.timestamp,
             hops = 0,
             isDelivered = true,
-            filePath = null,
+            filePath = contactShare.contact.userId, // Store the userId here for robust lookup
             signature = ""
         )
         messageDao.insertMessage(localMessage)

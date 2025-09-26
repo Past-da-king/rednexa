@@ -59,7 +59,7 @@ class ChannelManager(
         Log.d("ChannelManager", "Channel created: ${newChannel.name}")
 
         if (isPublic) {
-            broadcastChannelAnnouncement(newChannel.id, newChannel.name, newChannel.description, newChannel.createdBy, newChannel.isPublic)
+            broadcastChannelAnnouncement(newChannel.id, newChannel.name, newChannel.description, newChannel.createdBy, Json.decodeFromString(newChannel.members), newChannel.isPublic)
         }
 
         return newChannel.toChannel()
@@ -70,10 +70,11 @@ class ChannelManager(
         channelName: String,
         description: String?,
         adminId: String,
+        members: List<String>,
         isPublic: Boolean
     ) {
         val currentUser = userDao.getUser() ?: return
-        val announcement = NetworkMessage.ChannelAnnouncement(channelId, channelName, description, adminId, isPublic)
+        val announcement = NetworkMessage.ChannelAnnouncement(channelId, channelName, description, adminId, isPublic, members)
         val networkPacket = NetworkPacket(NetworkMessage.ChannelAnnouncement::class.simpleName!!, Json.encodeToString(announcement), currentUser.id, System.currentTimeMillis())
         connectionManager.broadcastToAllPeers(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8))
         Log.d("ChannelManager", "Broadcasted ChannelAnnouncement for channel: $channelName")
@@ -87,12 +88,29 @@ class ChannelManager(
                 name = announcement.channelName,
                 description = announcement.description,
                 createdBy = announcement.adminId,
-                members = Json.encodeToString(listOf(announcement.adminId)),
+                members = Json.encodeToString(announcement.members),
                 createdAt = System.currentTimeMillis(),
                 isPublic = announcement.isPublic
             )
             channelDao.insertChannel(newChannel)
             Log.d("ChannelManager", "Discovered and added new public channel: ${newChannel.name}")
+
+            // Ensure all members are in the contact list
+            for (memberId in announcement.members) {
+                if (contactDao.getContactById(memberId) == null) {
+                    // For now, create a basic contact. A more robust solution would request user info.
+                    val newContact = com.example.rednexa.storage.ContactEntity(
+                        userId = memberId,
+                        username = "Unknown User", // Placeholder
+                        publicKey = "", // Placeholder
+                        signingPublicKey = "", // Placeholder
+                        lastSeen = System.currentTimeMillis(),
+                        isTrusted = false
+                    )
+                    contactDao.insertContact(newContact)
+                    Log.d("ChannelManager", "Added new contact (placeholder) for channel member: $memberId")
+                }
+            }
         } else if (existingChannel != null) {
             channelDao.updateChannel(existingChannel.copy(name = announcement.channelName, description = announcement.description, isPublic = announcement.isPublic))
             Log.d("ChannelManager", "Updated existing channel: ${existingChannel.name}")
