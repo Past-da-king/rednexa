@@ -1,6 +1,7 @@
 package com.example.rednexa.viewmodel
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -41,10 +42,12 @@ class SettingsViewModel(private val application: Application, private val userRe
     private val serviceManager: ServiceManager by lazy { ServiceManager(application.applicationContext) }
 
     init {
+        Log.d(TAG, "Initializing SettingsViewModel.")
         loadSettings()
     }
 
     private fun loadSettings() {
+        Log.d(TAG, "loadSettings: Loading all settings from SettingsManager and user from UserRepository.")
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             try {
@@ -52,7 +55,7 @@ class SettingsViewModel(private val application: Application, private val userRe
                     _uiState.value = _uiState.value.copy(
                         currentUser = user,
                         username = user?.username ?: "",
-                        profilePicture = user?.profilePicture, // This will now be the file path
+                        profilePicture = user?.profilePicture,
                         isOnline = settingsManager.isOnline,
                         maxHops = settingsManager.maxHops,
                         requirePinLock = settingsManager.requirePinLock,
@@ -62,82 +65,97 @@ class SettingsViewModel(private val application: Application, private val userRe
                         notificationSound = settingsManager.notificationSound,
                         isLoading = false
                     )
+                    Log.d(TAG, "loadSettings: Settings loaded successfully.")
                 }
             } catch (e: Exception) {
+                Log.e(TAG, "loadSettings: Error loading settings.", e)
                 _uiState.value = _uiState.value.copy(isLoading = false, error = e.localizedMessage)
             }
         }
     }
 
     fun updateIsOnline(isOnline: Boolean) {
+        Log.i(TAG, "updateIsOnline: Setting online status to: $isOnline")
         settingsManager.isOnline = isOnline
         _uiState.value = _uiState.value.copy(isOnline = isOnline)
         if (isOnline) {
+            Log.d(TAG, "updateIsOnline: Starting background service.")
             serviceManager.startBackgroundService()
         } else {
+            Log.d(TAG, "updateIsOnline: Stopping background service.")
             serviceManager.stopBackgroundService()
         }
     }
 
     fun updateUsername(newUsername: String) {
+        Log.d(TAG, "updateUsername: Updating username to '$newUsername'")
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(username = newUsername)
-            _uiState.value.currentUser?.let { user ->
-                userRepository.updateUser(user.copy(username = newUsername))
+            _uiState.value.currentUser?.let {
+                userRepository.updateUser(it.copy(username = newUsername))
             }
-            settingsManager.username = newUsername // Update in settings manager as well
+            settingsManager.username = newUsername
         }
     }
 
     fun updateProfilePicture(imageData: ByteArray?) {
+        Log.d(TAG, "updateProfilePicture: User updating profile picture.")
         viewModelScope.launch {
             val filePath = if (imageData != null) {
-                val compressedImageData = memoryManager.compressImage(imageData, 30) // Target 30KB
+                val compressedImageData = memoryManager.compressImage(imageData, 30)
                 val fileName = "profile_${UUID.randomUUID()}.jpg"
+                Log.d(TAG, "updateProfilePicture: Saving new picture to $fileName")
                 memoryManager.saveMediaFile(fileName, compressedImageData)
             } else {
                 null
             }
 
             _uiState.value = _uiState.value.copy(profilePicture = filePath)
-            _uiState.value.currentUser?.let { user ->
-                userRepository.updateUser(user.copy(profilePicture = filePath))
+            _uiState.value.currentUser?.let {
+                userRepository.updateUser(it.copy(profilePicture = filePath))
             }
-            settingsManager.profilePicture = filePath // Update in settings manager as well
+            settingsManager.profilePicture = filePath
         }
     }
 
     fun updateMaxHops(hops: Int) {
+        Log.d(TAG, "updateMaxHops: Setting to $hops")
         _uiState.value = _uiState.value.copy(maxHops = hops)
         settingsManager.maxHops = hops
     }
 
     fun updateRequirePinLock(required: Boolean) {
+        Log.d(TAG, "updateRequirePinLock: Setting to $required")
         _uiState.value = _uiState.value.copy(requirePinLock = required)
         settingsManager.requirePinLock = required
     }
 
     fun updateAutoDeleteOldMessages(enabled: Boolean) {
+        Log.d(TAG, "updateAutoDeleteOldMessages: Setting to $enabled")
         _uiState.value = _uiState.value.copy(autoDeleteOldMessages = enabled)
         settingsManager.autoDeleteOldMessages = enabled
     }
 
     fun updateMessageRetentionDays(days: Int) {
+        Log.d(TAG, "updateMessageRetentionDays: Setting to $days")
         _uiState.value = _uiState.value.copy(messageRetentionDays = days)
         settingsManager.messageRetentionDays = days
     }
 
     fun updateEnableNotifications(enabled: Boolean) {
+        Log.d(TAG, "updateEnableNotifications: Setting to $enabled")
         _uiState.value = _uiState.value.copy(enableNotifications = enabled)
         settingsManager.enableNotifications = enabled
     }
 
     fun updateNotificationSound(enabled: Boolean) {
+        Log.d(TAG, "updateNotificationSound: Setting to $enabled")
         _uiState.value = _uiState.value.copy(notificationSound = enabled)
         settingsManager.notificationSound = enabled
     }
 
     companion object {
+        private const val TAG = "SettingsViewModel"
         fun provideFactory(
             application: Application,
             userRepository: UserRepository,

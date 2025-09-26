@@ -1,5 +1,6 @@
 package com.example.rednexa.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -29,18 +30,21 @@ class HomeViewModel(private val userRepository: UserRepository, private val cont
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     init {
+        Log.d(TAG, "Initializing HomeViewModel.")
         loadHomeData()
     }
 
     private fun loadHomeData() {
+        Log.d(TAG, "loadHomeData: Loading user, contacts, and channels.")
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             try {
                 combine(
-                    userRepository.getUserFlow(), // Assuming getUserFlow() returns Flow<User?>
+                    userRepository.getUserFlow(),
                     contactRepository.getAllContacts(),
                     channelRepository.getAllChannels()
                 ) { user, contacts, channels ->
+                    Log.d(TAG, "loadHomeData: Loaded user ${user?.username}, ${contacts.size} contacts, ${channels.size} channels.")
                     _uiState.value.copy(
                         currentUser = user,
                         contacts = contacts,
@@ -51,13 +55,14 @@ class HomeViewModel(private val userRepository: UserRepository, private val cont
                     _uiState.value = newState
                 }
             } catch (e: Exception) {
+                Log.e(TAG, "loadHomeData: Error loading home screen data.", e)
                 _uiState.value = _uiState.value.copy(isLoading = false, error = e.localizedMessage)
             }
         }
     }
 
-    // Factory for HomeViewModel
     companion object {
+        private const val TAG = "HomeViewModel"
         fun provideFactory(
             userRepository: UserRepository,
             contactRepository: ContactRepository,

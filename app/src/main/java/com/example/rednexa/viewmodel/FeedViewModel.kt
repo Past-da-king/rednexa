@@ -1,6 +1,7 @@
 package com.example.rednexa.viewmodel
 
 import android.net.Uri
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -8,6 +9,7 @@ import com.example.rednexa.data.CommentRepository
 import com.example.rednexa.data.ContactRepository
 import com.example.rednexa.data.PostRepository
 import com.example.rednexa.data.UserRepository
+import com.example.rednexa.messaging.MessageRouter
 import com.example.rednexa.model.Post
 import com.example.rednexa.model.User
 import com.example.rednexa.utils.MemoryManager
@@ -37,17 +39,19 @@ class FeedViewModel(
     private val contactRepository: ContactRepository,
     private val commentRepository: CommentRepository,
     private val memoryManager: MemoryManager,
-    private val messageRouter: com.example.rednexa.messaging.MessageRouter
+    private val messageRouter: MessageRouter
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FeedUiState())
     val uiState: StateFlow<FeedUiState> = _uiState.asStateFlow()
 
     init {
+        Log.d(TAG, "Initializing FeedViewModel.")
         loadFeedData()
     }
 
     private fun loadFeedData() {
+        Log.d(TAG, "loadFeedData: Loading all posts, contacts, and comments for feed.")
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             try {
@@ -55,10 +59,9 @@ class FeedViewModel(
                     postRepository.getAllPostsSortedByTimestampDesc(),
                     userRepository.getUserFlow(),
                     contactRepository.getAllContacts(),
-                    // This is not efficient, but for simplicity we do it like this.
-                    // A better approach would be to have a query that returns the comment count for each post.
-                    commentRepository.getAllComments() 
+                    commentRepository.getAllComments()
                 ) { posts, user, contacts, allComments ->
+                    Log.d(TAG, "loadFeedData: Combining ${posts.size} posts, ${contacts.size} contacts, ${allComments.size} comments.")
                     val postsWithAuthor = posts.map { post ->
                         val author = contacts.find { it.userId == post.authorId }?.username
                             ?: if (post.authorId == user?.id) user.username else "Unknown"
@@ -74,16 +77,25 @@ class FeedViewModel(
                     _uiState.value = newState
                 }
             } catch (e: Exception) {
+                Log.e(TAG, "loadFeedData: Error loading feed data.", e)
                 _uiState.value = _uiState.value.copy(isLoading = false, error = e.localizedMessage)
             }
         }
     }
 
     fun createPost(content: String, imageUri: Uri?) {
+        Log.i(TAG, "createPost: User creating new post. Has image: ${imageUri != null}")
         viewModelScope.launch {
-            val currentUser = _uiState.value.currentUser ?: return@launch
+            val currentUser = _uiState.value.currentUser
+            if (currentUser == null) {
+                Log.e(TAG, "createPost: Cannot create post, current user is null.")
+                return@launch
+            }
 
-            val imagePath = imageUri?.let { memoryManager.copyFileFromUri(it)?.absolutePath }
+            val imagePath = imageUri?.let { uri ->
+                Log.d(TAG, "createPost: Copying image from URI $uri")
+                memoryManager.copyFileFromUri(uri)?.absolutePath
+            }
 
             val post = Post(
                 postId = UUID.randomUUID().toString(),
@@ -92,19 +104,21 @@ class FeedViewModel(
                 imagePath = imagePath,
                 timestamp = System.currentTimeMillis()
             )
+            Log.d(TAG, "createPost: Inserting post ${post.postId} locally and broadcasting.")
             postRepository.insertPost(post)
             messageRouter.broadcastNewPost(post)
         }
     }
 
     companion object {
+        private const val TAG = "FeedViewModel"
         fun provideFactory(
             postRepository: PostRepository,
             userRepository: UserRepository,
             contactRepository: ContactRepository,
             commentRepository: CommentRepository,
             memoryManager: MemoryManager,
-            messageRouter: com.example.rednexa.messaging.MessageRouter
+            messageRouter: MessageRouter
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {

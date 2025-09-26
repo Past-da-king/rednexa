@@ -24,41 +24,48 @@ class CreateChannelViewModel(private val channelManager: ChannelManager, private
     val uiState: StateFlow<CreateChannelUiState> = _uiState.asStateFlow()
 
     init {
+        Log.d(TAG, "Initializing CreateChannelViewModel.")
         loadContacts()
     }
 
     private fun loadContacts() {
+        Log.d(TAG, "loadContacts: Loading all contacts.")
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             try {
                 contactRepository.getAllContacts().collect { contacts ->
+                    Log.d(TAG, "loadContacts: Loaded ${contacts.size} contacts.")
                     _uiState.value = _uiState.value.copy(contacts = contacts, isLoading = false)
                 }
             } catch (e: Exception) {
+                Log.e(TAG, "loadContacts: Error loading contacts.", e)
                 _uiState.value = _uiState.value.copy(isLoading = false, error = e.localizedMessage)
-                Log.e("CreateChannelViewModel", "Error loading contacts: ${e.message}", e)
             }
         }
     }
 
     fun createChannel(name: String, description: String?, initialMemberIds: List<String>, isPublic: Boolean, onChannelCreated: () -> Unit) {
+        Log.i(TAG, "createChannel: Attempting to create channel '$name' with ${initialMemberIds.size} members. Public: $isPublic")
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             try {
                 val channel = channelManager.createChannel(name, description, initialMemberIds, isPublic)
                 if (channel != null) {
+                    Log.i(TAG, "createChannel: Successfully created channel ${channel.id}")
                     onChannelCreated()
                 } else {
-                    _uiState.value = _uiState.value.copy(error = "Failed to create channel")
+                    Log.e(TAG, "createChannel: channelManager.createChannel returned null.")
+                    _uiState.value = _uiState.value.copy(isLoading = false, error = "Failed to create channel")
                 }
             } catch (e: Exception) {
+                Log.e(TAG, "createChannel: Error creating channel.", e)
                 _uiState.value = _uiState.value.copy(isLoading = false, error = e.localizedMessage)
-                Log.e("CreateChannelViewModel", "Error creating channel: ${e.message}", e)
             }
         }
     }
 
     companion object {
+        private const val TAG = "CreateChannelViewModel"
         fun provideFactory(
             channelManager: ChannelManager,
             contactRepository: ContactRepository

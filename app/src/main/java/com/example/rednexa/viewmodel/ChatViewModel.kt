@@ -31,10 +31,12 @@ class ChatViewModel(private val messageRepository: MessageRepository, private va
     val uiState: StateFlow<ChatUiState> = _uiState.asStateFlow()
 
     init {
+        Log.d(TAG, "Initializing ChatViewModel for chatId: $chatId, isChannel: $isChannel")
         loadChatMessages()
     }
 
     private fun loadChatMessages() {
+        Log.d(TAG, "loadChatMessages: Loading messages for chatId: $chatId")
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             try {
@@ -42,6 +44,7 @@ class ChatViewModel(private val messageRepository: MessageRepository, private va
                     messageRepository.getMessagesForChat(chatId),
                     userRepository.getUserFlow()
                 ) { messages, user ->
+                    Log.d(TAG, "loadChatMessages: Loaded ${messages.size} messages and user ${user?.id}")
                     _uiState.value.copy(
                         messages = messages,
                         currentUserId = user?.id,
@@ -51,19 +54,31 @@ class ChatViewModel(private val messageRepository: MessageRepository, private va
                     _uiState.value = newState
                 }
             } catch (e: Exception) {
+                Log.e(TAG, "loadChatMessages: Error loading chat messages for $chatId", e)
                 _uiState.value = _uiState.value.copy(isLoading = false, error = e.localizedMessage)
             }
         }
     }
 
     private fun sendMessage(message: Message) {
+        Log.d(TAG, "sendMessage: Sending message ${message.id} of type ${message.type} to ${message.recipientId}")
         viewModelScope.launch {
-            messageRouter.sendMessage(message.toMessageEntity())
+            try {
+                messageRouter.sendMessage(message.toMessageEntity())
+                Log.d(TAG, "sendMessage: Message ${message.id} passed to router.")
+            } catch (e: Exception) {
+                Log.e(TAG, "sendMessage: Error passing message ${message.id} to router", e)
+            }
         }
     }
 
     fun sendTextMessage(content: String, recipientId: String) {
-        val currentUserId = _uiState.value.currentUserId ?: return
+        Log.d(TAG, "sendTextMessage: User sending text message to $recipientId")
+        val currentUserId = _uiState.value.currentUserId
+        if (currentUserId == null) {
+            Log.e(TAG, "sendTextMessage: Cannot send message, currentUserId is null.")
+            return
+        }
         val message = Message(
             id = UUID.randomUUID().toString(),
             senderId = currentUserId,
@@ -81,7 +96,12 @@ class ChatViewModel(private val messageRepository: MessageRepository, private va
     }
 
     fun sendVoiceMessage(filePath: String, recipientId: String) {
-        val currentUserId = _uiState.value.currentUserId ?: return
+        Log.d(TAG, "sendVoiceMessage: User sending voice message from $filePath to $recipientId")
+        val currentUserId = _uiState.value.currentUserId
+        if (currentUserId == null) {
+            Log.e(TAG, "sendVoiceMessage: Cannot send message, currentUserId is null.")
+            return
+        }
         val message = Message(
             id = UUID.randomUUID().toString(),
             senderId = currentUserId,
@@ -99,16 +119,20 @@ class ChatViewModel(private val messageRepository: MessageRepository, private va
     }
 
     fun sendMediaMessage(uri: Uri, type: MessageType) {
+        Log.d(TAG, "sendMediaMessage: User sending media of type $type from URI $uri")
         viewModelScope.launch {
-            val currentUserId = _uiState.value.currentUserId ?: return@launch
+            val currentUserId = _uiState.value.currentUserId
+            if (currentUserId == null) {
+                Log.e(TAG, "sendMediaMessage: Cannot send message, currentUserId is null.")
+                return@launch
+            }
 
             val copiedFile = memoryManager.copyFileFromUri(uri)
             if (copiedFile == null) {
-                Log.e("ChatViewModel", "Failed to copy file from URI: $uri")
-                // Optionally show a Toast to the user
+                Log.e(TAG, "sendMediaMessage: Failed to copy file from URI: $uri")
                 return@launch
             }
-            Log.d("ChatViewModel", "Copied file absolute path: ${copiedFile.absolutePath}")
+            Log.d(TAG, "sendMediaMessage: Copied file to ${copiedFile.absolutePath}")
 
             val message = Message(
                 id = UUID.randomUUID().toString(),
@@ -119,7 +143,7 @@ class ChatViewModel(private val messageRepository: MessageRepository, private va
                 timestamp = System.currentTimeMillis(),
                 hops = 0,
                 isDelivered = false,
-                filePath = copiedFile.absolutePath, // Use local file path
+                filePath = copiedFile.absolutePath,
                 signature = "",
                 finalRecipientId = chatId
             )
@@ -128,6 +152,7 @@ class ChatViewModel(private val messageRepository: MessageRepository, private va
     }
 
     companion object {
+        private const val TAG = "ChatViewModel"
         fun provideFactory(
             messageRepository: MessageRepository,
             userRepository: UserRepository,
