@@ -12,6 +12,7 @@ import com.example.rednexa.data.UserRepository
 import com.example.rednexa.discovery.DiscoveryManager
 import com.example.rednexa.messaging.MessageRouter
 import com.example.rednexa.network.ConnectionManager
+import com.example.rednexa.network.ConnectionManagerApi
 import com.example.rednexa.network.ConnectionManagerMessageSender
 import com.example.rednexa.network.DataReceiver
 import com.example.rednexa.network.NetworkMessage
@@ -44,7 +45,7 @@ class NexaApplication : Application(), DataReceiver {
     val commentRepository: CommentRepository by lazy { CommentRepository(database.commentDao()) }
     val memoryManager: MemoryManager by lazy { MemoryManager(this, messageRepository, applicationScope) }
 
-    val connectionManager: ConnectionManager by lazy { ConnectionManager(this, this) }
+    val connectionManager: ConnectionManagerApi by lazy { ConnectionManager(this, this) }
     private val connectionManagerMessageSender: ConnectionManagerMessageSender by lazy { ConnectionManagerMessageSender(connectionManager) }
 
     // Declare as lateinit vars to allow for later initialization/injection

@@ -119,4 +119,11 @@ sealed class NetworkMessage {
     data class NewComment(
         val comment: Comment
     ) : NetworkMessage()
+
+    @Serializable
+    data class LeaveChannel(
+        val channelId: String,
+        val userId: String,
+        val timestamp: Long
+    ) : NetworkMessage()
 }

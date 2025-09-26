@@ -231,7 +231,7 @@ class ChannelTest {
         assertTrue(updatedChannel?.members?.contains("requester-id") == true)
 
         // Verify JoinResponse (approved) was sent back to requester
-        assertTrue(mockConnectionManager.sentData.any { it.second == "requester-id" && String(it.first).contains("JoinResponse") && String(it.first).contains("approved":true) })
+        assertTrue(mockConnectionManager.sentData.any { it.second == "requester-id" && String(it.first).contains("JoinResponse") && String(it.first).contains("\"approved\":true") })
     }
 
     @Test

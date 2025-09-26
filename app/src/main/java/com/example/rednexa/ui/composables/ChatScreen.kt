@@ -676,7 +676,29 @@ fun MessageBubble(
                         }
                     }
                     MessageType.FILE -> {
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { /* TODO: Handle file opening */ }) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable {
+                            message.filePath?.let { path ->
+                                val file = File(path)
+                                if (file.exists()) {
+                                    val uri = androidx.core.content.FileProvider.getUriForFile(
+                                        context,
+                                        context.applicationContext.packageName + ".provider",
+                                        file
+                                    )
+                                    val intent = Intent(Intent.ACTION_VIEW).apply {
+                                        setDataAndType(uri, context.contentResolver.getType(uri))
+                                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                    }
+                                    try {
+                                        context.startActivity(intent)
+                                    } catch (e: Exception) {
+                                        Toast.makeText(context, "No app found to open this file.", Toast.LENGTH_SHORT).show()
+                                    }
+                                } else {
+                                    Toast.makeText(context, "File not found.", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        }) {
                             Icon(Icons.Default.InsertDriveFile, "File", tint = textColor)
                             Spacer(Modifier.width(8.dp))
                             Text(File(message.content).name, color = textColor, maxLines = 2, overflow = TextOverflow.Ellipsis)

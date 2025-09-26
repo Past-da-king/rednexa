@@ -41,7 +41,7 @@ fun ChannelDetailsScreen(navController: NavController, channelId: String?) {
 
     val context = LocalContext.current
     val nexaApp = context.applicationContext as NexaApplication
-    val channelDetailsViewModel: ChannelDetailsViewModel = viewModel(factory = ChannelDetailsViewModel.provideFactory(nexaApp.channelRepository, nexaApp.channelManager, nexaApp.contactRepository, channelId))
+    val channelDetailsViewModel: ChannelDetailsViewModel = viewModel(factory = ChannelDetailsViewModel.provideFactory(nexaApp.channelRepository, nexaApp.channelManager, nexaApp.contactRepository, nexaApp.userRepository, channelId))
     val uiState by channelDetailsViewModel.uiState.collectAsState()
 
     Scaffold(
@@ -90,7 +90,7 @@ fun ChannelDetailsScreen(navController: NavController, channelId: String?) {
                 Spacer(modifier = Modifier.height(16.dp))
 
                 FilledTonalButton(
-                    onClick = { /* TODO: Implement leave channel logic */ },
+                    onClick = { channelDetailsViewModel.leaveChannel { navController.popBackStack() } },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError)
                 ) {

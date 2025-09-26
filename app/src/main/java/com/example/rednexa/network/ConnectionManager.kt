@@ -19,7 +19,7 @@ interface DataReceiver {
     fun onConnectionEstablished(endpointId: String, userId: String)
 }
 
-open class ConnectionManager(private val context: Context, var dataReceiver: DataReceiver) {
+open class ConnectionManager(private val context: Context, override var dataReceiver: DataReceiver) : ConnectionManagerApi {
 
     private val connectionsClient: ConnectionsClient = Nearby.getConnectionsClient(context)
     private val activeConnections = ConcurrentHashMap<String, String>() // Endpoint ID -> User ID
@@ -33,12 +33,12 @@ open class ConnectionManager(private val context: Context, var dataReceiver: Dat
         private const val TAG = "ConnectionManager"
     }
 
-    public fun isLocationEnabled(): Boolean {
+    override fun isLocationEnabled(): Boolean {
         val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
         return LocationManagerCompat.isLocationEnabled(locationManager)
     }
 
-    fun startAdvertising(username: String) {
+    override fun startAdvertising(username: String) {
         if (!isLocationEnabled()) {
             Log.w(TAG, "Location Services are disabled. Advertising may not work.")
         }
@@ -63,13 +63,13 @@ open class ConnectionManager(private val context: Context, var dataReceiver: Dat
         }
     }
 
-    fun stopAdvertising() {
+    override fun stopAdvertising() {
         connectionsClient.stopAdvertising()
         isAdvertising = false
         Log.i(TAG, "Advertising stopped.")
     }
 
-    fun startDiscovery() {
+    override fun startDiscovery() {
         if (!isLocationEnabled()) {
             Log.w(TAG, "Location Services are disabled. Discovery may not work.")
         }
@@ -92,13 +92,13 @@ open class ConnectionManager(private val context: Context, var dataReceiver: Dat
         }
     }
 
-    fun stopDiscovery() {
+    override fun stopDiscovery() {
         connectionsClient.stopDiscovery()
         isDiscovering = false
         Log.i(TAG, "Discovery stopped.")
     }
 
-    open fun connectToPeer(endpointId: String, username: String) {
+    override fun connectToPeer(endpointId: String, username: String) {
         Log.d(TAG, "Requesting connection to endpoint '$endpointId' as user '$username'")
         connectionsClient.requestConnection(username, endpointId, connectionLifecycleCallback)
             .addOnSuccessListener {
@@ -108,7 +108,7 @@ open class ConnectionManager(private val context: Context, var dataReceiver: Dat
             }
     }
 
-    fun sendToPeer(endpointId: String, data: ByteArray) {
+    override fun sendToPeer(endpointId: String, data: ByteArray) {
         Log.d(TAG, "Sending ${data.size} bytes to endpoint '$endpointId'")
         val payload = Payload.fromBytes(data)
         connectionsClient.sendPayload(endpointId, payload).addOnFailureListener { e ->
@@ -116,7 +116,7 @@ open class ConnectionManager(private val context: Context, var dataReceiver: Dat
         }
     }
 
-    fun broadcastToAllPeers(data: ByteArray) {
+    override fun broadcastToAllPeers(data: ByteArray) {
         val payload = Payload.fromBytes(data)
         val endpointIds = activeConnections.keys.toList()
         if (endpointIds.isEmpty()) {
@@ -129,7 +129,7 @@ open class ConnectionManager(private val context: Context, var dataReceiver: Dat
         }
     }
 
-    fun disconnectFromAll() {
+    override fun disconnectFromAll() {
         val endpointIds = activeConnections.keys.toList()
         if (endpointIds.isEmpty()) {
             Log.d(TAG, "No active connections to disconnect from.")
@@ -143,7 +143,7 @@ open class ConnectionManager(private val context: Context, var dataReceiver: Dat
         Log.i(TAG, "Finished disconnecting from all endpoints.")
     }
 
-    fun getActiveConnections(): Map<String, String> {
+    override fun getActiveConnections(): Map<String, String> {
         return activeConnections
     }
 

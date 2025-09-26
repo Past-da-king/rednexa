@@ -54,10 +54,10 @@ class DiscoveryManager(
     private val userDao: UserDao,
     private val contactDao: ContactDao,
     private val channelRepository: ChannelRepository,
-    val connectionManager: ConnectionManager,
+    val connectionManager: com.example.rednexa.network.ConnectionManagerApi,
     private val memoryManager: MemoryManager,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
-) : DataReceiver {
+) : DataReceiver, DiscoveryManagerApi {
     private val discoveryScope = CoroutineScope(SupervisorJob() + dispatcher)
     private var periodicAnnouncementJob: Job? = null
 
@@ -69,7 +69,7 @@ class DiscoveryManager(
     }
 
     private val _nearbyPeers = MutableStateFlow<Map<String, PeerInfo>>(ConcurrentHashMap())
-    val nearbyPeers: StateFlow<List<PeerInfo>> = _nearbyPeers.map { it.values.toList() }.stateIn(discoveryScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    override val nearbyPeers: StateFlow<List<PeerInfo>> = _nearbyPeers.map { it.values.toList() }.stateIn(discoveryScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     init {
         connectionManager.dataReceiver = this

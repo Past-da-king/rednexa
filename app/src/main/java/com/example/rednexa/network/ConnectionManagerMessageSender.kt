@@ -4,7 +4,7 @@ import com.example.rednexa.NexaApplication
 import com.example.rednexa.discovery.DiscoveryManager
 import com.example.rednexa.messaging.MessageSender
 
-class ConnectionManagerMessageSender(private val connectionManager: ConnectionManager) : MessageSender {
+class ConnectionManagerMessageSender(private val connectionManager: ConnectionManagerApi) : MessageSender {
 
     private val discoveryManager: DiscoveryManager by lazy { NexaApplication.instance.discoveryManager }
 

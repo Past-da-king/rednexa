@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.rednexa.channel.ChannelManager
 import com.example.rednexa.data.ChannelRepository
 import com.example.rednexa.data.ContactRepository
+import com.example.rednexa.data.UserRepository
 import com.example.rednexa.model.Channel
 import com.example.rednexa.model.Contact
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +26,7 @@ class ChannelDetailsViewModel(
     private val channelRepository: ChannelRepository,
     private val channelManager: ChannelManager,
     private val contactRepository: ContactRepository,
+    private val userRepository: UserRepository,
     private val channelId: String
 ) : ViewModel() {
 
@@ -60,10 +62,25 @@ class ChannelDetailsViewModel(
         }
     }
 
-    fun leaveChannel() {
-        Log.w(TAG, "leaveChannel: User triggered leave channel for $channelId. This feature is not yet implemented.")
+    fun leaveChannel(onChannelLeft: () -> Unit) {
+        Log.i(TAG, "leaveChannel: User triggered leave channel for $channelId.")
         viewModelScope.launch {
-            // TODO: Implement logic to remove current user from channel members and notify network
+            _uiState.value = _uiState.value.copy(isLoading = true, error = null)
+            try {
+                val currentUser = userRepository.getUser()
+                if (currentUser != null) {
+                    channelManager.removeMemberFromChannel(channelId, currentUser.id)
+                    channelManager.sendLeaveChannelNotification(channelId, currentUser.id)
+                    Log.i(TAG, "leaveChannel: Successfully left channel $channelId.")
+                    onChannelLeft()
+                } else {
+                    Log.e(TAG, "leaveChannel: Current user not found.")
+                    _uiState.value = _uiState.value.copy(isLoading = false, error = "Current user not found.")
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "leaveChannel: Error leaving channel $channelId.", e)
+                _uiState.value = _uiState.value.copy(isLoading = false, error = e.localizedMessage)
+            }
         }
     }
 
@@ -73,11 +90,12 @@ class ChannelDetailsViewModel(
             channelRepository: ChannelRepository,
             channelManager: ChannelManager,
             contactRepository: ContactRepository,
+            userRepository: UserRepository,
             channelId: String
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return ChannelDetailsViewModel(channelRepository, channelManager, contactRepository, channelId) as T
+                return ChannelDetailsViewModel(channelRepository, channelManager, contactRepository, userRepository, channelId) as T
             }
         }
     }

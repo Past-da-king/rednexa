@@ -1,53 +1,84 @@
-> Task :app:compileDebugKotlin
-e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:61:17 Conflicting declarations:
-val scope: CoroutineScope
-e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:62:17 Conflicting declarations:
-var discoveryJob: Job?
-e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:70:17 Conflicting declarations:
-val scope: CoroutineScope
-e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:71:17 Conflicting declarations:
-var discoveryJob: Job?
-e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:74:98 Overload resolution ambiguity between candidates:
-val scope: CoroutineScope
-val scope: CoroutineScope
-e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:81:9 Overload resolution ambiguity between candidates:
-val scope: CoroutineScope
-val scope: CoroutineScope
-e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:99:9 Overload resolution ambiguity between candidates:
-val scope: CoroutineScope
-val scope: CoroutineScope
-e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:111:9 Overload resolution ambiguity between candidates:
-val scope: CoroutineScope
-val scope: CoroutineScope
-e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:123:9 Overload resolution ambiguity between candidates:
-val scope: CoroutineScope
-val scope: CoroutineScope
-e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:143:9 Overload resolution ambiguity between candidates:
-var discoveryJob: Job?
-var discoveryJob: Job?
-e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:143:23 Overload resolution ambiguity between candidates:
-fun CoroutineContext.cancel(cause: CancellationException? = ...): Unit
-fun CoroutineScope.cancel(cause: CancellationException? = ...): Unit
-e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:144:9 Overload resolution ambiguity between candidates:
-var discoveryJob: Job?
-var discoveryJob: Job?
-e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:144:24 Overload resolution ambiguity between candidates:
-val scope: CoroutineScope
-val scope: CoroutineScope
-e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:185:9 Overload resolution ambiguity between candidates:
-var discoveryJob: Job?
-var discoveryJob: Job?
-e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:185:23 Overload resolution ambiguity between candidates:
-fun CoroutineContext.cancel(cause: CancellationException? = ...): Unit
-fun CoroutineScope.cancel(cause: CancellationException? = ...): Unit
-e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:186:9 Overload resolution ambiguity between candidates:
-var discoveryJob: Job?
-var discoveryJob: Job?
-e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:308:9 Overload resolution ambiguity between candidates:
-val scope: CoroutineScope
-val scope: CoroutineScope
-e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/main/java/com/example/rednexa/discovery/DiscoveryManager.kt:308:15 Overload resolution ambiguity between candidates:
-fun CoroutineContext.cancel(cause: CancellationException? = ...): Unit
-fun CoroutineScope.cancel(cause: CancellationException? = ...): Unit
+C:\Users\past9\OneDrive\Desktop\notenotes\rednexa>gradlew.bat connectedCheck
 
-> Task :app:compileDebugKotlin FAILED
+> Task :app:compileDebugAndroidTestKotlin
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelLeaveTest.kt:73:9 'sendToPeer' in 'ConnectionManager' is final and cannot be overridden.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelLeaveTest.kt:76:9 'broadcastToAllPeers' in 'ConnectionManager' is final and cannot be overridden.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelLeaveTest.kt:163:35 Argument type mismatch: actual type is 'com.example.rednexa.storage.UserEntity', but 'com.example.rednexa.model.User' was expected.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelLeaveTest.kt:174:41 Argument type mismatch: actual type is 'com.example.rednexa.storage.ContactEntity', but 'com.example.rednexa.model.Contact' was expected.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelLeaveTest.kt:256:13 No value passed for parameter 'userRepository'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelTest.kt:15:36 Unresolved reference 'ConnectionType'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelTest.kt:54:9 'sendToPeer' in 'ConnectionManager' is final and cannot be overridden.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelTest.kt:57:9 'broadcastToAllPeers' in 'ConnectionManager' is final and cannot be overridden.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelTest.kt:62:5 Class 'ChannelTest.MockDataReceiver' is not abstract and does not implement abstract member 'onDataReceived'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelTest.kt:63:9 'onDataReceived' overrides nothing.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelTest.kt:63:90 Unresolved reference 'ConnectionType'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelTest.kt:91:52 No value passed for parameter 'scope'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelTest.kt:93:13 No parameter with name 'channelManager' found.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelTest.kt:93:13 No value passed for parameter 'postRepository'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelTest.kt:93:13 No value passed for parameter 'commentRepository'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelTest.kt:101:13 No parameter with name 'messageRouter' found.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelTest.kt:114:52 No value passed for parameter 'scope'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelTest.kt:116:13 No parameter with name 'channelManager' found.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelTest.kt:116:13 No value passed for parameter 'postRepository'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelTest.kt:116:13 No value passed for parameter 'commentRepository'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelTest.kt:128:35 Argument type mismatch: actual type is 'com.example.rednexa.storage.UserEntity', but 'com.example.rednexa.model.User' was expected.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelTest.kt:139:41 Argument type mismatch: actual type is 'com.example.rednexa.storage.ContactEntity', but 'com.example.rednexa.model.Contact' was expected.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelTest.kt:180:13 No value passed for parameter 'members'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelTest.kt:212:23 Unresolved reference 'Json'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/channel/ChannelTest.kt:226:42 No value passed for parameter 'fromEndpointId'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/discovery/ContactManagementTest.kt:51:124 No value passed for parameter 'scope'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/discovery/ContactManagementTest.kt:51:124 No value passed for parameter 'postRepository'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/discovery/ContactManagementTest.kt:51:124 No value passed for parameter 'commentRepository'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/discovery/ContactManagementTest.kt:51:173 No value passed for parameter 'scope'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/discovery/ContactManagementTest.kt:52:60 Argument type mismatch: actual type is 'com.example.rednexa.messaging.MessageRouter', but 'com.example.rednexa.network.DataReceiver' was expected.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/discovery/ContactManagementTest.kt:61:13 No parameter with name 'messageRouter' found.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/discovery/ContactManagementTest.kt:61:13 No value passed for parameter 'memoryManager'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/discovery/DiscoveryManagerTest.kt:29:12 Unresolved reference 'mockito'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/discovery/DiscoveryManagerTest.kt:48:9 'startAdvertising' in 'ConnectionManager' is final and cannot be overridden.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/discovery/DiscoveryManagerTest.kt:52:9 'startDiscovery' in 'ConnectionManager' is final and cannot be overridden.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/discovery/DiscoveryManagerTest.kt:68:28 Unresolved reference 'mock'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/discovery/DiscoveryManagerTest.kt:86:13 No parameter with name 'channelManager' found.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/discovery/DiscoveryManagerTest.kt:86:13 No value passed for parameter 'postRepository'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/discovery/DiscoveryManagerTest.kt:86:13 No value passed for parameter 'commentRepository'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/discovery/DiscoveryManagerTest.kt:97:13 No parameter with name 'messageRouter' found.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/discovery/DiscoveryManagerTest.kt:98:13 No value passed for parameter 'memoryManager'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/discovery/DiscoveryManagerTest.kt:135:26 Cannot access 'val _nearbyPeers: MutableStateFlow<Map<String, PeerInfo>>': it is private in 'com/example/rednexa/discovery/DiscoveryManager'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/messaging/CoreMessagingTest.kt:83:53 No value passed for parameter 'scope'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/messaging/CoreMessagingTest.kt:91:13 No value passed for parameter 'scope'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/messaging/CoreMessagingTest.kt:91:13 No value passed for parameter 'postRepository'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/messaging/CoreMessagingTest.kt:91:13 No value passed for parameter 'commentRepository'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/messaging/CoreMessagingTest.kt:107:53 No value passed for parameter 'scope'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/messaging/CoreMessagingTest.kt:115:13 No value passed for parameter 'scope'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/messaging/CoreMessagingTest.kt:115:13 No value passed for parameter 'postRepository'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/messaging/CoreMessagingTest.kt:115:13 No value passed for parameter 'commentRepository'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/messaging/CoreMessagingTest.kt:171:13 No value passed for parameter 'finalRecipientId'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/messaging/CoreMessagingTest.kt:195:13 No value passed for parameter 'finalRecipientId'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/messaging/CoreMessagingTest.kt:221:13 No value passed for parameter 'finalRecipientId'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/messaging/DtnAndHoppingTest.kt:77:52 No value passed for parameter 'scope'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/messaging/DtnAndHoppingTest.kt:79:121 No value passed for parameter 'scope'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/messaging/DtnAndHoppingTest.kt:79:121 No value passed for parameter 'postRepository'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/messaging/DtnAndHoppingTest.kt:79:121 No value passed for parameter 'commentRepository'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/messaging/DtnAndHoppingTest.kt:146:159 No value passed for parameter 'finalRecipientId'.
+e: file:///C:/Users/past9/OneDrive/Desktop/notenotes/rednexa/app/src/androidTest/java/com/example/rednexa/messaging/DtnAndHoppingTest.kt:181:159 No value passed for parameter 'finalRecipientId'.
+
+> Task :app:compileDebugAndroidTestKotlin FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileDebugAndroidTestKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1m 10s
+57 actionable tasks: 2 executed, 55 up-to-date
+
+C:\Users\past9\OneDrive\Desktop\notenotes\rednexa>
+
+

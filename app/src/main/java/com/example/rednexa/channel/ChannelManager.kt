@@ -24,7 +24,7 @@ class ChannelManager(
     private val userDao: UserDao,
     private val channelDao: ChannelDao,
     private val contactDao: ContactDao,
-    private val connectionManager: ConnectionManager,
+    private val connectionManager: com.example.rednexa.network.ConnectionManagerApi,
     private val cryptoManager: CryptoManager,
     private val scope: CoroutineScope
 ) {
@@ -32,8 +32,15 @@ class ChannelManager(
     lateinit var discoveryManager: DiscoveryManager
         private set
 
+    lateinit var messageRouter: com.example.rednexa.messaging.MessageRouter
+        private set
+
     fun initDiscoveryManager(manager: DiscoveryManager) {
         discoveryManager = manager
+    }
+
+    fun initMessageRouter(router: com.example.rednexa.messaging.MessageRouter) {
+        messageRouter = router
     }
 
     suspend fun createChannel(
@@ -185,6 +192,14 @@ class ChannelManager(
         }
     }
 
+    suspend fun sendLeaveChannelNotification(channelId: String, userId: String) {
+        val currentUser = userDao.getUser() ?: return
+        val leaveChannelMessage = NetworkMessage.LeaveChannel(channelId, userId, System.currentTimeMillis())
+        val networkPacket = NetworkPacket(NetworkMessage.LeaveChannel::class.simpleName!!, Json.encodeToString(leaveChannelMessage), currentUser.id, System.currentTimeMillis())
+        connectionManager.broadcastToAllPeers(Json.encodeToString(networkPacket).toByteArray(StandardCharsets.UTF_8))
+        Log.d("ChannelManager", "Broadcasted LeaveChannel notification for channel: $channelId by user: $userId")
+    }
+
     suspend fun getChannelMembers(channelId: String): List<String> {
         val channel = channelDao.getChannelById(channelId)
         return if (channel != null) {
@@ -231,5 +246,10 @@ class ChannelManager(
         } else {
             Log.d("ChannelManager", "Received invitation for existing channel: ${existingChannel.name}. No action taken.")
         }
+    }
+
+    suspend fun handleLeaveChannelNotification(notification: NetworkMessage.LeaveChannel) {
+        Log.d("ChannelManager", "Received LeaveChannel notification for channel: ${notification.channelId} from user: ${notification.userId}")
+        removeMemberFromChannel(notification.channelId, notification.userId)
     }
 }
